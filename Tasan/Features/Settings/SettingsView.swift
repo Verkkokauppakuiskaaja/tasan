@@ -128,6 +128,8 @@ struct SettingsView: View {
           }
         }
 
+        ReminderSettingsSection()
+
         Section {
           Button(model.isOwner ? String(localized: "Poista perhe ja lopeta jakaminen") : String(localized: "Poistu perheestä"), role: .destructive) {
             isConfirmingLeave = true
@@ -172,6 +174,53 @@ struct SettingsView: View {
     case .teen: return String(localized: "Teini")
     case .helper: return String(localized: "Apulainen")
     }
+  }
+}
+
+/// This phone's own reminders: the morning summary, the evening look at tomorrow and the heads-up before events.
+struct ReminderSettingsSection: View {
+  @Environment(AppModel.self) private var model
+
+  var body: some View {
+    @Bindable var model = model
+    Section {
+      Toggle("Aamun koonti päivän tehtävistä", isOn: $model.reminderSettings.dailyDigestEnabled)
+      if model.reminderSettings.dailyDigestEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.dailyDigestMinutes), displayedComponents: .hourAndMinute)
+      }
+      Toggle("Illalla huomisen tehtävät", isOn: $model.reminderSettings.eveningPreviewEnabled)
+      if model.reminderSettings.eveningPreviewEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.eveningPreviewMinutes), displayedComponents: .hourAndMinute)
+      }
+      Picker("Muistutus ennen menoa", selection: $model.reminderSettings.eventLeadMinutes) {
+        ForEach(ReminderSettings.eventLeadChoices, id: \.self) { minutes in
+          Text(minutes == 0 ? String(localized: "Ei muistutusta") : Self.duration(minutes)).tag(minutes)
+        }
+      }
+    } header: {
+      Text("Muistutukset")
+    } footer: {
+      Text("Koskee vain tätä puhelinta. Koonti tulee vain päivinä, joilla sinulla on tehtäviä. Ilman aamun koontia jokaisesta tehtävästä tulee oma muistutus klo 9.")
+    }
+  }
+
+  /// A minutes-after-midnight setting as a time for the DatePicker.
+  private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+    Binding(
+      get: { Day.today().date(minutes: minutes.wrappedValue) },
+      set: {
+        let parts = Calendar.finnish.dateComponents([.hour, .minute], from: $0)
+        minutes.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+      }
+    )
+  }
+
+  /// "15 min", "1 h", "2 t" in the phone's language.
+  private static func duration(_ minutes: Int) -> String {
+    let formatter = DateComponentsFormatter()
+    formatter.allowedUnits = [.hour, .minute]
+    formatter.unitsStyle = .short
+    return formatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes)"
   }
 }
 

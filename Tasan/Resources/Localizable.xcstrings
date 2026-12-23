@@ -305,6 +305,22 @@
         }
       }
     },
+    "%@ – valmistelu, tapahtuma %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – prepare, event on %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – förbered, händelsen %2$@"
+          }
+        }
+      }
+    },
     "%@: %@ %@" : {
       "localizations" : {
         "en" : {
@@ -759,6 +775,38 @@
         }
       }
     },
+    "+ %lld muuta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld more"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld till"
+          }
+        }
+      }
+    },
+    "Aamun koonti päivän tehtävistä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning summary of the day's tasks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgonsammanfattning av dagens uppgifter"
+          }
+        }
+      }
+    },
     "Aikuinen" : {
       "localizations" : {
         "en" : {
@@ -819,6 +867,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Börjar"
+          }
+        }
+      }
+    },
+    "Alkaa klo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts at %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börjar kl. %@"
           }
         }
       }
@@ -919,6 +983,22 @@
         }
       }
     },
+    "Avoimia, kuka ottaa: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for someone to take: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Väntar på att någon tar: %lld"
+          }
+        }
+      }
+    },
     "Avoin" : {
       "localizations" : {
         "en" : {
@@ -995,6 +1075,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inget just nu"
+          }
+        }
+      }
+    },
+    "Ei muistutusta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No reminder"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen påminnelse"
           }
         }
       }
@@ -1335,6 +1431,22 @@
         }
       }
     },
+    "Huomisen tehtäväsi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tasks tomorrow"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina uppgifter i morgon"
+          }
+        }
+      }
+    },
     "Hups" : {
       "localizations" : {
         "en" : {
@@ -1379,6 +1491,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jag godkänner"
+          }
+        }
+      }
+    },
+    "Illalla huomisen tehtävät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tomorrow's tasks in the evening"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morgondagens uppgifter på kvällen"
           }
         }
       }
@@ -1639,6 +1767,38 @@
         }
       }
     },
+    "Kesken aiemmilta päiviltä: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still open from earlier days: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvar från tidigare dagar: %lld"
+          }
+        }
+      }
+    },
+    "Kesken olevat tehtäväsi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your unfinished tasks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina ofärdiga uppgifter"
+          }
+        }
+      }
+    },
     "Kesto %@" : {
       "localizations" : {
         "en" : {
@@ -1779,6 +1939,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gäller"
+          }
+        }
+      }
+    },
+    "Koskee vain tätä puhelinta. Koonti tulee vain päivinä, joilla sinulla on tehtäviä. Ilman aamun koontia jokaisesta tehtävästä tulee oma muistutus klo 9." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to this phone only. The summary comes only on days when you have tasks. Without the morning summary, each task gets its own reminder at 9:00."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gäller bara den här telefonen. Sammanfattningen kommer bara de dagar du har uppgifter. Utan morgonsammanfattningen får varje uppgift en egen påminnelse kl. 9."
           }
         }
       }
@@ -2785,6 +2961,38 @@
         }
       }
     },
+    "Muistuta tunnin päästä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me in an hour"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminn om en timme"
+          }
+        }
+      }
+    },
+    "Muistutukset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminders"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminnelser"
+          }
+        }
+      }
+    },
     "Muistutus" : {
       "localizations" : {
         "en" : {
@@ -2813,6 +3021,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En påminnelse från Tasan!"
+          }
+        }
+      }
+    },
+    "Muistutus ennen menoa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder before events"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminnelse före händelser"
           }
         }
       }
@@ -3969,6 +4193,22 @@
         }
       }
     },
+    "Päivän tehtäväsi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your tasks today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina uppgifter idag"
+          }
+        }
+      }
+    },
     "Päällekkäisyydet" : {
       "localizations" : {
         "en" : {
@@ -4653,6 +4893,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gör öppen"
+          }
+        }
+      }
+    },
+    "Tehty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar"
           }
         }
       }

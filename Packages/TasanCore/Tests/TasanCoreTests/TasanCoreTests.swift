@@ -315,3 +315,88 @@ final class CoreTextTests: XCTestCase {
     XCTAssertEqual(state.displayTitle(of: edited), "Halloween-asu Liisalle")
   }
 }
+
+final class ReminderTests: XCTestCase {
+  let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+  let dad = Member(name: "Isä", colorHex: "10B981", role: .adult)
+  let today = Day(2026, 12, 23)
+  var state: FamilyState!
+
+  override func setUp() {
+    state = FamilyState.newFamily(name: "V", admin: mom)
+    state.save(dad)
+  }
+
+  private func add(_ title: String, _ who: Member?, event: Day? = nil, minutes: Int? = nil, prep: Day? = nil, reminder: Date? = nil) {
+    state.save(FamilyTask(title: title, responsibleID: who?.id, eventDay: event, eventMinutes: minutes, prepDay: prep, reminder: reminder))
+  }
+
+  private func at(_ day: Day, _ hour: Int, _ minute: Int = 0) -> Date { day.date(minutes: hour * 60 + minute) }
+
+  func testDigestGroupsTodayCarriedAndOpen() {
+    add("Uinti", mom, event: today, minutes: 18 * 60)
+    add("Aamukahvit", mom, event: today, minutes: 8 * 60)
+    add("Osta lahja", mom, event: today.adding(days: 3), prep: today)
+    add("Vie kirjat", mom, event: today.adding(days: -2))
+    add("Isän juttu", dad, event: today)
+    add("Kuka hakee", nil, event: today.adding(days: 1))
+    add("Myöhemmin avoin", nil, event: today.adding(days: 5))
+
+    let digest = DayDigest.make(state: state, memberID: mom.id, day: today)
+    XCTAssertEqual(digest.items.map(\.title), ["Aamukahvit", "Uinti", "Osta lahja"])
+    XCTAssertTrue(digest.isPreparation(digest.items[2]))
+    XCTAssertEqual(digest.carriedOver.map(\.title), ["Vie kirjat"])
+    XCTAssertEqual(digest.openForTaking.map(\.title), ["Kuka hakee"])
+    XCTAssertEqual(digest.count, 4)
+
+    let evening = DayDigest.make(state: state, memberID: mom.id, day: today, fullDay: false)
+    XCTAssertTrue(evening.carriedOver.isEmpty && evening.openForTaking.isEmpty)
+  }
+
+  func testPlanSkipsEmptyAndPastDaysAndReplacesDefaultReminders() {
+    add("Osta lahja", mom, event: today.adding(days: 3), prep: today.adding(days: 1))
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: ReminderSettings(), now: at(today, 12))
+    // From the prep day to the event day, then two more days while it stays undone; nothing today.
+    XCTAssertEqual(plan.digests.map(\.digest.day), (1...5).map { today.adding(days: $0) })
+    XCTAssertEqual(plan.digests.first?.fireAt, at(today.adding(days: 1), 7, 30))
+    XCTAssertTrue(plan.alerts.isEmpty, "the summary replaces the default 9:00 banner")
+
+    var off = ReminderSettings()
+    off.dailyDigestEnabled = false
+    let old = ReminderPlan.make(state: state, memberID: mom.id, settings: off, now: at(today, 12))
+    XCTAssertTrue(old.digests.isEmpty)
+    XCTAssertEqual(old.alerts.map(\.fireAt), [at(today.adding(days: 1), 9)])
+  }
+
+  func testEveningPreviewLooksAtTomorrow() {
+    add("Uinti", mom, event: today.adding(days: 1), minutes: 18 * 60)
+    var settings = ReminderSettings()
+    settings.dailyDigestEnabled = false
+    settings.eveningPreviewEnabled = true
+    settings.eventLeadMinutes = 0
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 12))
+    XCTAssertEqual(plan.digests.count, 1)
+    XCTAssertEqual(plan.digests[0].fireAt, at(today, 20))
+    XCTAssertTrue(plan.digests[0].isEveningPreview)
+    XCTAssertEqual(plan.digests[0].digest.day, today.adding(days: 1))
+  }
+
+  func testEventLeadReminderAndOwnReminderCoversIt() {
+    add("Uinti", mom, event: today, minutes: 18 * 60)
+    add("Kerho", mom, event: today, minutes: 16 * 60, reminder: at(today, 15, 30))
+    add("Isän treenit", dad, event: today, minutes: 19 * 60)
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: ReminderSettings(), now: at(today, 12))
+    XCTAssertEqual(plan.alerts.map(\.task.title), ["Kerho", "Uinti"])
+    XCTAssertEqual(plan.alerts.map(\.fireAt), [at(today, 15, 30), at(today, 17)])
+    XCTAssertEqual(plan.alerts[1].reason, .eventStarts(at(today, 18)))
+  }
+
+  func testPlanStaysWithinBudget() {
+    for offset in 0..<40 { add("T\(offset)", mom, event: today.adding(days: offset), minutes: 10 * 60) }
+    var settings = ReminderSettings()
+    settings.eveningPreviewEnabled = true
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 6), limit: 40)
+    XCTAssertEqual(plan.digests.count, 28)
+    XCTAssertEqual(plan.digests.count + plan.alerts.count, 40)
+  }
+}

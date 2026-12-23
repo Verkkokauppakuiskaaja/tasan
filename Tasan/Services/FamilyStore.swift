@@ -65,4 +65,10 @@ enum DeviceSettings {
     get { Set(defaults.stringArray(forKey: "tasan.notifiedTransfers") ?? []) }
     set { defaults.set(Array(newValue.suffix(500)), forKey: "tasan.notifiedTransfers") }
   }
+
+  /// Which reminders this phone shows and when.
+  static var reminders: ReminderSettings {
+    get { defaults.data(forKey: "tasan.reminders").flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) } ?? ReminderSettings() }
+    set { defaults.set(try? JSONEncoder().encode(newValue), forKey: "tasan.reminders") }
+  }
 }
