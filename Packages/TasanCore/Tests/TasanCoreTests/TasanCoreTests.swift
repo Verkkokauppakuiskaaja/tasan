@@ -315,3 +315,96 @@ final class CoreTextTests: XCTestCase {
     XCTAssertEqual(state.displayTitle(of: edited), "Halloween-asu Liisalle")
   }
 }
+
+final class HomeworkTests: XCTestCase {
+  let mom = UUID()
+  let dad = UUID()
+  let liisa = UUID()
+
+  func testDueDayFallsOnNextSchoolDay() {
+    // Thursday 17.12.2026.
+    let thursday = Day(2026, 12, 17)
+    XCTAssertEqual(HomeworkRules.dueDay(due: nil, assigned: thursday, today: thursday), Day(2026, 12, 18))
+    // Friday's homework is due on Monday.
+    XCTAssertEqual(HomeworkRules.dueDay(due: nil, assigned: Day(2026, 12, 18), today: thursday), Day(2026, 12, 21))
+    // A due day from the source wins.
+    XCTAssertEqual(HomeworkRules.dueDay(due: Day(2026, 12, 22), assigned: thursday, today: thursday), Day(2026, 12, 22))
+    // An old lesson does not leave it in the past.
+    XCTAssertEqual(HomeworkRules.dueDay(due: nil, assigned: Day(2026, 12, 1), today: thursday), Day(2026, 12, 18))
+  }
+
+  func testWindowCoversTwoSchoolDays() {
+    // Wednesday: Thursday and Friday.
+    XCTAssertEqual(HomeworkRules.window(after: Day(2026, 12, 16)), Day(2026, 12, 17)...Day(2026, 12, 18))
+    // Thursday: Friday to Monday.
+    XCTAssertEqual(HomeworkRules.window(after: Day(2026, 12, 17)), Day(2026, 12, 18)...Day(2026, 12, 21))
+    // Friday: the weekend, Monday and Tuesday.
+    XCTAssertEqual(HomeworkRules.window(after: Day(2026, 12, 18)), Day(2026, 12, 19)...Day(2026, 12, 22))
+  }
+
+  func testUpcomingIsOwnOpenHomeworkInWindow() {
+    var state = FamilyState()
+    let wednesday = Day(2026, 12, 16)
+    state.save(Homework(childID: liisa, ownerID: mom, subject: "MA", text: "s. 34", dueDay: Day(2026, 12, 18)))
+    state.save(Homework(kind: .exam, childID: liisa, ownerID: mom, subject: "EN", text: "Sanakoe", dueDay: Day(2026, 12, 18)))
+    state.save(Homework(childID: liisa, ownerID: mom, text: "Tänään", dueDay: wednesday))
+    state.save(Homework(childID: liisa, ownerID: mom, text: "Ensi viikolla", dueDay: Day(2026, 12, 21)))
+    state.save(Homework(childID: liisa, ownerID: dad, text: "Isän listalla", dueDay: Day(2026, 12, 17)))
+    state.save(Homework(childID: liisa, ownerID: mom, text: "Tehty", dueDay: Day(2026, 12, 17), doneAt: Date()))
+
+    let upcoming = HomeworkRules.upcoming(in: state, ownerID: mom, after: wednesday)
+    XCTAssertEqual(upcoming.map(\.text), ["Sanakoe", "s. 34"])
+    XCTAssertEqual(upcoming.first?.displayText, "EN: Sanakoe")
+  }
+
+  func testAfternoonCheckSkipsPastTimesAndEmptyDays() {
+    var state = FamilyState()
+    state.save(Homework(childID: liisa, ownerID: mom, text: "Lue kirjaa", dueDay: Day(2026, 12, 18)))
+    let calendar = Calendar.finnish
+    // Wednesday 16.12. at 16:00, after today's check.
+    let now = Day(2026, 12, 16).date(minutes: 16 * 60, calendar: calendar)
+
+    let plan = HomeworkCheck.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(), now: now)
+    // Thursday's check shows Friday's homework; nothing else is due.
+    XCTAssertEqual(plan.map(\.day), [Day(2026, 12, 17)])
+    XCTAssertEqual(plan.first?.fireAt, Day(2026, 12, 17).date(minutes: 15 * 60, calendar: calendar))
+
+    XCTAssertTrue(HomeworkCheck.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(enabled: false), now: now).isEmpty)
+    XCTAssertTrue(HomeworkCheck.plan(state: state, ownerID: dad, settings: HomeworkCheckSettings(), now: now).isEmpty)
+  }
+
+  func testSameAssignmentIgnoresCaseAndSpacing() {
+    let first = Homework(childID: liisa, ownerID: mom, subject: "MA", text: "s. 34  teht 1-3", dueDay: Day(2026, 12, 18))
+    let again = Homework(childID: liisa, ownerID: dad, subject: "ma", text: "S. 34 teht 1-3", dueDay: Day(2026, 12, 18))
+    XCTAssertTrue(first.isSameAssignment(as: again))
+    var other = again
+    other.dueDay = Day(2026, 12, 21)
+    XCTAssertFalse(first.isSameAssignment(as: other))
+  }
+
+  func testHomeworkSyncsAsRecord() throws {
+    var state = FamilyState()
+    let item = Homework(childID: liisa, ownerID: mom, text: "s. 34", dueDay: Day(2026, 12, 18))
+    state.save(item)
+    let ref = RecordRef(type: Homework.recordType, id: item.id)
+    XCTAssertTrue(state.pendingSaves.contains(ref))
+    let data = try XCTUnwrap(state.encodedRecord(ref))
+
+    var other = FamilyState()
+    XCTAssertTrue(try other.applyRemotePayload(type: Homework.recordType, data: data))
+    XCTAssertEqual(other.homework.first?.text, "s. 34")
+  }
+
+  func testDayFromServiceString() {
+    XCTAssertEqual(Day(isoString: "2026-12-18"), Day(2026, 12, 18))
+    XCTAssertEqual(Day(isoString: Day(2026, 1, 5).description), Day(2026, 1, 5))
+    XCTAssertNil(Day(isoString: "2026-02-30"))
+    XCTAssertNil(Day(isoString: "18.12.2026"))
+  }
+
+  func testStateSavedBeforeHomeworkStillLoads() throws {
+    let old = #"{"members":[],"areas":[],"templates":[],"tasks":[],"transfers":[],"history":[],"meetings":[],"busy":[],"pendingSaves":[],"pendingDeletes":[]}"#
+    let state = try JSONDecoder().decode(FamilyState.self, from: Data(old.utf8))
+    XCTAssertTrue(state.homework.isEmpty)
+  }
+}

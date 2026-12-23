@@ -23,16 +23,27 @@ struct ImportedEvent: Identifiable, Equatable {
   var isComplete: Bool
 }
 
+/// A homework assignment or exam read from the school-home app, before the user checks it.
+struct ImportedHomework: Identifiable, Equatable {
+  let id = UUID()
+  var kind: HomeworkKind
+  var subject: String?
+  var text: String
+  var assignedDay: Day?
+  /// nil when the source did not say; the app then picks the next school day.
+  var dueDay: Day?
+}
+
 final class EventExtractionService {
   /*
    * Host and key come from Config/Tasan.xcconfig through Info.plist.
    * The key ships inside the app, so it is a speed bump against
    * bots, not a secret.
    */
-  private static let endpoint: URL? = {
+  private static func endpoint(_ path: String) -> URL? {
     guard let host = infoValue("TASAN_AI_HOST") else { return nil }
-    return URL(string: "https://\(host)/extract-event")
-  }()
+    return URL(string: "https://\(host)/\(path)")
+  }
 
   private static let appKey = infoValue("TASAN_AI_KEY")
 
@@ -58,37 +69,7 @@ final class EventExtractionService {
   }
 
   func events(inText text: String, context: DeviceContext = .current) async throws -> [ImportedEvent] {
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else { throw ExtractionError.noText }
-    guard trimmed.count <= 10_000 else { throw ExtractionError.tooLong }
-
-    guard let endpoint = Self.endpoint, let appKey = Self.appKey else { throw ExtractionError.notConfigured }
-
-    var request = URLRequest(url: endpoint)
-    request.httpMethod = "POST"
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    request.setValue("application/json", forHTTPHeaderField: "Accept")
-    request.setValue(appKey, forHTTPHeaderField: "X-Tasan-Key")
-    request.httpBody = try JSONEncoder().encode(Request(ocrText: trimmed, deviceContext: context))
-
-    let data: Data
-    let response: URLResponse
-    do {
-      (data, response) = try await session.data(for: request)
-    } catch let error as URLError where error.code == .timedOut {
-      throw ExtractionError.timedOut
-    } catch is URLError {
-      throw ExtractionError.network
-    }
-
-    guard let http = response as? HTTPURLResponse else { throw ExtractionError.invalidResponse }
-    switch http.statusCode {
-    case 200...299: break
-    case 429: throw ExtractionError.busy
-    case 413: throw ExtractionError.tooLong
-    default: throw ExtractionError.serviceUnavailable
-    }
-
+    let data = try await post("extract-event", text: text, context: context)
     let decoded = try JSONDecoder().decode(Response.self, from: data)
     let events = decoded.events ?? decoded.event.map { [$0] } ?? []
     guard !events.isEmpty else { throw ExtractionError.noEvents }
@@ -110,6 +91,66 @@ final class EventExtractionService {
     }
   }
 
+  // MARK: Homework
+
+  /// Homework and exams in a screenshot of the school-home app. An empty list means the text had nothing to do.
+  func homework(in image: UIImage) async throws -> [ImportedHomework] {
+    let context = DeviceContext.current
+    let text = try await ocr.extractText(from: image, preferredLanguages: context.preferredOCRLanguages)
+    return try await homework(inText: text, context: context)
+  }
+
+  func homework(inText text: String, context: DeviceContext = .current) async throws -> [ImportedHomework] {
+    let data = try await post("extract-homework", text: text, context: context)
+    let decoded = try JSONDecoder().decode(HomeworkResponse.self, from: data)
+    return (decoded.items ?? []).compactMap { item in
+      let description = item.description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      guard !description.isEmpty else { return nil }
+      return ImportedHomework(
+        kind: item.kind.flatMap(HomeworkKind.init(rawValue:)) ?? .homework,
+        subject: item.subject,
+        text: description,
+        assignedDay: item.assignedDate.flatMap(Day.init(isoString:)),
+        dueDay: item.dueDate.flatMap(Day.init(isoString:))
+      )
+    }
+  }
+
+  // MARK: Service call
+
+  private func post(_ path: String, text: String, context: DeviceContext) async throws -> Data {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { throw ExtractionError.noText }
+    guard trimmed.count <= 10_000 else { throw ExtractionError.tooLong }
+
+    guard let endpoint = Self.endpoint(path), let appKey = Self.appKey else { throw ExtractionError.notConfigured }
+
+    var request = URLRequest(url: endpoint)
+    request.httpMethod = "POST"
+    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    request.setValue("application/json", forHTTPHeaderField: "Accept")
+    request.setValue(appKey, forHTTPHeaderField: "X-Tasan-Key")
+    request.httpBody = try JSONEncoder().encode(Request(ocrText: trimmed, deviceContext: context))
+
+    let data: Data
+    let response: URLResponse
+    do {
+      (data, response) = try await session.data(for: request)
+    } catch let error as URLError where error.code == .timedOut {
+      throw ExtractionError.timedOut
+    } catch is URLError {
+      throw ExtractionError.network
+    }
+
+    guard let http = response as? HTTPURLResponse else { throw ExtractionError.invalidResponse }
+    switch http.statusCode {
+    case 200...299: return data
+    case 429: throw ExtractionError.busy
+    case 413: throw ExtractionError.tooLong
+    default: throw ExtractionError.serviceUnavailable
+    }
+  }
+
   private static func parse(_ value: String?) -> Date? {
     guard let value, !value.isEmpty else { return nil }
     let formatter = ISO8601DateFormatter()
@@ -128,6 +169,18 @@ final class EventExtractionService {
     let ok: Bool?
     let event: Event?
     let events: [Event]?
+  }
+
+  private struct HomeworkResponse: Decodable {
+    let items: [HomeworkItem]?
+  }
+
+  private struct HomeworkItem: Decodable {
+    let kind: String?
+    let subject: String?
+    let description: String?
+    let assignedDate: String?
+    let dueDate: String?
   }
 
   private struct Event: Decodable {

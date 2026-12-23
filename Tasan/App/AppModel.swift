@@ -28,12 +28,28 @@ final class AppModel {
   var errorMessage: String?
   var isJoiningFamily = false
   private(set) var myEvents: [ExternalEvent] = []
+  var isShowingHomework = false
+  var homeworkImportRequested = false
+  /// This phone's afternoon homework check; it never syncs.
+  var homeworkCheck = DeviceSettings.homeworkCheck {
+    didSet {
+      DeviceSettings.homeworkCheck = homeworkCheck
+      // A time picker sends many values while it spins; plan once it stops.
+      homeworkRefresh?.cancel()
+      homeworkRefresh = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(500))
+        guard let self, !Task.isCancelled else { return }
+        await self.notifications.rescheduleHomeworkChecks(state: self.state, me: self.meID, settings: self.homeworkCheck)
+      }
+    }
+  }
 
   @ObservationIgnored private let store = FamilyStore()
   @ObservationIgnored private(set) var sync: CloudSync!
   @ObservationIgnored let calendars = CalendarSync()
   @ObservationIgnored let notifications = NotificationService()
   @ObservationIgnored private var followUp: Task<Void, Never>?
+  @ObservationIgnored private var homeworkRefresh: Task<Void, Never>?
 
   init() {
     AppLanguage.install()
@@ -52,6 +68,7 @@ final class AppModel {
     }
     notifications.onOpenTask = { [weak self] id in self?.open(taskID: id) }
     notifications.onOpenMeeting = { [weak self] in self?.selectedTab = .meeting }
+    notifications.onOpenHomework = { [weak self] importing in self?.openHomework(importing: importing) }
   }
 
   // MARK: Derived
@@ -94,7 +111,10 @@ final class AppModel {
 
   func becameActive() {
     runDailyMaintenanceIfNeeded()
+    if hasFamily && !HomeworkInbox.isEmpty { openHomework(importing: true) }
     Task {
+      // The afternoon checks are planned a week ahead; opening the app keeps the window moving.
+      await notifications.rescheduleHomeworkChecks(state: state, me: meID, settings: homeworkCheck)
       await sync.syncNow()
       await refreshMyEvents()
     }
@@ -108,6 +128,7 @@ final class AppModel {
     commit { state in
       state.addMissingBuiltInTemplates()
       state.runDailyMaintenance(today: today, actorID: nil)
+      for item in HomeworkRules.expired(in: state, today: today) { state.delete(Homework.self, id: item.id) }
     }
   }
 
@@ -141,6 +162,7 @@ final class AppModel {
       self.notifications.announceTransfers(state: self.state, me: self.meID)
       self.notifications.updateBadge(count: self.requestsToMe.count)
       await self.notifications.scheduleMeetingReminders(family: self.state.family)
+      await self.notifications.rescheduleHomeworkChecks(state: self.state, me: self.meID, settings: self.homeworkCheck)
       if refreshBusy { await self.refreshMyEvents() }
     }
   }
@@ -177,6 +199,7 @@ final class AppModel {
     Task {
       await calendars.reconcile(state: state, me: nil)
       await notifications.rescheduleReminders(state: state, me: nil)
+      await notifications.rescheduleHomeworkChecks(state: state, me: nil, settings: homeworkCheck)
     }
   }
 
@@ -376,6 +399,51 @@ final class AppModel {
   func saveMeeting(kind: MeetingKind, changes: [String]) {
     let participants = state.adults.map(\.id)
     commit { $0.save(MeetingRecord(kind: kind, participantIDs: participants, agreedChanges: changes)) }
+  }
+
+  // MARK: Homework
+
+  /// This adult's homework from today on, soonest first.
+  var myHomework: [Homework] {
+    guard let meID else { return [] }
+    return HomeworkRules.list(in: state, ownerID: meID, today: .today())
+  }
+
+  /// What the afternoon check would show now: due in the next two school days.
+  var upcomingHomework: [Homework] {
+    guard let meID else { return [] }
+    return HomeworkRules.upcoming(in: state, ownerID: meID, after: .today())
+  }
+
+  /// A blank item for adding by hand: the last child, due on the next school day.
+  func newHomework() -> Homework {
+    let remembered = DeviceSettings.lastHomeworkChildID
+    let child = state.children.first { $0.id == remembered } ?? state.children.first
+    return Homework(childID: child?.id, ownerID: meID, text: "", dueDay: HomeworkRules.nextSchoolDay(after: .today()))
+  }
+
+  func saveHomework(_ items: [Homework]) {
+    guard !items.isEmpty else { return }
+    commit { state in
+      for item in items { state.save(item) }
+    }
+  }
+
+  func toggleHomework(_ id: UUID) {
+    guard var item = state.homework.first(where: { $0.id == id }) else { return }
+    item.doneAt = item.isDone ? nil : Date()
+    commit { $0.save(item) }
+  }
+
+  func deleteHomework(_ id: UUID) {
+    commit { $0.delete(Homework.self, id: id) }
+  }
+
+  func openHomework(importing: Bool) {
+    guard hasFamily else { return }
+    selectedTab = .today
+    isShowingHomework = true
+    if importing { homeworkImportRequested = true }
   }
 
   // MARK: Calendars

@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "fi",
   "strings" : {
+    "%@ KOE · %@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ EXAM · %@%@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ PROV · %@%@"
+          }
+        }
+      }
+    },
     "%@ avasi tehtävän kaikille" : {
       "localizations" : {
         "en" : {
@@ -759,6 +775,38 @@
         }
       }
     },
+    "%lld seuraavan kahden koulupäivän aikana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld in the next two school days"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld under de två följande skoldagarna"
+          }
+        }
+      }
+    },
+    "+ %lld muuta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld more"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ %lld till"
+          }
+        }
+      }
+    },
     "Aikuinen" : {
       "localizations" : {
         "en" : {
@@ -983,6 +1031,22 @@
         }
       }
     },
+    "Ei läksyjä listalla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No homework on the list"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga läxor på listan"
+          }
+        }
+      }
+    },
     "Ei mitään juuri nyt" : {
       "localizations" : {
         "en" : {
@@ -995,6 +1059,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inget just nu"
+          }
+        }
+      }
+    },
+    "Ei mitään kahden seuraavan koulupäivän aikana" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the next two school days"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget under de två följande skoldagarna"
           }
         }
       }
@@ -1059,6 +1139,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga uppgifter under den här perioden."
+          }
+        }
+      }
+    },
+    "Ei valittu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not chosen"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte vald"
           }
         }
       }
@@ -1399,6 +1495,38 @@
         }
       }
     },
+    "Ilmoitus kertoo kahden seuraavan koulupäivän läksyt ja kokeet, perjantaina siis maanantain ja tiistain." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notification lists homework and exams for the next two school days, so on Friday for Monday and Tuesday."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notisen visar läxor och prov för de två följande skoldagarna, på fredag alltså för måndag och tisdag."
+          }
+        }
+      }
+    },
+    "Iltapäivän läksymuistutus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afternoon homework reminder"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxpåminnelse på eftermiddagen"
+          }
+        }
+      }
+    },
     "Isommat hankinnat, juhlat, lomat ja vuosikellon tulevat asiat. Noin 30 minuuttia." : {
       "localizations" : {
         "en" : {
@@ -1411,6 +1539,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Större inköp, fester, lov och det som är på gång i årsklockan. Cirka 30 minuter."
+          }
+        }
+      }
+    },
+    "Jaa kuvakaappaus tai viesti koulun ja kodin välisestä sovelluksesta Tasaniin, niin läksyt tulevat tälle listalle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share a screenshot or a message from the school-home app to Tasan!, and the homework comes to this list."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela en skärmbild eller ett meddelande från appen mellan skolan och hemmet till Tasan!, så hamnar läxorna på den här listan."
           }
         }
       }
@@ -1623,6 +1767,22 @@
         }
       }
     },
+    "Kenen läksyt?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whose homework?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vems läxor?"
+          }
+        }
+      }
+    },
     "Kenkäkoko, esim. 31" : {
       "localizations" : {
         "en" : {
@@ -1715,6 +1875,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inloggningen avbröts."
+          }
+        }
+      }
+    },
+    "Koe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prov"
+          }
+        }
+      }
+    },
+    "Koe: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prov: %@"
+          }
+        }
+      }
+    },
+    "Kokeen päivä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provdag"
           }
         }
       }
@@ -2183,6 +2391,22 @@
         }
       }
     },
+    "Kuvaa läksyvihko tai tiedote" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photograph a homework book or a notice"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografera ett läxhäfte eller ett meddelande"
+          }
+        }
+      }
+    },
     "Kuvaa tiedote tai kutsu" : {
       "localizations" : {
         "en" : {
@@ -2199,6 +2423,22 @@
         }
       }
     },
+    "Kuvakaappauksesta, kuvasta tai kopioidusta tekstistä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a screenshot, a photo or copied text"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från en skärmbild, ett foto eller kopierad text"
+          }
+        }
+      }
+    },
     "Kuvakaappaus koulun viestistä tai kutsusta" : {
       "localizations" : {
         "en" : {
@@ -2211,6 +2451,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En skärmbild av ett meddelande från skolan eller en inbjudan"
+          }
+        }
+      }
+    },
+    "Kuvakaappaus läksyistä tai kokeista koulun ja kodin välisestä sovelluksesta, tai sieltä kopioitu teksti." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A screenshot of homework or exams from the school-home app, or text copied from it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skärmbild av läxor eller prov från appen mellan skolan och hemmet, eller text kopierad därifrån."
           }
         }
       }
@@ -2391,6 +2647,38 @@
         }
       }
     },
+    "Lisää listalle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to the list"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till på listan"
+          }
+        }
+      }
+    },
+    "Lisää läksy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add homework"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till läxa"
+          }
+        }
+      }
+    },
     "Lisää minut" : {
       "localizations" : {
         "en" : {
@@ -2403,6 +2691,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till mig"
+          }
+        }
+      }
+    },
+    "Lisää muistilistalle (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to my list (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till på min lista (%lld)"
           }
         }
       }
@@ -2483,6 +2787,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läser bilden…"
+          }
+        }
+      }
+    },
+    "Luetaan läksyjä…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading homework…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser läxor…"
           }
         }
       }
@@ -2615,6 +2935,86 @@
         }
       }
     },
+    "Läksy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxa"
+          }
+        }
+      }
+    },
+    "Läksy- tai koenäkymä koulun sovelluksesta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The homework or exam view of the school app"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läx- eller provvyn i skolans app"
+          }
+        }
+      }
+    },
+    "Läksyt ja kokeet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework and exams"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxor och prov"
+          }
+        }
+      }
+    },
+    "Läksyt ja kokeet: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework and exams: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxor och prov: %@"
+          }
+        }
+      }
+    },
+    "Löytyi %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittade %lld"
+          }
+        }
+      }
+    },
     "Löytyi %lld tapahtumaa" : {
       "localizations" : {
         "en" : {
@@ -2705,6 +3105,38 @@
         }
       }
     },
+    "Merkitse tehdyksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as done"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markera som gjord"
+          }
+        }
+      }
+    },
+    "Merkitse tekemättömäksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as not done"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markera som ogjord"
+          }
+        }
+      }
+    },
     "Milloin" : {
       "localizations" : {
         "en" : {
@@ -2765,6 +3197,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vad behöver göras? t.ex. Hämta presenten från posten"
+          }
+        }
+      }
+    },
+    "Mitä pitää tehdä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to do"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad som ska göras"
           }
         }
       }
@@ -3261,6 +3709,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ägare"
+          }
+        }
+      }
+    },
+    "On jo listalla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already on the list"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redan på listan"
+          }
+        }
+      }
+    },
+    "Oppiaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ämne"
           }
         }
       }
@@ -4561,6 +5041,22 @@
         }
       }
     },
+    "Tarkista ja korjaa tarvittaessa. Napauta riviä muokataksesi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and correct if needed. Tap a row to edit it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollera och rätta vid behov. Tryck på en rad för att redigera den."
+          }
+        }
+      }
+    },
     "Tarkista tapahtuma" : {
       "localizations" : {
         "en" : {
@@ -4689,6 +5185,22 @@
         }
       }
     },
+    "Tehtävä viimeistään" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due by"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ska vara gjord senast"
+          }
+        }
+      }
+    },
     "Tehtävät syntyvät malleista ennen kuin kukaan muistaa niitä." : {
       "localizations" : {
         "en" : {
@@ -4737,6 +5249,22 @@
         }
       }
     },
+    "Tekstistä ei löytynyt läksyjä eikä kokeita. Kokeile kuvakaappausta läksy- tai koenäkymästä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No homework or exams were found in the text. Try a screenshot of the homework or exam view."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga läxor eller prov hittades i texten. Prova en skärmbild av läx- eller provvyn."
+          }
+        }
+      }
+    },
     "Tervetuloa perheeseen %@" : {
       "localizations" : {
         "en" : {
@@ -4765,6 +5293,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppgifterna tas bort från den här telefonen. Du kan gå med igen med en inbjudan."
+          }
+        }
+      }
+    },
+    "Tuo läksyt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import homework"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämta läxor"
+          }
+        }
+      }
+    },
+    "Tuo toisesta kuvasta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from another picture"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämta från en annan bild"
+          }
+        }
+      }
+    },
+    "Tuodut läksyt ja kokeet näkyvät tässä palautuspäivän mukaan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported homework and exams show here by due day."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämtade läxor och prov visas här efter inlämningsdag."
           }
         }
       }
@@ -5021,6 +5597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Välj en bild"
+          }
+        }
+      }
+    },
+    "Valitse kuvakaappaus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a screenshot"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en skärmbild"
           }
         }
       }
@@ -5575,6 +6167,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Senast kom vi överens om"
+          }
+        }
+      }
+    },
+    "Vinkki: koulun sovelluksessa voit myös jakaa kuvakaappauksen tai viestin suoraan Tasaniin jakovalikosta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip: in the school app you can also share a screenshot or a message straight to Tasan! from the share menu."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips: i skolans app kan du också dela en skärmbild eller ett meddelande direkt till Tasan! via delningsmenyn."
           }
         }
       }

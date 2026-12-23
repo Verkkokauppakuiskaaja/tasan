@@ -10,8 +10,14 @@ import {
   extractEventWithClaude,
 } from "./lib/anthropic.js";
 
+import {
+  HOMEWORK_PROMPT_VERSION,
+  MAX_HOMEWORK_ITEMS,
+  extractHomeworkWithClaude,
+} from "./lib/homework.js";
+
 const WORKER_VERSION =
-  "1.0";
+  "1.1";
 
 const MAX_EVENTS =
   10;
@@ -93,14 +99,25 @@ export default {
 
         maximumEventCandidates:
           MAX_EVENTS,
+
+        homeworkPromptVersion:
+          HOMEWORK_PROMPT_VERSION,
+
+        maximumHomeworkItems:
+          MAX_HOMEWORK_ITEMS,
       });
     }
 
     // MARK: - Route
 
+    const isHomework =
+      url.pathname
+        === "/extract-homework";
+
     if (
       url.pathname
         !== "/extract-event"
+      && !isHomework
     ) {
       return new Response(
         "Not Found",
@@ -255,6 +272,52 @@ export default {
           status: 413,
         }
       );
+    }
+
+    // MARK: - Homework
+
+    if (isHomework) {
+      try {
+        // An empty list is a valid answer: the text had nothing to do.
+        const items =
+          await extractHomeworkWithClaude({
+            ocrText,
+            deviceContext,
+            env,
+          });
+
+        return Response.json({
+          ok: true,
+
+          workerVersion:
+            WORKER_VERSION,
+
+          promptVersion:
+            HOMEWORK_PROMPT_VERSION,
+
+          items,
+        });
+
+      } catch (error) {
+        return Response.json(
+          {
+            ok: false,
+
+            workerVersion:
+              WORKER_VERSION,
+
+            promptVersion:
+              HOMEWORK_PROMPT_VERSION,
+
+            error:
+              error?.message
+              ?? "Unknown error",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
     }
 
     // MARK: - Extraction

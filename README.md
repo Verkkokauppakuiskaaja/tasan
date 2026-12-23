@@ -22,6 +22,7 @@ Ulkoasu (värit, kortit, painikkeet, typografia) ja kuvasta tapahtumaksi -teknii
 | Oma perhekalenteri sovelluksessa | `Features/Calendar/FamilyCalendarView.swift` |
 | Päällekkäisyydet ja siirtoehdotus | `OverlapDetector`, Tänään- ja Palaveri-näkymät |
 | Kuvasta tapahtumaksi | `Services/EventExtractionService.swift`, `Features/Import`, oma Claude-palvelu `Worker/` |
+| Läksyt ja kokeet kuvakaappauksesta tai jaosta, iltapäivän läksymuistutus | `TasanCore/Homework.swift`, `Features/Homework`, jakolaajennus `TasanShare/`, `Services/HomeworkNotifications.swift` |
 | Push-ilmoitukset: muistutus ja vastuupyyntö | `Services/NotificationService.swift` + CloudKitin hiljaiset pushit |
 
 ## Avoimiin kysymyksiin valitut oletukset
@@ -77,6 +78,14 @@ Ilman näitä Google-painike kertoo, ettei Googlea ole määritetty; muu sovellu
 ### Kuvasta tapahtumaksi
 
 Käyttää Tasanin omaa Cloudflare Workeria (`Worker/`, oletusosoite `tasan-ai.jussi-9cc.workers.dev`). Palvelu pitää julkaista kerran omalla Cloudflare-tilillä ja Anthropic-avaimella, ohjeet: [Worker/README.md](Worker/README.md). Osoite ja sovellusavain ovat `Config/Tasan.xcconfig`issa (`TASAN_AI_HOST`, `TASAN_AI_KEY`). Kuva luetaan puhelimessa, vain teksti lähtee palveluun, ja käyttäjä hyväksyy tämän ensimmäisellä kerralla. Claude ehdottaa myös osa-aluetta ja sitä, mitä pitää valmistella; valmistelu tulee tehtävän muistiinpanoihin.
+
+### Läksyt ja kokeet
+
+Koulun ja kodin välisestä sovelluksesta jaetaan kuvakaappaus tai viesti Tasaniin (jakolaajennus `TasanShare`), tai läksyt tuodaan Tänään-näkymän Läksyt-kortista kuvasta tai kopioidusta tekstistä. Jakolaajennus vain tallentaa jaetun sisällön App Groupiin (`group.fi.tasan.app`) ja näyttää ilmoituksen; sovellus lukee läksyt, kun käyttäjä on valinnut lapsen. Lapsen nimeä ei lähetetä palveluun. Palvelun reitti on `/extract-homework`. Jos lähde ei kerro palautuspäivää, läksy on oletuksena seuraavana koulupäivänä tunnin jälkeen, ja sen voi muuttaa ennen tallennusta.
+
+Iltapäivän muistutus (oletus klo 15) kertoo oman listan läksyt ja kokeet kahdelle seuraavalle koulupäivälle. Muistutukset suunnitellaan viikoksi eteenpäin aina, kun tiedot muuttuvat tai sovellus avataan. Läksyt synkronoituvat perheelle, mutta muistutus tulee vain sen aikuisen puhelimeen, jonka listalla läksy on.
+
+App Group pitää lisätä Apple Developer -tilille. Xcoden automaattinen allekirjoitus tekee sen, kun molemmilla kohteilla (Tasan ja TasanShare) on sama tiimi.
 
 ## Testit
 

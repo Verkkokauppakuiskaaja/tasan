@@ -28,6 +28,8 @@ final class NotificationService: NSObject {
   var onTransferAction: ((UUID, Bool) -> Void)?
   var onOpenTask: ((UUID) -> Void)?
   var onOpenMeeting: (() -> Void)?
+  /// The afternoon homework check (false) or something shared into the homework inbox (true).
+  var onOpenHomework: ((_ importing: Bool) -> Void)?
 
   override init() {
     super.init()
@@ -198,6 +200,8 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     let transferID = (info["transferID"] as? String).flatMap(UUID.init(uuidString:))
     let taskID = (info["taskID"] as? String).flatMap(UUID.init(uuidString:))
     let isMeeting = info["meeting"] != nil
+    let isHomework = info[Self.homeworkKey] != nil
+    let isHomeworkInbox = info[HomeworkInbox.notificationKey] != nil
     await MainActor.run {
       if let transferID, action == Self.acceptAction || action == Self.declineAction {
         onTransferAction?(transferID, action == Self.acceptAction)
@@ -205,6 +209,8 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         onOpenTask?(taskID)
       } else if isMeeting {
         onOpenMeeting?()
+      } else if isHomework || isHomeworkInbox {
+        onOpenHomework?(isHomeworkInbox)
       }
     }
   }
