@@ -35,12 +35,34 @@ public struct FamilyState: Codable, Equatable, Sendable {
   public var history: [HistoryEntry] = []
   public var meetings: [MeetingRecord] = []
   public var busy: [SharedBusy] = []
+  public var subscriptions: [CalendarSubscription] = []
 
   /// Records changed locally and not yet confirmed by the server.
   public var pendingSaves: Set<RecordRef> = []
   public var pendingDeletes: Set<RecordRef> = []
 
   public init() {}
+
+  private enum CodingKeys: String, CodingKey {
+    case family, members, areas, templates, tasks, transfers, history, meetings, busy, subscriptions, pendingSaves, pendingDeletes
+  }
+
+  /// Tolerates lists added in later versions, so a saved family still loads after an update.
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    family = try container.decodeIfPresent(Family.self, forKey: .family)
+    members = try container.decodeIfPresent([Member].self, forKey: .members) ?? []
+    areas = try container.decodeIfPresent([Area].self, forKey: .areas) ?? []
+    templates = try container.decodeIfPresent([YearTemplate].self, forKey: .templates) ?? []
+    tasks = try container.decodeIfPresent([FamilyTask].self, forKey: .tasks) ?? []
+    transfers = try container.decodeIfPresent([TransferRequest].self, forKey: .transfers) ?? []
+    history = try container.decodeIfPresent([HistoryEntry].self, forKey: .history) ?? []
+    meetings = try container.decodeIfPresent([MeetingRecord].self, forKey: .meetings) ?? []
+    busy = try container.decodeIfPresent([SharedBusy].self, forKey: .busy) ?? []
+    subscriptions = try container.decodeIfPresent([CalendarSubscription].self, forKey: .subscriptions) ?? []
+    pendingSaves = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingSaves) ?? []
+    pendingDeletes = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingDeletes) ?? []
+  }
 
   // MARK: Lookup
 
@@ -130,6 +152,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case HistoryEntry.recordType: return try history.first { $0.id == ref.id }.map(encoder.encode)
     case MeetingRecord.recordType: return try meetings.first { $0.id == ref.id }.map(encoder.encode)
     case SharedBusy.recordType: return try busy.first { $0.id == ref.id }.map(encoder.encode)
+    case CalendarSubscription.recordType: return try subscriptions.first { $0.id == ref.id }.map(encoder.encode)
     default: return nil
     }
   }
@@ -149,6 +172,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case HistoryEntry.recordType: return applyRemote(try decoder.decode(HistoryEntry.self, from: data))
     case MeetingRecord.recordType: return applyRemote(try decoder.decode(MeetingRecord.self, from: data))
     case SharedBusy.recordType: return applyRemote(try decoder.decode(SharedBusy.self, from: data))
+    case CalendarSubscription.recordType: return applyRemote(try decoder.decode(CalendarSubscription.self, from: data))
     default: return false
     }
   }
@@ -165,6 +189,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     refs += history.map { RecordRef(type: HistoryEntry.recordType, id: $0.id) }
     refs += meetings.map { RecordRef(type: MeetingRecord.recordType, id: $0.id) }
     refs += busy.map { RecordRef(type: SharedBusy.recordType, id: $0.id) }
+    refs += subscriptions.map { RecordRef(type: CalendarSubscription.recordType, id: $0.id) }
     return refs
   }
 
@@ -181,6 +206,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case HistoryEntry.recordType: return history.first { $0.id == id } as? R
     case MeetingRecord.recordType: return meetings.first { $0.id == id } as? R
     case SharedBusy.recordType: return busy.first { $0.id == id } as? R
+    case CalendarSubscription.recordType: return subscriptions.first { $0.id == id } as? R
     default: return nil
     }
   }
@@ -196,6 +222,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case let value as HistoryEntry: Self.upsert(value, in: &history)
     case let value as MeetingRecord: Self.upsert(value, in: &meetings)
     case let value as SharedBusy: Self.upsert(value, in: &busy)
+    case let value as CalendarSubscription: Self.upsert(value, in: &subscriptions)
     default: break
     }
   }
@@ -211,6 +238,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case HistoryEntry.recordType: history.removeAll { $0.id == id }
     case MeetingRecord.recordType: meetings.removeAll { $0.id == id }
     case SharedBusy.recordType: busy.removeAll { $0.id == id }
+    case CalendarSubscription.recordType: subscriptions.removeAll { $0.id == id }
     default: break
     }
   }

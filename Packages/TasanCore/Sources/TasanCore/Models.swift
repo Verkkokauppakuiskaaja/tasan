@@ -322,6 +322,8 @@ public struct FamilyTask: FamilyRecord {
   public var temporaryReturn: TemporaryReturn?
   /// Set for a "Pyydä apua" sub-task: the parent's responsibility stays where it is.
   public var parentTaskID: UUID?
+  /// "<subscription id>|<occurrence key>" for a task made from a subscribed calendar, so it follows the feed.
+  public var externalKey: String?
   public var createdAt: Date
   public var completedAt: Date?
   public var completedByID: UUID?
@@ -346,6 +348,7 @@ public struct FamilyTask: FamilyRecord {
     occurrenceKey: String? = nil,
     temporaryReturn: TemporaryReturn? = nil,
     parentTaskID: UUID? = nil,
+    externalKey: String? = nil,
     createdAt: Date = Date(),
     completedAt: Date? = nil,
     completedByID: UUID? = nil,
@@ -369,6 +372,7 @@ public struct FamilyTask: FamilyRecord {
     self.occurrenceKey = occurrenceKey
     self.temporaryReturn = temporaryReturn
     self.parentTaskID = parentTaskID
+    self.externalKey = externalKey
     self.createdAt = createdAt
     self.completedAt = completedAt
     self.completedByID = completedByID
