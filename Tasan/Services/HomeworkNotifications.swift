@@ -13,14 +13,39 @@ import UserNotifications
 extension NotificationService {
   nonisolated static let homeworkPrefix = "homework.check."
   nonisolated static let homeworkKey = "homework"
+  nonisolated static let examPrefix = "homework.exam."
+  nonisolated static let homeworkHelpKey = "homeworkHelp"
 
-  /// Returns how many checks are now pending, so the other reminders can leave room for them.
+  /// Returns how many checks and exam reminders are now pending, so the other reminders can leave room for them.
   @discardableResult
   func rescheduleHomeworkChecks(state: FamilyState, me: UUID?, settings: HomeworkCheckSettings) async -> Int {
     let center = UNUserNotificationCenter.current()
     let pending = await center.pendingNotificationRequests()
-    center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(Self.homeworkPrefix) })
+    center.removePendingNotificationRequests(
+      withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(Self.homeworkPrefix) || $0.hasPrefix(Self.examPrefix) }
+    )
     guard let me else { return 0 }
+
+    let exams = ExamReminder.plan(state: state, ownerID: me, settings: settings, now: Date())
+    for reminder in exams {
+      let content = UNMutableNotificationContent()
+      let exam = reminder.exam
+      let child = state.member(exam.childID)?.name
+      let day = DateText.weekdayDayMonth(exam.dueDay, today: reminder.day)
+      content.title = child.map { String(localized: "Koe \(day): \($0)") } ?? String(localized: "Koe \(day)")
+      content.body = exam.displayText + "\n" + String(localized: "Kertaamiseen on \(reminder.daysLeft) päivää. Läksyavusta saat kertaussuunnitelman.")
+      content.sound = .default
+      content.threadIdentifier = "homework"
+      content.userInfo = [Self.homeworkHelpKey: exam.id.uuidString]
+      let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireAt)
+      try? await center.add(
+        UNNotificationRequest(
+          identifier: Self.examPrefix + exam.id.uuidString,
+          content: content,
+          trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
+        )
+      )
+    }
 
     let checks = HomeworkCheck.plan(state: state, ownerID: me, settings: settings, now: Date())
     for check in checks {
@@ -34,7 +59,7 @@ extension NotificationService {
         )
       )
     }
-    return checks.count
+    return exams.count + checks.count
   }
 
   /// "Läksyt: Liisa" with one line per item: day, subject and what to do, exams marked.

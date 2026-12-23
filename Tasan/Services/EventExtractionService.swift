@@ -34,6 +34,20 @@ struct ImportedHomework: Identifiable, Equatable {
   var dueDay: Day?
 }
 
+/// "Läksyapu": what the task asks, how to help, and for an exam a revision plan and practice questions.
+struct HomeworkHelp: Decodable, Equatable {
+  struct Step: Decodable, Equatable, Hashable {
+    /// 0 = today.
+    let dayOffset: Int
+    let task: String
+  }
+
+  let summary: String
+  let parentTips: [String]
+  let studyPlan: [Step]
+  let practiceQuestions: [String]
+}
+
 final class EventExtractionService {
   /*
    * Host and key come from Config/Tasan.xcconfig through Info.plist.
@@ -116,13 +130,52 @@ final class EventExtractionService {
     }
   }
 
+  // MARK: Homework help
+
+  /// "Läksyapu" for the parent. Sends the subject, the task, the grade and the days left; no names.
+  func help(for item: Homework, grade: Int?, today: Day = .today()) async throws -> HomeworkHelp {
+    let request = HelpRequest(
+      homework: HelpRequest.Item(
+        kind: item.kind.rawValue,
+        subject: item.subject,
+        text: item.text,
+        daysLeft: max(0, today.days(until: item.dueDay)),
+        grade: grade
+      ),
+      deviceContext: .current
+    )
+    let data = try await send("homework-help", body: request)
+    guard let help = try JSONDecoder().decode(HelpResponse.self, from: data).help else { throw ExtractionError.invalidResponse }
+    return help
+  }
+
+  private struct HelpRequest: Encodable {
+    struct Item: Encodable {
+      let kind: String
+      let subject: String?
+      let text: String
+      let daysLeft: Int
+      let grade: Int?
+    }
+
+    let homework: Item
+    let deviceContext: DeviceContext
+  }
+
+  private struct HelpResponse: Decodable {
+    let help: HomeworkHelp?
+  }
+
   // MARK: Service call
 
   private func post(_ path: String, text: String, context: DeviceContext) async throws -> Data {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { throw ExtractionError.noText }
     guard trimmed.count <= 10_000 else { throw ExtractionError.tooLong }
+    return try await send(path, body: Request(ocrText: trimmed, deviceContext: context))
+  }
 
+  private func send(_ path: String, body: some Encodable) async throws -> Data {
     guard let endpoint = Self.endpoint(path), let appKey = Self.appKey else { throw ExtractionError.notConfigured }
 
     var request = URLRequest(url: endpoint)
@@ -130,7 +183,7 @@ final class EventExtractionService {
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.setValue("application/json", forHTTPHeaderField: "Accept")
     request.setValue(appKey, forHTTPHeaderField: "X-Tasan-Key")
-    request.httpBody = try JSONEncoder().encode(Request(ocrText: trimmed, deviceContext: context))
+    request.httpBody = try JSONEncoder().encode(body)
 
     let data: Data
     let response: URLResponse

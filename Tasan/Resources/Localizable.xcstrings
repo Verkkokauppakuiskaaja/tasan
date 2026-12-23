@@ -903,6 +903,22 @@
         }
       }
     },
+    "%lld päivää ennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days before"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dagar innan"
+          }
+        }
+      }
+    },
     "%lld seuraavan kahden koulupäivän aikana" : {
       "localizations" : {
         "en" : {
@@ -1383,6 +1399,22 @@
         }
       }
     },
+    "Ei" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av"
+          }
+        }
+      }
+    },
     "Ei kukaan vielä" : {
       "localizations" : {
         "en" : {
@@ -1763,6 +1795,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Är du säker?"
+          }
+        }
+      }
+    },
+    "Harjoituskysymyksiä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Practice questions"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Övningsfrågor"
           }
         }
       }
@@ -2535,6 +2583,38 @@
         }
       }
     },
+    "Kertaamiseen on %lld päivää. Läksyavusta saat kertaussuunnitelman." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days to revise. Homework help gives you a revision plan."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dagar att repetera. Läxhjälpen ger dig en repetitionsplan."
+          }
+        }
+      }
+    },
+    "Kertaussuunnitelma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revision plan"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repetitionsplan"
+          }
+        }
+      }
+    },
     "Kesken aiemmilta päiviltä: %lld" : {
       "localizations" : {
         "en" : {
@@ -2743,6 +2823,38 @@
         }
       }
     },
+    "Koe %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prov %@"
+          }
+        }
+      }
+    },
+    "Koe %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam %@: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prov %@: %@"
+          }
+        }
+      }
+    },
     "Koe: %@" : {
       "localizations" : {
         "en" : {
@@ -2755,6 +2867,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prov: %@"
+          }
+        }
+      }
+    },
+    "Koemuistutus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exam reminder"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provpåminnelse"
+          }
+        }
+      }
+    },
+    "Koemuistutus tulee samaan kellonaikaan, jotta kertaamisen ehtii aloittaa ajoissa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The exam reminder comes at the same time of day, so revising can start in time."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provpåminnelsen kommer vid samma klockslag, så att repetitionen hinner börja i tid."
           }
         }
       }
@@ -4391,6 +4535,38 @@
         }
       }
     },
+    "Läksyapu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework help"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxhjälp"
+          }
+        }
+      }
+    },
+    "Läksyapu on tekoälyn ehdotus. Se ei näe oppikirjaa eikä opettajan ohjeita, joten tarkista yksityiskohdat kirjasta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework help is an AI suggestion. It cannot see the textbook or the teacher's instructions, so check the details in the book."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxhjälpen är ett förslag från AI. Den ser inte läroboken eller lärarens instruktioner, så kontrollera detaljerna i boken."
+          }
+        }
+      }
+    },
     "Läksyt ja kokeet" : {
       "localizations" : {
         "en" : {
@@ -4589,6 +4765,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markera som ogjord"
+          }
+        }
+      }
+    },
+    "Mietitään, miten voit auttaa…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Working out how you can help…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funderar på hur du kan hjälpa…"
           }
         }
       }
@@ -5133,6 +5325,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Namn, t.ex. Liisas fotboll"
+          }
+        }
+      }
+    },
+    "Näin voit auttaa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How you can help"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så kan du hjälpa"
           }
         }
       }
@@ -9287,6 +9495,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administratören kan lämna över direkt"
+          }
+        }
+      }
+    },
+    "Yritä uudelleen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök igen"
           }
         }
       }

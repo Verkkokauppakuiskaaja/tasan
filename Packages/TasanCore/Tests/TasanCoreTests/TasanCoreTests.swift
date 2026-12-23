@@ -656,6 +656,55 @@ final class HomeworkTests: XCTestCase {
     XCTAssertEqual(other.homework.first?.text, "s. 34")
   }
 
+  func testExamReminderComesDaysBefore() {
+    var state = FamilyState()
+    let calendar = Calendar.finnish
+    // Exam on Friday 18.12., reminder three days before on Tuesday.
+    let exam = Homework(kind: .exam, childID: liisa, ownerID: mom, subject: "EN", text: "Sanakoe", dueDay: Day(2026, 12, 18))
+    state.save(exam)
+    state.save(Homework(childID: liisa, ownerID: mom, text: "Ei koe", dueDay: Day(2026, 12, 18)))
+    let now = Day(2026, 12, 14).date(minutes: 10 * 60, calendar: calendar)
+
+    let plan = ExamReminder.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(), now: now)
+    XCTAssertEqual(plan.map(\.exam.id), [exam.id])
+    XCTAssertEqual(plan.first?.day, Day(2026, 12, 15))
+    XCTAssertEqual(plan.first?.fireAt, Day(2026, 12, 15).date(minutes: 15 * 60, calendar: calendar))
+    XCTAssertEqual(plan.first?.daysLeft, 3)
+
+    XCTAssertTrue(ExamReminder.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(examLeadDays: 0), now: now).isEmpty)
+    XCTAssertTrue(ExamReminder.plan(state: state, ownerID: dad, settings: HomeworkCheckSettings(), now: now).isEmpty)
+    // Too late for the early word.
+    let late = Day(2026, 12, 15).date(minutes: 16 * 60, calendar: calendar)
+    XCTAssertTrue(ExamReminder.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(), now: late).isEmpty)
+  }
+
+  func testExamReminderSkipsWhatTheAfternoonCheckShows() {
+    var state = FamilyState()
+    // Exam on Monday 21.12.: three days before is Friday, whose check already covers Monday.
+    state.save(Homework(kind: .exam, childID: liisa, ownerID: mom, text: "Koe", dueDay: Day(2026, 12, 21)))
+    let now = Day(2026, 12, 14).date(minutes: 10 * 60)
+    XCTAssertTrue(ExamReminder.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(), now: now).isEmpty)
+    // Without the afternoon check, the early word still comes.
+    XCTAssertEqual(ExamReminder.plan(state: state, ownerID: mom, settings: HomeworkCheckSettings(enabled: false), now: now).count, 1)
+  }
+
+  func testSchoolGradeFromClass() {
+    var child = Member(name: "Liisa", colorHex: "16A349", role: .child, schoolClass: "3B")
+    XCTAssertEqual(child.schoolGrade, 3)
+    child.schoolClass = " 9. lk"
+    XCTAssertEqual(child.schoolGrade, 9)
+    child.schoolClass = "Eskari"
+    XCTAssertNil(child.schoolGrade)
+    child.schoolClass = nil
+    XCTAssertNil(child.schoolGrade)
+  }
+
+  func testOldCheckSettingsStillLoad() throws {
+    let old = #"{"enabled":false,"minutes":900}"#
+    let settings = try JSONDecoder().decode(HomeworkCheckSettings.self, from: Data(old.utf8))
+    XCTAssertEqual(settings, HomeworkCheckSettings(enabled: false, minutes: 900, examLeadDays: 3))
+  }
+
   func testDayFromServiceString() {
     XCTAssertEqual(Day(isoString: "2026-12-18"), Day(2026, 12, 18))
     XCTAssertEqual(Day(isoString: Day(2026, 1, 5).description), Day(2026, 1, 5))

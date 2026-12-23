@@ -63,6 +63,7 @@
 		D6ADC560B7FF2186F60DF15E /* FamilyCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8BE0D39DDF5213EC2315CA /* FamilyCalendarView.swift */; };
 		D6C80BF9D30C194060E7C2C5 /* HomeworkImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */; };
 		DC61E324B79042100DA4D814 /* ProcessingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FD50A3F6C6E3E5222FC8E49 /* ProcessingOverlay.swift */; };
+		DDF7FC2BDB6E80AB8DD45DE2 /* HomeworkHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CEA5C16B48E0D1074A74A03 /* HomeworkHelpView.swift */; };
 		E40E66083F99B9811BD9BE21 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4851724E60E54521AC728D25 /* Localizable.xcstrings */; };
 		E77E5A3840949E9811DE1121 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C77DA86E104CD024E93A0393 /* Localizable.xcstrings */; };
 		E95397118B916B1CC6EC3D5D /* Core.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BD60DF2D4CB27BF7A0D4CEB4 /* Core.xcstrings */; };
@@ -109,6 +110,7 @@
 		32D33CFC306940AB37BD787A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		35F8B32C44D8535F0E2EE07F /* SubscriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsView.swift; sourceTree = "<group>"; };
 		37F961DB8BD27A608D859211 /* HomeworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkView.swift; sourceTree = "<group>"; };
+		3CEA5C16B48E0D1074A74A03 /* HomeworkHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkHelpView.swift; sourceTree = "<group>"; };
 		3EF93F3184624D4BDF39FEB0 /* NewListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewListSheet.swift; sourceTree = "<group>"; };
 		41D17675DD387003526E8EF7 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		4851724E60E54521AC728D25 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -213,6 +215,7 @@
 		22C0EB173B65FDE471221AC8 /* Homework */ = {
 			isa = PBXGroup;
 			children = (
+				3CEA5C16B48E0D1074A74A03 /* HomeworkHelpView.swift */,
 				6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */,
 				37F961DB8BD27A608D859211 /* HomeworkView.swift */,
 			);
@@ -575,6 +578,7 @@
 				D6ADC560B7FF2186F60DF15E /* FamilyCalendarView.swift in Sources */,
 				21C21EC05A1107EE844D9C26 /* FamilyStore.swift in Sources */,
 				8CC290E42CF93C2A50BD3837 /* GoogleCalendarService.swift in Sources */,
+				DDF7FC2BDB6E80AB8DD45DE2 /* HomeworkHelpView.swift in Sources */,
 				D6C80BF9D30C194060E7C2C5 /* HomeworkImportView.swift in Sources */,
 				4FC61E1DB9A3CD48DBD36B25 /* HomeworkInbox.swift in Sources */,
 				BE454FF8A2BF76F61E11E0B5 /* HomeworkNotifications.swift in Sources */,

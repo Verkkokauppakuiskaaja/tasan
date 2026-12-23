@@ -47,7 +47,7 @@ struct HomeworkView: View {
             SectionHeader(title: day.relativeText(today: today).firstUppercased, count: dayItems.filter { !$0.isDone }.count)
             Card {
               ForEach(dayItems) { item in
-                HomeworkRow(item: item, onToggle: { model.toggleHomework(item.id) }, onOpen: { editing = item })
+                HomeworkRow(item: item, onToggle: { model.toggleHomework(item.id) }, onOpen: { editing = item }, onHelp: { model.helpHomeworkID = item.id })
                 if item.id != dayItems.last?.id { Divider() }
               }
             }
@@ -74,6 +74,20 @@ struct HomeworkView: View {
               .font(AppTypography.caption)
               .foregroundColor(AppColor.textSecondary)
               .fixedSize(horizontal: false, vertical: true)
+            Divider()
+            Picker("Koemuistutus", selection: $model.homeworkCheck.examLeadDays) {
+              ForEach(HomeworkCheckSettings.examLeadChoices, id: \.self) { days in
+                if days == 0 {
+                  Text("Ei").tag(days)
+                } else {
+                  Text("\(days) päivää ennen").tag(days)
+                }
+              }
+            }
+            Text("Koemuistutus tulee samaan kellonaikaan, jotta kertaamisen ehtii aloittaa ajoissa.")
+              .font(AppTypography.caption)
+              .foregroundColor(AppColor.textSecondary)
+              .fixedSize(horizontal: false, vertical: true)
           }
         }
       }
@@ -92,6 +106,14 @@ struct HomeworkView: View {
       .sheet(isPresented: $model.homeworkImportRequested) {
         HomeworkImportView()
       }
+      .sheet(
+        item: Binding(
+          get: { model.helpHomeworkID.flatMap { id in model.state.homework.first { $0.id == id } } },
+          set: { model.helpHomeworkID = $0?.id }
+        )
+      ) { item in
+        HomeworkHelpView(item: item)
+      }
     }
   }
 }
@@ -101,6 +123,7 @@ struct HomeworkRow: View {
   let item: Homework
   let onToggle: () -> Void
   let onOpen: () -> Void
+  let onHelp: () -> Void
 
   var body: some View {
     let child = model.state.member(item.childID)
@@ -136,6 +159,18 @@ struct HomeworkRow: View {
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
+
+      Button(action: onHelp) {
+        Image(systemName: "sparkles")
+          .font(.system(size: 18, weight: .semibold))
+          .foregroundColor(AppColor.primary)
+          .frame(width: 36, height: 36)
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(Text("Läksyapu"))
+    }
+    .contextMenu {
+      Button("Läksyapu", systemImage: "sparkles", action: onHelp)
     }
   }
 }

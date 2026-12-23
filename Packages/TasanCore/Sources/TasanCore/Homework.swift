@@ -162,10 +162,24 @@ public struct HomeworkCheckSettings: Codable, Equatable, Sendable {
   public var enabled: Bool
   /// Minutes after midnight, 15:00 by default.
   public var minutes: Int
+  /// Days before an exam for an early reminder to start revising; 0 = off.
+  public var examLeadDays: Int
 
-  public init(enabled: Bool = true, minutes: Int = 15 * 60) {
+  public static let examLeadChoices = [0, 3, 5, 7]
+
+  public init(enabled: Bool = true, minutes: Int = 15 * 60, examLeadDays: Int = 3) {
     self.enabled = enabled
     self.minutes = minutes
+    self.examLeadDays = examLeadDays
+  }
+
+  /// Settings saved before a field existed keep working; the new field takes its default.
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let defaults = HomeworkCheckSettings()
+    enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? defaults.enabled
+    minutes = try container.decodeIfPresent(Int.self, forKey: .minutes) ?? defaults.minutes
+    examLeadDays = try container.decodeIfPresent(Int.self, forKey: .examLeadDays) ?? defaults.examLeadDays
   }
 }
 
@@ -202,5 +216,53 @@ extension Day {
       (1...12).contains(month), (1...Day.daysInMonth(month, year: year)).contains(day)
     else { return nil }
     self.init(year, month, day)
+  }
+}
+
+// MARK: - Exam reminders
+
+/*
+ * An early word about an exam, so revising starts in time: at the
+ * afternoon check's time, `examLeadDays` before the exam. Skipped
+ * when the afternoon check of that day already lists the exam, so
+ * nobody hears about the same exam twice in one afternoon.
+ */
+public struct ExamReminder: Equatable, Sendable {
+  public var exam: Homework
+  public var day: Day
+  public var fireAt: Date
+  /// Days from the reminder to the exam.
+  public var daysLeft: Int
+
+  public static func plan(
+    state: FamilyState,
+    ownerID: UUID,
+    settings: HomeworkCheckSettings,
+    now: Date,
+    limit: Int = 10,
+    calendar: Calendar = .finnish
+  ) -> [ExamReminder] {
+    guard settings.examLeadDays > 0 else { return [] }
+    let reminders = state.homework
+      .filter { $0.kind == .exam && !$0.isDone && $0.ownerID == ownerID }
+      .compactMap { exam -> ExamReminder? in
+        let day = exam.dueDay.adding(days: -settings.examLeadDays, calendar: calendar)
+        let fireAt = day.date(minutes: settings.minutes, calendar: calendar)
+        guard fireAt > now else { return nil }
+        if settings.enabled && HomeworkRules.window(after: day).contains(exam.dueDay) { return nil }
+        return ExamReminder(exam: exam, day: day, fireAt: fireAt, daysLeft: settings.examLeadDays)
+      }
+      .sorted { $0.fireAt < $1.fireAt }
+    return Array(reminders.prefix(limit))
+  }
+}
+
+extension Member {
+  /// The grade from the class, e.g. 3 from "3B" or "3. lk", for pitching homework help at the right level.
+  public var schoolGrade: Int? {
+    guard let schoolClass else { return nil }
+    let digits = schoolClass.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber }
+    guard let grade = Int(digits), (0...13).contains(grade) else { return nil }
+    return grade
   }
 }
