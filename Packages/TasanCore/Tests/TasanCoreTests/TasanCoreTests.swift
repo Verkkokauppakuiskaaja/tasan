@@ -246,6 +246,38 @@ final class LoadAndMeetingTests: XCTestCase {
     XCTAssertTrue(agenda.comingFromYearClock.contains { $0.template.title == "Joulukalenterit" })
   }
 
+  func testWeeklyAgendaByChild() {
+    let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    let dad = Member(name: "Isä", colorHex: "EC602F", role: .adult)
+    let liisa = Member(name: "Liisa", colorHex: "16A349", role: .child, birthday: Day(2019, 10, 29))
+    let eetu = Member(name: "Eetu", colorHex: "9B51E0", role: .child)
+    let aino = Member(name: "Aino", colorHex: "F2A900", role: .child)
+    var state = FamilyState.newFamily(name: "V", admin: mom)
+    [dad, liisa, eetu, aino].forEach { state.save($0) }
+    let liisaHobbies = Area(kind: .hobbies, name: "Liisan harrastukset", ownerID: dad.id, subjectMemberID: liisa.id)
+    state.save(liisaHobbies)
+    let today = Day(2026, 10, 26)
+    let swim = FamilyTask(title: "Uintikisat", responsibleID: mom.id, subjectMemberID: liisa.id, eventDay: Day(2026, 10, 31), eventMinutes: 10 * 60)
+    // Belongs to Liisa through the area; happens before the swim meet even though it is prepared later.
+    let kit = FamilyTask(title: "Salibandymaila", areaID: liisaHobbies.id, responsibleID: dad.id, eventDay: Day(2026, 10, 28), prepDay: Day(2026, 10, 27))
+    let trip = FamilyTask(title: "Retkieväät", subjectMemberID: eetu.id, eventDay: Day(2026, 10, 30))
+    let help = FamilyTask(title: "Retkieväät: kauppa", subjectMemberID: eetu.id, eventDay: Day(2026, 10, 29), parentTaskID: trip.id)
+    let lamps = FamilyTask(title: "Heijastimet", responsibleID: dad.id, prepDay: Day(2026, 10, 27))
+    let later = FamilyTask(title: "Joulu", subjectMemberID: eetu.id, eventDay: Day(2026, 12, 24))
+    [swim, kit, trip, help, lamps, later].forEach { state.save($0) }
+
+    let groups = MeetingAgenda.make(.weekly, state: state, today: today).upcomingByChild(in: state)
+    XCTAssertEqual(groups.map(\.memberID), [liisa.id, eetu.id, aino.id, nil])
+    XCTAssertEqual(groups[0].tasks.map(\.title), ["Salibandymaila", "Uintikisat"])
+    XCTAssertEqual(groups[0].birthday, Day(2026, 10, 29))
+    XCTAssertEqual(groups[1].tasks.map(\.title), ["Retkieväät"])
+    XCTAssertTrue(groups[2].isEmpty)
+    XCTAssertEqual(groups[3].tasks.map(\.title), ["Heijastimet"])
+
+    let days = MeetingAgenda.byDay(groups[0].tasks + groups[3].tasks, day: MeetingAgenda.happeningDay(of:))
+    XCTAssertEqual(days.map(\.day), [Day(2026, 10, 27), Day(2026, 10, 28), Day(2026, 10, 31)])
+  }
+
   func testMeetingChangeLog() throws {
     let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
     let dad = Member(name: "Isä", colorHex: "EC602F", role: .adult)
