@@ -270,6 +270,11 @@ public struct MeetingAgenda: Equatable, Sendable {
     public var day: Day
     public var tasks: [FamilyTask]
     public var id: Day { day }
+
+    public init(day: Day, tasks: [FamilyTask]) {
+      self.day = day
+      self.tasks = tasks
+    }
   }
 
   /// Tasks as a day-by-day list, e.g. one person's week. Order within a day is kept.
