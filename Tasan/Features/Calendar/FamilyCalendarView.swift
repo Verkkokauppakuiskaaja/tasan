@@ -6,21 +6,31 @@ import TasanCore
  * view. Tasks and their preparation days come from the family
  * data; each adult's own calendar events come from their phone
  * (this phone reads its own, the other adult's arrive as shared
- * busy blocks).
+ * busy blocks); subscribed calendars (club, school, work) are
+ * fetched by each phone and shown in the child's colour.
  */
 struct FamilyCalendarView: View {
   @Environment(AppModel.self) private var model
   @State private var hiddenMembers: Set<UUID> = []
   @State private var weekOffset = 0
+  @State private var hiddenSubscriptions: Set<UUID> = []
+  @State private var openedOccurrence: OpenedOccurrence?
+
+  private struct OpenedOccurrence: Identifiable {
+    var subscriptionID: UUID
+    var occurrence: CalendarOccurrence
+    var id: String { "\(subscriptionID)|\(occurrence.key)" }
+  }
 
   private struct Item: Identifiable {
-    enum Kind { case event, prep, external }
+    enum Kind { case event, prep, external, subscribed }
     var id: String
     var kind: Kind
     var title: String
     var time: String?
     var memberID: UUID?
     var taskID: UUID?
+    var subscription: (id: UUID, name: String, occurrence: CalendarOccurrence)?
     /// Minutes after midnight for ordering; all-day items first.
     var order: Int = -1
   }
@@ -62,6 +72,22 @@ struct FamilyCalendarView: View {
                 }
                 .buttonStyle(.plain)
               }
+              ForEach(state.subscriptions.filter(\.enabled)) { subscription in
+                Button {
+                  if hiddenSubscriptions.contains(subscription.id) { hiddenSubscriptions.remove(subscription.id) } else { hiddenSubscriptions.insert(subscription.id) }
+                } label: {
+                  HStack(spacing: 6) {
+                    Image(systemName: "calendar")
+                      .foregroundColor(state.member(subscription.subjectMemberID).map { Color(hexString: $0.colorHex) } ?? AppColor.detail)
+                    Text(subscription.name).font(AppTypography.caption.weight(.semibold))
+                  }
+                  .padding(.horizontal, AppSpacing.sm)
+                  .padding(.vertical, 6)
+                  .background(Capsule().fill(AppColor.card))
+                  .opacity(hiddenSubscriptions.contains(subscription.id) ? 0.4 : 1)
+                }
+                .buttonStyle(.plain)
+              }
             }
           }
 
@@ -95,8 +121,15 @@ struct FamilyCalendarView: View {
         }
       }
       .navigationDestination(for: UUID.self) { TaskDetailView(taskID: $0) }
-      .refreshable { await model.refreshMyEvents() }
-      .task { await model.refreshMyEvents() }
+      .refreshable {
+        await model.refreshMyEvents()
+        await model.refreshSubscriptions(force: true)
+      }
+      .task {
+        await model.refreshMyEvents()
+        await model.refreshSubscriptions()
+      }
+      .sheet(item: $openedOccurrence) { SubscribedEventSheet(subscriptionID: $0.subscriptionID, occurrence: $0.occurrence) }
     }
   }
 
@@ -114,19 +147,28 @@ struct FamilyCalendarView: View {
           .foregroundColor(item.kind == .external ? AppColor.textSecondary : AppColor.textPrimary)
         HStack(spacing: 6) {
           if let time = item.time { Text(time) }
-          Text(member?.name ?? String(localized: "Avoin"))
+          if let subscription = item.subscription {
+            Text(verbatim: [member?.name, subscription.name].compactMap { $0 }.joined(separator: " · "))
+          } else {
+            Text(member?.name ?? String(localized: "Avoin"))
+          }
           if item.kind == .prep { Text("· valmistelu") }
         }
         .font(AppTypography.caption)
         .foregroundColor(AppColor.textSecondary)
       }
       Spacer()
-      if item.kind != .external {
+      if item.kind == .subscribed {
+        Image(systemName: "calendar").foregroundColor(color)
+      } else if item.kind != .external {
         Image(systemName: item.kind == .prep ? "hammer" : "checklist").foregroundColor(color)
       }
     }
     if let taskID = item.taskID {
       NavigationLink(value: taskID) { row }.buttonStyle(.plain)
+    } else if let subscription = item.subscription {
+      Button { openedOccurrence = OpenedOccurrence(subscriptionID: subscription.id, occurrence: subscription.occurrence) } label: { row }
+        .buttonStyle(.plain)
     } else {
       row
     }
@@ -156,6 +198,24 @@ struct FamilyCalendarView: View {
     if let meID = model.meID, !hiddenMembers.contains(meID) {
       for event in model.myEvents where event.start < dayEnd && event.end > dayStart {
         result.append(Item(id: event.id, kind: .external, title: event.title, time: event.isAllDay ? nil : formatter(event.start), memberID: meID, taskID: nil, order: event.isAllDay ? -1 : minutes(event.start)))
+      }
+    }
+    for subscription in state.subscriptions where subscription.enabled && !hiddenSubscriptions.contains(subscription.id) {
+      for occurrence in model.subscribedEvents[subscription.id] ?? [] where occurrence.start < dayEnd && max(occurrence.end, occurrence.start.addingTimeInterval(1)) > dayStart {
+        // A task made from this event is already on the list.
+        if let task = state.task(externalKey: subscription.externalKey(for: occurrence)), task.status == .open, task.eventDay == day { continue }
+        result.append(
+          Item(
+            id: "\(subscription.id)|\(occurrence.key)",
+            kind: .subscribed,
+            title: occurrence.title,
+            time: occurrence.isAllDay ? nil : "\(formatter(occurrence.start))–\(formatter(occurrence.end))",
+            memberID: subscription.subjectMemberID,
+            taskID: nil,
+            subscription: (subscription.id, subscription.name, occurrence),
+            order: occurrence.isAllDay ? -1 : minutes(occurrence.start)
+          )
+        )
       }
     }
     for busy in state.busy where busy.id != model.meID && !hiddenMembers.contains(busy.id) {

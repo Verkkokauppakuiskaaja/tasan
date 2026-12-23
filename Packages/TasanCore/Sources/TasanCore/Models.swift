@@ -336,6 +336,8 @@ public struct FamilyTask: FamilyRecord {
   public var delegatedByID: UUID?
   /// The last time the delegator asked Tasan! to remind the responsible person ("Muistuta nyt").
   public var nudgedAt: Date?
+  /// "<subscription id>|<occurrence key>" for a task made from a subscribed calendar, so it follows the feed.
+  public var externalKey: String?
   public var createdAt: Date
   public var completedAt: Date?
   public var completedByID: UUID?
@@ -363,6 +365,7 @@ public struct FamilyTask: FamilyRecord {
     steps: [TaskStep]? = nil,
     delegatedByID: UUID? = nil,
     nudgedAt: Date? = nil,
+    externalKey: String? = nil,
     createdAt: Date = Date(),
     completedAt: Date? = nil,
     completedByID: UUID? = nil,
@@ -389,6 +392,7 @@ public struct FamilyTask: FamilyRecord {
     self.steps = steps
     self.delegatedByID = delegatedByID
     self.nudgedAt = nudgedAt
+    self.externalKey = externalKey
     self.createdAt = createdAt
     self.completedAt = completedAt
     self.completedByID = completedByID

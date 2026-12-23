@@ -17,6 +17,7 @@
 		1A6D8B8975A4E8EECE1C30DD /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7115A903FC72DC1709C012 /* TaskDetailView.swift */; };
 		20025BF747078783D79E7F7F /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC414813CB1535AE746F7DE7 /* TodayView.swift */; };
 		20A188643F922178ECDBF1C4 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634F053604BE407008AC28F5 /* OCRService.swift */; };
+		5B1C0A7E2D4F4E8A9C3B6D01 /* SubscriptionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1C0A7E2D4F4E8A9C3B6D02 /* SubscriptionService.swift */; };
 		211C098EDA7743CCF6209BD4 /* TasanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9859CF6641C3E116A9FC3222 /* TasanApp.swift */; };
 		21C21EC05A1107EE844D9C26 /* FamilyStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB3129868B2716C19376DB6 /* FamilyStore.swift */; };
 		2355D794191B92D783840192 /* MeetingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD0F491883014403D5F1FF9D /* MeetingView.swift */; };
@@ -54,6 +55,7 @@
 		CE3934C662D8A2ED83DA1A05 /* TasanShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F503EB99399A0EAD438765C /* TasanShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D6ADC560B7FF2186F60DF15E /* FamilyCalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8BE0D39DDF5213EC2315CA /* FamilyCalendarView.swift */; };
 		D6C80BF9D30C194060E7C2C5 /* HomeworkImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */; };
+		5B1C0A7E2D4F4E8A9C3B6D03 /* SubscriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B1C0A7E2D4F4E8A9C3B6D04 /* SubscriptionsView.swift */; };
 		DC61E324B79042100DA4D814 /* ProcessingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FD50A3F6C6E3E5222FC8E49 /* ProcessingOverlay.swift */; };
 		E40E66083F99B9811BD9BE21 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 4851724E60E54521AC728D25 /* Localizable.xcstrings */; };
 		E77E5A3840949E9811DE1121 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C77DA86E104CD024E93A0393 /* Localizable.xcstrings */; };
@@ -98,6 +100,7 @@
 		28811CA823D9CDB324CA9C00 /* GoogleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarService.swift; sourceTree = "<group>"; };
 		2C0C7C045997545253F7BE89 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
 		2C8BE0D39DDF5213EC2315CA /* FamilyCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyCalendarView.swift; sourceTree = "<group>"; };
+		5B1C0A7E2D4F4E8A9C3B6D04 /* SubscriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsView.swift; sourceTree = "<group>"; };
 		32D33CFC306940AB37BD787A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		37F961DB8BD27A608D859211 /* HomeworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkView.swift; sourceTree = "<group>"; };
 		41D17675DD387003526E8EF7 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
@@ -110,6 +113,7 @@
 		5EB3129868B2716C19376DB6 /* FamilyStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyStore.swift; sourceTree = "<group>"; };
 		634F053604BE407008AC28F5 /* OCRService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OCRService.swift; sourceTree = "<group>"; };
 		645416975AA2E2A3AF0AF408 /* HomeworkNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkNotifications.swift; sourceTree = "<group>"; };
+		5B1C0A7E2D4F4E8A9C3B6D02 /* SubscriptionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionService.swift; sourceTree = "<group>"; };
 		64B0BF76B20668A98847ABFC /* ImageImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageImportView.swift; sourceTree = "<group>"; };
 		6C68B1BED4F9B967613D41E6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkImportView.swift; sourceTree = "<group>"; };
@@ -217,6 +221,7 @@
 				645416975AA2E2A3AF0AF408 /* HomeworkNotifications.swift */,
 				8F5697F50A30E595F6AA5999 /* NotificationService.swift */,
 				634F053604BE407008AC28F5 /* OCRService.swift */,
+				5B1C0A7E2D4F4E8A9C3B6D02 /* SubscriptionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -234,6 +239,7 @@
 			isa = PBXGroup;
 			children = (
 				2C8BE0D39DDF5213EC2315CA /* FamilyCalendarView.swift */,
+				5B1C0A7E2D4F4E8A9C3B6D04 /* SubscriptionsView.swift */,
 			);
 			path = Calendar;
 			sourceTree = "<group>";
@@ -540,6 +546,7 @@
 				599A58601B5E44BEFD5FBE7B /* EventExtractionService.swift in Sources */,
 				D2E7C148D28DC6A591D6EDEB /* TaskStepService.swift in Sources */,
 				D6ADC560B7FF2186F60DF15E /* FamilyCalendarView.swift in Sources */,
+				5B1C0A7E2D4F4E8A9C3B6D03 /* SubscriptionsView.swift in Sources */,
 				21C21EC05A1107EE844D9C26 /* FamilyStore.swift in Sources */,
 				8CC290E42CF93C2A50BD3837 /* GoogleCalendarService.swift in Sources */,
 				D6C80BF9D30C194060E7C2C5 /* HomeworkImportView.swift in Sources */,
@@ -554,6 +561,7 @@
 				2355D794191B92D783840192 /* MeetingView.swift in Sources */,
 				4F11FBE4248E99A9BBC8D876 /* NotificationService.swift in Sources */,
 				20A188643F922178ECDBF1C4 /* OCRService.swift in Sources */,
+				5B1C0A7E2D4F4E8A9C3B6D01 /* SubscriptionService.swift in Sources */,
 				363F0F3C2FD0FD649492D3F3 /* OnboardingView.swift in Sources */,
 				537A3EB0A8E69F61C4B83BED /* PrimaryButton.swift in Sources */,
 				DC61E324B79042100DA4D814 /* ProcessingOverlay.swift in Sources */,
