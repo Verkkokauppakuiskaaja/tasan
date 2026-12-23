@@ -138,11 +138,6 @@ struct HomeworkView: View {
   }
 }
 
-/// A UUID as a sheet item.
-struct IdentifiedID: Identifiable {
-  let id: UUID
-}
-
 /// "Eetu · Huomenna 8.15–13.45: MA, ÄI, LI", or how to add a timetable.
 struct TimetableSummaryRow: View {
   let child: Member
