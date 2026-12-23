@@ -11,6 +11,9 @@ struct SettingsView: View {
   @State private var appleEnabled = false
   @State private var googleEnabled = false
   @State private var shareTitles = DeviceSettings.shareBusyTitles
+  @State private var twoWay = true
+  @State private var appleAccountID: String?
+  @State private var hiddenCount = 0
 
   var body: some View {
     let state = model.state
@@ -111,6 +114,31 @@ struct SettingsView: View {
           if let googleError {
             Text(googleError).font(.caption).foregroundColor(AppColor.error)
           }
+          if appleEnabled, model.calendars.apple.accounts().count > 1 {
+            Picker("Tasan!-kalenterin tili", selection: $appleAccountID) {
+              Text("Automaattinen (iCloud)").tag(String?.none)
+              ForEach(model.calendars.apple.accounts()) { Text($0.title).tag(String?.some($0.id)) }
+            }
+            .onChange(of: appleAccountID) { _, id in
+              guard id != model.calendars.apple.preferredAccountID else { return }
+              model.calendars.moveAppleCalendar(toAccount: id)
+              model.calendarSettingsChanged()
+            }
+          }
+          if appleEnabled || googleEnabled {
+            Toggle("Kalenterissa tehdyt muutokset Tasaniin", isOn: $twoWay)
+              .onChange(of: twoWay) { _, on in
+                model.calendars.twoWayEnabled = on
+                model.calendarSettingsChanged()
+              }
+          }
+          if hiddenCount > 0 {
+            Button("Palauta kalenterista poistetut merkinnät (\(hiddenCount))") {
+              model.calendars.restoreHidden()
+              hiddenCount = 0
+              model.calendarSettingsChanged()
+            }
+          }
           Toggle("Näytä menojeni nimet perheelle", isOn: $shareTitles)
             .onChange(of: shareTitles) { _, on in
               DeviceSettings.shareBusyTitles = on
@@ -119,7 +147,23 @@ struct SettingsView: View {
         } header: {
           Text("Oma kalenteri")
         } footer: {
-          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.")
+          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi.")
+        }
+
+        if state.family != nil {
+          Section {
+            NavigationLink {
+              SubscriptionsView()
+            } label: {
+              HStack {
+                Label("Tilatut kalenterit", systemImage: "calendar.badge.plus")
+                Spacer()
+                if !state.subscriptions.isEmpty { Text(verbatim: "\(state.subscriptions.count)").foregroundColor(AppColor.textSecondary) }
+              }
+            }
+          } footer: {
+            Text("Urheiluseuran, koulun tai työpaikan kalenteri perheen kalenteriin.")
+          }
         }
 
         Section("Ilmoitukset") {
@@ -158,6 +202,9 @@ struct SettingsView: View {
       .onAppear {
         appleEnabled = model.calendars.appleEnabled
         googleEnabled = model.calendars.googleEnabled
+        twoWay = model.calendars.twoWayEnabled
+        appleAccountID = model.calendars.apple.preferredAccountID
+        hiddenCount = model.calendars.hiddenCount
       }
     }
   }

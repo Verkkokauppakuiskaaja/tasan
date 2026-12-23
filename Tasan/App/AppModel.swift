@@ -1,4 +1,5 @@
 import CloudKit
+import EventKit
 import Foundation
 import Observation
 import SwiftUI
@@ -28,11 +29,15 @@ final class AppModel {
   var errorMessage: String?
   var isJoiningFamily = false
   private(set) var myEvents: [ExternalEvent] = []
+  /// Occurrences of the family's subscribed calendars, by subscription, for the coming months.
+  private(set) var subscribedEvents: [UUID: [CalendarOccurrence]] = [:]
 
   @ObservationIgnored private let store = FamilyStore()
   @ObservationIgnored private(set) var sync: CloudSync!
   @ObservationIgnored let calendars = CalendarSync()
   @ObservationIgnored let notifications = NotificationService()
+  @ObservationIgnored let feeds = SubscriptionService()
+  @ObservationIgnored private var calendarObserver: NSObjectProtocol?
   @ObservationIgnored private var followUp: Task<Void, Never>?
 
   init() {
@@ -52,6 +57,10 @@ final class AppModel {
     }
     notifications.onOpenTask = { [weak self] id in self?.open(taskID: id) }
     notifications.onOpenMeeting = { [weak self] in self?.selectedTab = .meeting }
+    // An edit in Calendar (including in the Tasan! calendar) comes back here.
+    calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { self?.scheduleFollowUp(refreshBusy: true) }
+    }
   }
 
   // MARK: Derived
@@ -90,6 +99,7 @@ final class AppModel {
     sync.startIfConfigured()
     runDailyMaintenanceIfNeeded()
     scheduleFollowUp(refreshBusy: true)
+    Task { await refreshSubscriptions() }
   }
 
   func becameActive() {
@@ -97,6 +107,7 @@ final class AppModel {
     Task {
       await sync.syncNow()
       await refreshMyEvents()
+      await refreshSubscriptions()
     }
   }
 
@@ -136,7 +147,8 @@ final class AppModel {
     followUp = Task { [weak self] in
       try? await Task.sleep(for: .milliseconds(600))
       guard let self, !Task.isCancelled else { return }
-      await self.calendars.reconcile(state: self.state, me: self.meID)
+      let outcome = await self.calendars.reconcile(state: self.state, me: self.meID)
+      self.apply(outcome)
       await self.notifications.rescheduleReminders(state: self.state, me: self.meID)
       self.notifications.announceTransfers(state: self.state, me: self.meID)
       self.notifications.updateBadge(count: self.requestsToMe.count)
@@ -392,6 +404,57 @@ final class AppModel {
 
   func calendarSettingsChanged() {
     scheduleFollowUp(refreshBusy: true)
+  }
+
+  /// Takes edits made in the Tasan! calendar into this user's tasks, and new events there as new tasks.
+  private func apply(_ outcome: CalendarSync.Outcome) {
+    guard let meID, hasFamily, !outcome.isEmpty else { return }
+    var adopted: [(CalendarSync.Outcome.Import, UUID)] = []
+    commit { state in
+      for edit in outcome.edits where state.task(edit.taskID)?.responsibleID == meID {
+        state.applyCalendarEdit(taskID: edit.taskID, part: edit.part, snapshot: edit.snapshot)
+      }
+      for imported in outcome.imports {
+        let task = state.importCalendarEvent(imported.snapshot, notes: imported.notes, responsibleID: meID)
+        adopted.append((imported, task.id))
+      }
+    }
+    for (imported, taskID) in adopted { calendars.adopt(imported, as: taskID) }
+  }
+
+  // MARK: Subscribed calendars
+
+  /// Fetches the family's subscribed calendars and moves tasks made from them when the feed moved the event.
+  func refreshSubscriptions(force: Bool = false) async {
+    guard hasFamily else { return }
+    await feeds.refresh(state.subscriptions, maxAge: force ? 0 : 3600)
+    let start = Calendar.finnish.startOfDay(for: Date()).addingTimeInterval(-7 * 86_400)
+    subscribedEvents = feeds.occurrences(for: state.subscriptions, from: start, to: start.addingTimeInterval(400 * 86_400))
+    let changes = subscribedEvents.filter { id, occurrences in
+      var draft = state
+      return !draft.followSubscription(id, occurrences: occurrences).isEmpty
+    }
+    guard !changes.isEmpty else { return }
+    commit { state in
+      for (id, occurrences) in changes { state.followSubscription(id, occurrences: occurrences) }
+    }
+  }
+
+  func save(_ subscription: CalendarSubscription) {
+    commit { $0.save(subscription) }
+    Task { await refreshSubscriptions(force: true) }
+  }
+
+  func delete(_ subscription: CalendarSubscription) {
+    commit { $0.delete(CalendarSubscription.self, id: subscription.id) }
+    feeds.forget(subscription.id)
+    subscribedEvents[subscription.id] = nil
+  }
+
+  /// "Tee tehtäväksi": a task draft from a subscribed event, for the task editor.
+  func taskDraft(from occurrence: CalendarOccurrence, in subscriptionID: UUID) -> FamilyTask? {
+    guard let subscription = state.subscription(subscriptionID) else { return nil }
+    return state.taskDraft(from: occurrence, in: subscription, fallbackResponsibleID: meID)
   }
 
   // MARK: Navigation

@@ -759,6 +759,22 @@
         }
       }
     },
+    "%lld tulevaa tapahtumaa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld upcoming events"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kommande händelser"
+          }
+        }
+      }
+    },
     "Aikuinen" : {
       "localizations" : {
         "en" : {
@@ -883,6 +899,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inställningar"
+          }
+        }
+      }
+    },
+    "Automaattinen (iCloud)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic (iCloud)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatiskt (iCloud)"
+          }
+        }
+      }
+    },
+    "Avaa tehtävä: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open task: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna uppgiften: %@"
           }
         }
       }
@@ -1063,6 +1111,22 @@
         }
       }
     },
+    "Ei vielä tilattuja kalentereita." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No subscribed calendars yet."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga prenumererade kalendrar ännu."
+          }
+        }
+      }
+    },
     "Ennen kuin aloitat" : {
       "localizations" : {
         "en" : {
@@ -1123,6 +1187,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Google svarade med fel %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Google-kalenteri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Kalender"
           }
         }
       }
@@ -1543,6 +1623,70 @@
         }
       }
     },
+    "Kalenteri löytyi, mutta siinä ei ole tapahtumia seuraavan neljän kuukauden aikana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calendar was found, but it has no events in the next four months."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalendern hittades, men den har inga händelser de närmaste fyra månaderna."
+          }
+        }
+      }
+    },
+    "Kalenterin asetukset → Integroi kalenteri → Salainen osoite iCal-muodossa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calendar settings → Integrate calendar → Secret address in iCal format."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalenderinställningar → Integrera kalender → Hemlig adress i iCal-format."
+          }
+        }
+      }
+    },
+    "Kalenterin haku epäonnistui (virhe %lld). Tarkista linkki." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fetching the calendar failed (error %lld). Check the link."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det gick inte att hämta kalendern (fel %lld). Kontrollera länken."
+          }
+        }
+      }
+    },
+    "Kalenterissa tehdyt muutokset Tasaniin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring calendar edits into Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta in ändringar från kalendern i Tasan!"
+          }
+        }
+      }
+    },
     "Kausivaatteet, lomat, synttärit ja juhlapyhät ajoissa." : {
       "localizations" : {
         "en" : {
@@ -1767,6 +1911,22 @@
         }
       }
     },
+    "Kopioi seuran, koulun tai työpaikan kalenterin tilauslinkki (webcal:// tai .ics) ja liitä se tähän. Tapahtumat näkyvät perheen kalenterissa molemmille aikuisille. Tasan! vain lukee tilattuja kalentereita eikä muuta niitä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy the subscription link (webcal:// or .ics) of a club, school or work calendar and paste it here. The events appear in the family calendar for both adults. Tasan! only reads subscribed calendars and never changes them."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiera prenumerationslänken (webcal:// eller .ics) till en förenings, skolas eller arbetsplats kalender och klistra in den här. Händelserna syns i familjens kalender för båda vuxna. Tasan! läser bara prenumererade kalendrar och ändrar dem aldrig."
+          }
+        }
+      }
+    },
     "Koskee" : {
       "localizations" : {
         "en" : {
@@ -1815,6 +1975,22 @@
         }
       }
     },
+    "Koulu ja päiväkoti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "School and daycare"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skola och dagis"
+          }
+        }
+      }
+    },
     "Koulu tai päiväkoti" : {
       "localizations" : {
         "en" : {
@@ -1859,6 +2035,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ett meddelande från skolan, en kalasinbjudan eller en skärmbild. Tasan! plockar ut händelsen och vad som ska förberedas."
+          }
+        }
+      }
+    },
+    "Koulun verkkosivuilta lukuvuoden tapahtumat, jos koulu julkaisee kalenterin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The school year's events on the school's website, if the school publishes a calendar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läsårets händelser på skolans webbplats, om skolan publicerar en kalender."
           }
         }
       }
@@ -1987,6 +2179,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen ska bära familjens att göra-lista ensam i huvudet. Tasan! påminner i god tid, visar vem som sköter vad och gör det smidigt att lämna över ansvar."
+          }
+        }
+      }
+    },
+    "Kun teet tapahtumasta tehtävän, se menee osa-alueen vastuuhenkilölle. Jos seura siirtää tapahtumaa, tehtävä ja sen valmistelupäivä siirtyvät mukana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you make an event into a task, it goes to the person responsible for the area. If the club moves the event, the task and its preparation day move with it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du gör en händelse till en uppgift går den till den som ansvarar för området. Om föreningen flyttar händelsen flyttas uppgiften och dess förberedelsedag med."
           }
         }
       }
@@ -2359,6 +2567,38 @@
         }
       }
     },
+    "Linkin takaa ei löytynyt kalenteria. Tarvitaan iCal- tai .ics-linkki." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No calendar was found behind the link. An iCal or .ics link is needed."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kalender hittades bakom länken. En iCal- eller .ics-länk behövs."
+          }
+        }
+      }
+    },
+    "Linkki, esim. webcal://…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link, e.g. webcal://…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länk, t.ex. webcal://…"
+          }
+        }
+      }
+    },
     "Lisätiedot" : {
       "localizations" : {
         "en" : {
@@ -2371,6 +2611,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mer information"
+          }
+        }
+      }
+    },
+    "Lisää kalenteri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till kalender"
           }
         }
       }
@@ -2567,18 +2823,18 @@
         }
       }
     },
-    "Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu." : {
+    "Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Access is personal: each adult connects their own calendar on their own phone. Tasan! writes only to its own Tasan! calendar and reads your other calendars to spot overlaps and fill the family calendar. Without names, the other adult sees your plans only as Busy."
+            "value" : "Permission is personal: each adult connects their own calendar on their own phone. Tasan! writes only to its own Tasan! calendar and reads your other calendars for overlaps and the family calendar. It never touches your own events. Without titles, the other adult sees your events only as Busy.\n\nWhen calendar edits are brought in, moving or editing an entry in the Tasan! calendar updates the task, and an event you add there becomes your own task. Deleting an entry in the calendar does not delete the family's task. To use Outlook, add the account in the iPhone's settings (Calendar → Accounts) and choose it as the Tasan! calendar's account."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Behörigheten är personlig: varje vuxen ansluter sin egen kalender på sin egen telefon. Tasan! skriver bara i sin egen Tasan!-kalender och läser dina andra kalendrar för att upptäcka överlappningar och fylla familjens kalender. Utan namn ser den andra vuxna dina åtaganden bara som Upptagen."
+            "value" : "Behörigheten är personlig: varje vuxen kopplar sin egen kalender i sin egen telefon. Tasan! skriver bara i sin egen Tasan!-kalender och läser dina andra kalendrar för överlappningar och familjens kalender. Dina egna händelser rör den aldrig. Utan namn ser den andra vuxna dina händelser bara som Upptagen.\n\nNär ändringar tas in uppdaterar en post som flyttats eller ändrats i Tasan!-kalendern uppgiften, och en händelse du lägger till där blir din egen uppgift. Att radera en post i kalendern raderar inte familjens uppgift. För Outlook lägger du till kontot i iPhonens inställningar (Kalender → Konton) och väljer det som Tasan!-kalenderns konto."
           }
         }
       }
@@ -2733,6 +2989,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mina"
+          }
+        }
+      }
+    },
+    "Mistä linkki löytyy?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where do I find the link?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var hittar jag länken?"
           }
         }
       }
@@ -2961,6 +3233,22 @@
         }
       }
     },
+    "Nimi, esim. Liisan jalkapallo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, e.g. Liisa's football"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namn, t.ex. Liisas fotboll"
+          }
+        }
+      }
+    },
     "Näkymä" : {
       "localizations" : {
         "en" : {
@@ -3005,6 +3293,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visa namnen på mina händelser för familjen"
+          }
+        }
+      }
+    },
+    "Näytä perheen kalenterissa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in the family calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa i familjens kalender"
           }
         }
       }
@@ -3345,6 +3649,22 @@
         }
       }
     },
+    "Osoite ei ole kalenterilinkki. Kopioi linkki, joka alkaa webcal:// tai https://." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That address is not a calendar link. Copy a link that starts with webcal:// or https://."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adressen är ingen kalenderlänk. Kopiera en länk som börjar med webcal:// eller https://."
+          }
+        }
+      }
+    },
     "Ota" : {
       "localizations" : {
         "en" : {
@@ -3425,6 +3745,38 @@
         }
       }
     },
+    "Outlook (työ)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outlook (work)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outlook (jobb)"
+          }
+        }
+      }
+    },
+    "Outlook verkossa: Asetukset → Kalenteri → Jaetut kalenterit → Julkaise kalenteri → ICS-linkki." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outlook on the web: Settings → Calendar → Shared calendars → Publish a calendar → ICS link."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outlook på webben: Inställningar → Kalender → Delade kalendrar → Publicera en kalender → ICS-länk."
+          }
+        }
+      }
+    },
     "Paikka" : {
       "localizations" : {
         "en" : {
@@ -3469,6 +3821,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tillbaka till mig"
+          }
+        }
+      }
+    },
+    "Palauta kalenterista poistetut merkinnät (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore entries deleted in the calendar (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Återställ poster som raderats i kalendern (%lld)"
           }
         }
       }
@@ -3841,6 +4209,22 @@
         }
       }
     },
+    "Poista tilaus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove subscription"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort prenumerationen"
+          }
+        }
+      }
+    },
     "Poistetaanko %@?" : {
       "localizations" : {
         "en" : {
@@ -4125,6 +4509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kommande 7 dagar, cirka 15 minuter"
+          }
+        }
+      }
+    },
+    "Seuran tai joukkueen sivuilta: Kalenteri → Tilaa / Synkronoi / iCal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the club's or team's page: Calendar → Subscribe / Sync / iCal."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föreningens eller lagets sida: Kalender → Prenumerera / Synka / iCal."
           }
         }
       }
@@ -4561,6 +4961,22 @@
         }
       }
     },
+    "Tarkista linkki" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check link"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollera länken"
+          }
+        }
+      }
+    },
     "Tarkista tapahtuma" : {
       "localizations" : {
         "en" : {
@@ -4641,6 +5057,22 @@
         }
       }
     },
+    "Tasan!-kalenterin tili" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account for the Tasan! calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konto för Tasan!-kalendern"
+          }
+        }
+      }
+    },
     "Tee avoimeksi" : {
       "localizations" : {
         "en" : {
@@ -4653,6 +5085,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gör öppen"
+          }
+        }
+      }
+    },
+    "Tee tehtäväksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make into a task"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gör till en uppgift"
           }
         }
       }
@@ -4689,6 +5137,22 @@
         }
       }
     },
+    "Tehtävästä näkyy, kuka hoitaa esimerkiksi kuljetuksen tai varusteet. Jos tapahtuma siirtyy, tehtävä siirtyy mukana." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The task shows who handles things like the ride or the gear. If the event moves, the task moves with it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppgiften visar vem som sköter till exempel skjutsen eller utrustningen. Om händelsen flyttas, flyttas uppgiften med."
+          }
+        }
+      }
+    },
     "Tehtävät syntyvät malleista ennen kuin kukaan muistaa niitä." : {
       "localizations" : {
         "en" : {
@@ -4701,6 +5165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppgifterna skapas från mallar innan någon behöver komma ihåg dem."
+          }
+        }
+      }
+    },
+    "Tehtävät, jotka on jo tehty tämän kalenterin tapahtumista, jäävät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks already made from this calendar's events stay."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppgifter som redan gjorts av kalenderns händelser finns kvar."
           }
         }
       }
@@ -4765,6 +5245,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppgifterna tas bort från den här telefonen. Du kan gå med igen med en inbjudan."
+          }
+        }
+      }
+    },
+    "Tilaa kalenteri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumerera på kalender"
+          }
+        }
+      }
+    },
+    "Tilattu tapahtuma" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribed event"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumererad händelse"
+          }
+        }
+      }
+    },
+    "Tilatut kalenterit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribed calendars"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prenumererade kalendrar"
           }
         }
       }
@@ -4861,6 +5389,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Idag och försenat"
+          }
+        }
+      }
+    },
+    "Urheiluseuran, koulun tai työpaikan kalenteri perheen kalenteriin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sports club's, school's or workplace's calendar in the family calendar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En idrottsförenings, skolas eller arbetsplats kalender i familjens kalender."
+          }
+        }
+      }
+    },
+    "Urheiluseurat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sports clubs"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idrottsföreningar"
           }
         }
       }
@@ -5005,6 +5565,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Byt vid behov områdesansvar i vyn Fördelning eller ändra årsklockans mallar."
+          }
+        }
+      }
+    },
+    "Vain tässä iPhonessa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this iPhone only"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endast på den här iPhonen"
           }
         }
       }
