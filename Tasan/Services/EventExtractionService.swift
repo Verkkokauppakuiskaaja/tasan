@@ -21,6 +21,67 @@ struct ImportedEvent: Identifiable, Equatable {
   /// What to do or bring beforehand, when the source says so.
   var preparation: String?
   var isComplete: Bool
+  /// Whose event it is, as the note names them ("Eetu"), or "@me".
+  var person: String? = nil
+  /// From a photo, rather than a spoken or typed note.
+  var fromPhoto = true
+}
+
+/// A to-do found in a photo or a spoken note ("Kuvasta tehtävä", "Sano se").
+struct ImportedTask: Identifiable, Equatable {
+  let id = UUID()
+  var title: String
+  var dueDay: Day?
+  var dueMinutes: Int?
+  var notes: String?
+  var areaKind: AreaKind?
+  /// Who should do it, as the note names them ("Eetu"), or "@me".
+  var person: String?
+  var fromPhoto: Bool
+}
+
+/// Everything found in one photo or spoken note.
+struct CapturedItems: Equatable {
+  var events: [ImportedEvent] = []
+  var tasks: [ImportedTask] = []
+  var shopping: [String] = []
+
+  var isEmpty: Bool { events.isEmpty && tasks.isEmpty && shopping.isEmpty }
+  var count: Int { events.count + tasks.count + shopping.count }
+}
+
+/// Where a spoken or photographed note comes from, as the service is told.
+enum CaptureSource: String {
+  case voice
+  case photo
+  case text
+}
+
+/// The people a note names, matched to the family on the phone: an adult does the task, a child is who it is about.
+struct CapturedPeople: Equatable {
+  var responsibleID: UUID?
+  var subjectID: UUID?
+
+  init(responsibleID: UUID? = nil, subjectID: UUID? = nil) {
+    self.responsibleID = responsibleID
+    self.subjectID = subjectID
+  }
+
+  init(person: String?, in state: FamilyState, meID: UUID?) {
+    if person == "@me" {
+      self.init(responsibleID: meID)
+      return
+    }
+    guard let member = state.member(matchingName: person) else {
+      self.init()
+      return
+    }
+    if member.role.canTakeResponsibility && member.role.isAdult {
+      self.init(responsibleID: member.id)
+    } else {
+      self.init(subjectID: member.id)
+    }
+  }
 }
 
 /// A homework assignment or exam read from the school-home app, before the user checks it.
@@ -103,6 +164,191 @@ final class EventExtractionService {
         isComplete: event.status == "ready" && start != nil && !title.isEmpty
       )
     }
+  }
+
+  // MARK: Notes and photos
+
+  /*
+   * "Kuvasta tapahtuma tai tehtävä": the photo's text goes to the
+   * event reader and, at the same time, to the reader for to-dos
+   * and shopping, which is told to leave the events alone. An old
+   * service without the second reader still gives the events.
+   */
+  func capture(in image: UIImage) async throws -> CapturedItems {
+    let context = DeviceContext.current
+    let text = try await ocr.extractText(from: image, preferredLanguages: context.preferredOCRLanguages)
+
+    async let eventsResult: Result<[ImportedEvent], Error> = Self.result { try await self.events(inText: text, context: context) }
+    async let itemsResult: Result<CapturedItems, Error> = Self.result {
+      try await self.items(inText: text, source: .photo, kinds: ["tasks", "shopping"], context: context)
+    }
+
+    var found = CapturedItems()
+    var firstError: Error?
+    switch await eventsResult {
+    case let .success(events): found.events = events
+    case let .failure(error): if !Self.meansNothingFound(error) { firstError = error }
+    }
+    switch await itemsResult {
+    case let .success(items):
+      found.tasks = items.tasks
+      found.shopping = items.shopping
+    case let .failure(error):
+      if !Self.meansNothingFound(error), firstError == nil { firstError = error }
+    }
+    if found.isEmpty {
+      throw firstError ?? ExtractionError.nothingFound
+    }
+    return found
+  }
+
+  /// "Sano se": a spoken or typed note becomes events, to-dos and shopping items in one go.
+  func items(
+    inText text: String,
+    source: CaptureSource,
+    kinds: [String] = ["events", "tasks", "shopping"],
+    context: DeviceContext = .current
+  ) async throws -> CapturedItems {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { throw ExtractionError.noText }
+    guard trimmed.count <= 10_000 else { throw ExtractionError.tooLong }
+    let data = try await send(
+      "extract-items",
+      body: ItemsRequest(ocrText: trimmed, deviceContext: context, source: source.rawValue, kinds: kinds)
+    )
+    let decoded = try JSONDecoder().decode(ItemsResponse.self, from: data)
+    let fromPhoto = source == .photo
+    let timeZone = TimeZone(identifier: context.timeZoneIdentifier) ?? .current
+
+    let events = (decoded.events ?? []).map { event -> ImportedEvent in
+      let day = event.date.flatMap(Day.init(isoString:))
+      let startMinutes = event.startTime.flatMap(Self.minutes)
+      let endMinutes = event.endTime.flatMap(Self.minutes)
+      let start = day.map { Self.date($0, minutes: startMinutes ?? 0, timeZone: timeZone) }
+      let end = day.flatMap { day in endMinutes.map { Self.date(day, minutes: $0, timeZone: timeZone) } }
+      return ImportedEvent(
+        title: event.title,
+        start: start,
+        end: end,
+        isAllDay: startMinutes == nil,
+        location: event.location,
+        notes: event.notes,
+        areaKind: event.areaKind.flatMap(AreaKind.init(rawValue:)),
+        preparation: event.preparation,
+        isComplete: day != nil,
+        person: event.person,
+        fromPhoto: fromPhoto
+      )
+    }
+    let tasks = (decoded.tasks ?? []).map { task in
+      ImportedTask(
+        title: task.title,
+        dueDay: task.dueDate.flatMap(Day.init(isoString:)),
+        dueMinutes: task.dueTime.flatMap(Self.minutes),
+        notes: task.notes,
+        areaKind: task.areaKind.flatMap(AreaKind.init(rawValue:)),
+        person: task.person,
+        fromPhoto: fromPhoto
+      )
+    }
+    return CapturedItems(events: events, tasks: tasks, shopping: decoded.shopping ?? [])
+  }
+
+  // MARK: Timetable
+
+  /*
+   * "Lukujärjestys kuvasta": the text of the picture goes with each
+   * line's position, so the service can put the grid back together.
+   * An empty list means the picture was not a timetable.
+   */
+  func timetable(in image: UIImage) async throws -> [Lesson] {
+    let context = DeviceContext.current
+    let text = try await ocr.extractPositionedText(from: image, preferredLanguages: context.preferredOCRLanguages)
+    guard text.count <= 10_000 else { throw ExtractionError.tooLong }
+    let data = try await send("extract-timetable", body: Request(ocrText: text, deviceContext: context))
+    let decoded = try JSONDecoder().decode(TimetableResponse.self, from: data)
+    return (decoded.lessons ?? []).compactMap { lesson in
+      let subject = lesson.subject.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard (1...7).contains(lesson.weekday), !subject.isEmpty else { return nil }
+      return Lesson(
+        weekday: lesson.weekday,
+        startMinutes: lesson.startTime.flatMap(Self.minutes),
+        endMinutes: lesson.endTime.flatMap(Self.minutes),
+        subject: subject,
+        room: lesson.room
+      )
+    }
+  }
+
+  private static func result<T>(_ work: () async throws -> T) async -> Result<T, Error> {
+    do { return .success(try await work()) } catch { return .failure(error) }
+  }
+
+  /// The event reader answers an error when a photo has no event; with tasks found that is no failure.
+  private static func meansNothingFound(_ error: Error) -> Bool {
+    switch error as? ExtractionError {
+    case .noEvents?, .nothingFound?, .notSupported?, .serviceUnavailable?: return true
+    default: return false
+    }
+  }
+
+  /// "14:30" → 870.
+  static func minutes(_ time: String) -> Int? {
+    let parts = time.split(separator: ":").compactMap { Int($0) }
+    guard parts.count == 2, (0...23).contains(parts[0]), (0...59).contains(parts[1]) else { return nil }
+    return parts[0] * 60 + parts[1]
+  }
+
+  private static func date(_ day: Day, minutes: Int, timeZone: TimeZone) -> Date {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = timeZone
+    return day.date(minutes: minutes, calendar: calendar)
+  }
+
+  private struct ItemsRequest: Encodable {
+    let ocrText: String
+    let deviceContext: DeviceContext
+    let source: String
+    let kinds: [String]
+  }
+
+  private struct ItemsResponse: Decodable {
+    struct Event: Decodable {
+      let title: String
+      let date: String?
+      let startTime: String?
+      let endTime: String?
+      let location: String?
+      let notes: String?
+      let areaKind: String?
+      let preparation: String?
+      let person: String?
+    }
+
+    struct TaskItem: Decodable {
+      let title: String
+      let dueDate: String?
+      let dueTime: String?
+      let notes: String?
+      let areaKind: String?
+      let person: String?
+    }
+
+    let events: [Event]?
+    let tasks: [TaskItem]?
+    let shopping: [String]?
+  }
+
+  private struct TimetableResponse: Decodable {
+    struct Item: Decodable {
+      let weekday: Int
+      let startTime: String?
+      let endTime: String?
+      let subject: String
+      let room: String?
+    }
+
+    let lessons: [Item]?
   }
 
   // MARK: Homework
@@ -200,6 +446,7 @@ final class EventExtractionService {
     case 200...299: return data
     case 429: throw ExtractionError.busy
     case 413: throw ExtractionError.tooLong
+    case 404: throw ExtractionError.notSupported
     default: throw ExtractionError.serviceUnavailable
     }
   }
@@ -259,6 +506,8 @@ enum ExtractionError: LocalizedError {
   case serviceUnavailable
   case invalidResponse
   case notConfigured
+  case nothingFound
+  case notSupported
 
   var errorDescription: String? {
     switch self {
@@ -271,6 +520,8 @@ enum ExtractionError: LocalizedError {
     case .serviceUnavailable: return String(localized: "Palvelu ei ole juuri nyt käytettävissä.")
     case .invalidResponse: return String(localized: "Palvelu palautti odottamattoman vastauksen.")
     case .notConfigured: return String(localized: "Kuvasta tapahtumaksi -palvelua ei ole määritetty tähän versioon (TASAN_AI_HOST puuttuu).")
+    case .nothingFound: return String(localized: "Tapahtumia, tehtäviä tai ostoksia ei löytynyt. Voit lisätä ne käsin.")
+    case .notSupported: return String(localized: "Tasan!-palvelu ei vielä osaa tätä. Palvelu pitää päivittää.")
     }
   }
 }

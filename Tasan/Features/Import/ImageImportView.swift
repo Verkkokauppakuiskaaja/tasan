@@ -3,9 +3,10 @@ import SwiftUI
 import TasanCore
 
 /*
- * "Kuvasta tapahtumaksi": photograph a school bulletin or a party
- * invitation and get the event, with a preparation day, as a task.
- * On-device OCR, then Tasan!'s own Claude service.
+ * "Kuvasta tapahtuma tai tehtävä": photograph a school bulletin, a
+ * party invitation or a note and get its events (with a
+ * preparation day), to-dos and shopping items. On-device OCR, then
+ * Tasan!'s own Claude service.
  */
 struct ImageImportView: View {
   @Environment(AppModel.self) private var model
@@ -16,7 +17,7 @@ struct ImageImportView: View {
   @State private var isShowingCamera = false
   @State private var isShowingConsent = !DeviceSettings.aiConsentAccepted
   @State private var isProcessing = false
-  @State private var events: [ImportedEvent] = []
+  @State private var found: CapturedItems?
   @State private var errorText: String?
   @State private var selected: ImportedEvent?
 
@@ -26,7 +27,10 @@ struct ImageImportView: View {
     NavigationStack {
       Screen {
         VStack(alignment: .leading, spacing: AppSpacing.lg) {
-          TitleSection(title: String(localized: "Kuvasta tapahtumaksi"), subtitle: String(localized: "Koulun tiedote, synttärikutsu tai kuvakaappaus. Tasan! poimii tapahtuman ja valmistelun."))
+          TitleSection(
+            title: String(localized: "Kuvasta tapahtuma tai tehtävä"),
+            subtitle: String(localized: "Koulun tiedote, synttärikutsu, lappu tai kuvakaappaus. Tasan! poimii tapahtumat, tehtävät ja ostokset.")
+          )
 
           if let image {
             Image(uiImage: image)
@@ -36,12 +40,12 @@ struct ImageImportView: View {
               .frame(maxWidth: .infinity)
               .clipShape(RoundedRectangle(cornerRadius: AppRadius.image, style: .continuous))
               .overlay {
-                if isProcessing { ProcessingOverlay(message: String(localized: "Luetaan kuvaa ja etsitään tapahtumia…")) }
+                if isProcessing { ProcessingOverlay(message: String(localized: "Luetaan kuvaa ja etsitään tapahtumia ja tehtäviä…")) }
               }
           }
 
           if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            ActionCard(title: String(localized: "Ota kuva"), subtitle: String(localized: "Kuvaa tiedote tai kutsu"), icon: "camera.fill", color: AppColor.primary) {
+            ActionCard(title: String(localized: "Ota kuva"), subtitle: String(localized: "Kuvaa tiedote, kutsu tai lappu"), icon: "camera.fill", color: AppColor.primary) {
               isShowingCamera = true
             }
             .disabled(isProcessing)
@@ -72,36 +76,9 @@ struct ImageImportView: View {
               .foregroundColor(AppColor.error)
           }
 
-          if !events.isEmpty {
-            SectionHeader(title: String(localized: "Löytyi \(events.count) tapahtumaa"), subtitle: String(localized: "Valitse lisättävä"))
-            ForEach(events) { event in
-              Button {
-                selected = event
-              } label: {
-                Card {
-                  Text(event.title.isEmpty ? String(localized: "Nimetön tapahtuma") : event.title)
-                    .font(AppTypography.headline)
-                    .foregroundColor(AppColor.textPrimary)
-                  if let start = event.start {
-                    Text(start.formatted(event.isAllDay
-                      ? .dateTime.weekday().day().month()
-                      : .dateTime.weekday().day().month().hour().minute()))
-                      .font(AppTypography.body)
-                      .foregroundColor(AppColor.textSecondary)
-                  }
-                  if let location = event.location {
-                    Label(location, systemImage: "mappin").font(AppTypography.caption).foregroundColor(AppColor.textSecondary)
-                  }
-                  if let preparation = event.preparation {
-                    Label(preparation, systemImage: "checklist").font(AppTypography.caption).foregroundColor(AppColor.textSecondary)
-                  }
-                  if !event.isComplete {
-                    Pill(text: String(localized: "Tarkista tiedot"), systemImage: "exclamationmark.circle", color: AppColor.detail)
-                  }
-                }
-              }
-              .buttonStyle(.plain)
-            }
+          if let found {
+            CapturedItemsList(items: found)
+              .id(found.events.map(\.id) + found.tasks.map(\.id))
           }
         }
       }
@@ -142,13 +119,17 @@ struct ImageImportView: View {
 
   private func process(_ picked: UIImage) {
     image = picked
-    events = []
+    found = nil
     errorText = nil
     isProcessing = true
     Task {
       do {
-        events = try await service.events(in: picked)
-        if events.count == 1 { selected = events.first }
+        let items = try await service.capture(in: picked)
+        // A single event and nothing else opens straight in the editor, as before.
+        if items.events.count == 1 && items.tasks.isEmpty && items.shopping.isEmpty {
+          selected = items.events.first
+        }
+        found = items
       } catch {
         errorText = error.localizedDescription
       }
@@ -158,11 +139,15 @@ struct ImageImportView: View {
 
   /// A first guess of the area: Claude's suggestion, else words in the event. The user can change it in the editor.
   static func guessArea(for event: ImportedEvent, in state: FamilyState) -> Area? {
-    if let kind = event.areaKind,
+    guessArea(kind: event.areaKind, text: [event.title, event.notes ?? "", event.location ?? ""], in: state)
+  }
+
+  static func guessArea(kind: AreaKind?, text parts: [String], in state: FamilyState) -> Area? {
+    if let kind,
        let area = state.areas.first(where: { $0.kind == kind && $0.enabled && $0.subjectMemberID == nil }) {
       return area
     }
-    let text = [event.title, event.notes ?? "", event.location ?? ""].joined(separator: " ").lowercased()
+    let text = parts.joined(separator: " ").lowercased()
     let rules: [(AreaKind, [String])] = [
       // Finnish, Swedish and English words, since a notice can be in any of them.
       (.parties, ["synttär", "syntymäpäiv", "juhla", "kutsu", "party", "birthday", "födelsedag", "kalas", "fest", "inbjudan", "invitation"]),
@@ -191,6 +176,8 @@ struct ImageImportView: View {
 struct AIConsentSheet: View {
   let onAccept: () -> Void
   let onDecline: () -> Void
+  /// "Sano se": speech is turned into text by Apple before anything reaches Tasan!.
+  var forVoice = false
 
   var body: some View {
     Screen {
@@ -203,14 +190,26 @@ struct AIConsentSheet: View {
         Text("Ennen kuin aloitat")
           .font(.system(size: 30, weight: .bold))
           .foregroundColor(AppColor.textPrimary)
-        Text("Tasan! lukee kuvan tekstin puhelimellasi. Tapahtumien löytämiseksi teksti ja muutama laiteasetus (kieli, aikavyöhyke, kellonajan muoto) lähetetään Tasan!-palveluun, jossa sen käsittelee Anthropicin Claude-tekoäly.")
-          .font(.body)
-          .foregroundColor(AppColor.textPrimary)
-          .fixedSize(horizontal: false, vertical: true)
-        Text("Kuvaa ei lähetetä. Tekstiä ei käytetä mainontaan eikä seurantaan.")
-          .font(.body)
-          .foregroundColor(AppColor.textSecondary)
-          .fixedSize(horizontal: false, vertical: true)
+        Group {
+          if forVoice {
+            Text("Applen puheentunnistus muuttaa puheesi tekstiksi, puhelimella tai Applen palvelussa. Lajittelua varten teksti ja muutama laiteasetus (kieli, aikavyöhyke, kellonajan muoto) lähetetään Tasan!-palveluun, jossa sen käsittelee Anthropicin Claude-tekoäly.")
+          } else {
+            Text("Tasan! lukee kuvan tekstin puhelimellasi. Tapahtumien löytämiseksi teksti ja muutama laiteasetus (kieli, aikavyöhyke, kellonajan muoto) lähetetään Tasan!-palveluun, jossa sen käsittelee Anthropicin Claude-tekoäly.")
+          }
+        }
+        .font(.body)
+        .foregroundColor(AppColor.textPrimary)
+        .fixedSize(horizontal: false, vertical: true)
+        Group {
+          if forVoice {
+            Text("Ääntä ei lähetetä Tasan!-palveluun. Tekstiä ei käytetä mainontaan eikä seurantaan.")
+          } else {
+            Text("Kuvaa ei lähetetä. Tekstiä ei käytetä mainontaan eikä seurantaan.")
+          }
+        }
+        .font(.body)
+        .foregroundColor(AppColor.textSecondary)
+        .fixedSize(horizontal: false, vertical: true)
         PrimaryButton(title: String(localized: "Hyväksyn"), systemImage: "checkmark", action: onAccept)
         SecondaryButton(title: String(localized: "Ei nyt"), action: onDecline)
       }

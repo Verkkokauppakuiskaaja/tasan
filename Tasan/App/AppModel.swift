@@ -446,6 +446,7 @@ final class AppModel {
         if task.subjectMemberID == member.id { task.subjectMemberID = nil }
         state.save(task)
       }
+      if state.timetable(for: member.id) != nil { state.delete(Timetable.self, id: member.id) }
       state.delete(Member.self, id: member.id)
     }
   }
@@ -496,6 +497,21 @@ final class AppModel {
     commit { state in
       for item in items { state.save(item) }
     }
+  }
+
+  // MARK: Timetables
+
+  /// Saves the child's timetable; an empty one removes it.
+  func saveTimetable(childID: UUID, lessons: [Lesson]) {
+    if lessons.isEmpty {
+      guard state.timetable(for: childID) != nil else { return }
+      commit { $0.delete(Timetable.self, id: childID) }
+      return
+    }
+    var timetable = state.timetable(for: childID) ?? Timetable(childID: childID)
+    guard timetable.lessons != lessons else { return }
+    timetable.lessons = lessons
+    commit { $0.save(timetable) }
   }
 
   func toggleHomework(_ id: UUID) {

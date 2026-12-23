@@ -10,6 +10,8 @@ struct TaskEditorView: View {
   private var source: TaskSource
   /// A new task prefilled elsewhere, e.g. from a subscribed calendar event.
   private var isDraft = false
+  /// Called after saving, e.g. to tick the item off a list of things found in a photo.
+  private var savedAction: (() -> Void)?
 
   @State private var title: String
   @State private var areaID: UUID?
@@ -57,10 +59,11 @@ struct TaskEditorView: View {
     isDraft = true
   }
 
-  /// Prefilled from a photo ("Kuvasta tapahtumaksi").
-  init(imported: ImportedEvent, areaID: UUID?, prepLeadDays: Int) {
+  /// Prefilled from a photo ("Kuvasta tapahtumaksi") or a spoken note.
+  init(imported: ImportedEvent, areaID: UUID?, prepLeadDays: Int, people: CapturedPeople = CapturedPeople()) {
     self.init(task: nil)
-    source = .image
+    source = imported.fromPhoto ? .image : .manual
+    applyPeople(people)
     let start = imported.start ?? Calendar.finnish.date(byAdding: .day, value: 7, to: Date())!
     _title = State(initialValue: imported.title)
     _areaID = State(initialValue: areaID)
@@ -74,6 +77,38 @@ struct TaskEditorView: View {
     _location = State(initialValue: imported.location ?? "")
     let preparation = imported.preparation.map { String(localized: "Valmistele: \($0)") }
     _notes = State(initialValue: [preparation, imported.notes].compactMap { $0 }.joined(separator: "\n"))
+  }
+
+  /// A to-do from a photo or a spoken note ("Kuvasta tehtävä", "Sano se"): its deadline is the task's day.
+  init(importedTask: ImportedTask, areaID: UUID?, people: CapturedPeople = CapturedPeople()) {
+    self.init(task: nil)
+    source = importedTask.fromPhoto ? .image : .manual
+    applyPeople(people)
+    _title = State(initialValue: importedTask.title)
+    _areaID = State(initialValue: areaID)
+    _hasEvent = State(initialValue: importedTask.dueDay != nil)
+    if let due = importedTask.dueDay {
+      _eventDate = State(initialValue: due.date(minutes: importedTask.dueMinutes ?? 12 * 60))
+    }
+    _hasTime = State(initialValue: importedTask.dueMinutes != nil)
+    _hasPrep = State(initialValue: false)
+    _notes = State(initialValue: importedTask.notes ?? "")
+  }
+
+  private mutating func applyPeople(_ people: CapturedPeople) {
+    if let responsible = people.responsibleID {
+      _responsibleID = State(initialValue: responsible)
+      _didSetResponsible = State(initialValue: true)
+    }
+    if let subject = people.subjectID {
+      _subjectID = State(initialValue: subject)
+    }
+  }
+
+  func onSaved(_ action: @escaping () -> Void) -> TaskEditorView {
+    var copy = self
+    copy.savedAction = action
+    return copy
   }
 
   var body: some View {
@@ -209,6 +244,7 @@ struct TaskEditorView: View {
     } else {
       model.save(task, isNew: original == nil || isDraft)
     }
+    savedAction?()
     dismiss()
   }
 }

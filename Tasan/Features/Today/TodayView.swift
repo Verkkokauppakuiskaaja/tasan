@@ -9,6 +9,7 @@ struct TodayView: View {
   @State private var scope: Scope = .mine
   @State private var isAddingTask = false
   @State private var isImporting = false
+  @State private var isSpeaking = false
   @State private var isShowingSettings = false
 
   enum Scope: CaseIterable {
@@ -63,6 +64,7 @@ struct TodayView: View {
       .navigationDestination(for: UUID.self) { TaskDetailView(taskID: $0) }
       .sheet(isPresented: $isAddingTask) { TaskEditorView(task: nil) }
       .sheet(isPresented: $isImporting) { ImageImportView() }
+      .sheet(isPresented: $isSpeaking) { VoiceInputView() }
       .sheet(isPresented: $isShowingSettings) { SettingsView() }
       .sheet(isPresented: $model.isShowingHomework) { HomeworkView() }
       .onChange(of: model.openedTaskID) { _, id in
@@ -83,7 +85,8 @@ struct TodayView: View {
           .foregroundColor(AppColor.textSecondary)
       }
       Spacer()
-      CircleIconButton(systemName: "camera.viewfinder", accessibilityLabel: String(localized: "Kuvasta tapahtumaksi")) { isImporting = true }
+      CircleIconButton(systemName: "mic.fill", accessibilityLabel: String(localized: "Sano se")) { isSpeaking = true }
+      CircleIconButton(systemName: "camera.viewfinder", accessibilityLabel: String(localized: "Kuvasta tapahtuma tai tehtävä")) { isImporting = true }
       CircleIconButton(systemName: "plus", accessibilityLabel: String(localized: "Uusi tehtävä")) { isAddingTask = true }
       CircleIconButton(systemName: "gearshape", accessibilityLabel: String(localized: "Asetukset")) { isShowingSettings = true }
     }

@@ -71,25 +71,71 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With the microphone you can dictate plans, tasks and shopping, and Tasan! sorts them."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Mikrofonilla voit sanella menot, tehtävät ja ostokset, ja Tasan! lajittelee ne."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med mikrofonen kan du diktera åtaganden, uppgifter och inköp, och Tasan! sorterar dem."
+          }
+        }
+      }
+    },
     "NSPhotoLibraryUsageDescription" : {
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You can choose a screenshot or a photo for Tasan! to pick the event from."
+            "value" : "You can choose a screenshot or a photo for Tasan! to pick out events, tasks or a timetable."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Voit valita kuvakaappauksen tai kuvan, josta Tasan! poimii tapahtuman."
+            "value" : "Voit valita kuvakaappauksen tai kuvan, josta Tasan! poimii tapahtumat, tehtävät tai lukujärjestyksen."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kan välja en skärmbild eller en bild som Tasan! plockar ut händelsen från."
+            "value" : "Du kan välja en skärmbild eller en bild som Tasan! plockar ut händelser, uppgifter eller ett schema från."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition writes down what you dictate, and Tasan! picks out the plans, tasks and shopping."
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Puheentunnistus kirjoittaa sanelemasi tekstin, josta Tasan! poimii menot, tehtävät ja ostokset."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taligenkänningen skriver ner det du dikterar, och Tasan! plockar ut åtaganden, uppgifter och inköp."
           }
         }
       }

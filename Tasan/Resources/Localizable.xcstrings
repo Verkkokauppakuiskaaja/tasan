@@ -401,6 +401,22 @@
         }
       }
     },
+    "%@ · Kuvaa lukujärjestys tai ota kuvakaappaus koulun sovelluksesta. Läksyt osuvat silloin seuraavalle saman aineen tunnille." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Photograph the timetable or take a screenshot in the school app. Homework then goes to the next lesson of the same subject."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Fotografera schemat eller ta en skärmbild i skolans app. Läxorna hamnar då på nästa lektion i samma ämne."
+          }
+        }
+      }
+    },
     "%@ · valmistelu %@" : {
       "localizations" : {
         "en" : {
@@ -1143,6 +1159,22 @@
         }
       }
     },
+    "Aloita sanelu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start dictation"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja diktera"
+          }
+        }
+      }
+    },
     "Aloita valmiista" : {
       "localizations" : {
         "en" : {
@@ -1171,6 +1203,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple-kalendern"
+          }
+        }
+      }
+    },
+    "Applen puheentunnistus muuttaa puheesi tekstiksi, puhelimella tai Applen palvelussa. Lajittelua varten teksti ja muutama laiteasetus (kieli, aikavyöhyke, kellonajan muoto) lähetetään Tasan!-palveluun, jossa sen käsittelee Anthropicin Claude-tekoäly." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple's speech recognition turns your speech into text, on the phone or in Apple's service. For sorting, the text and a few device settings (language, time zone, time format) are sent to the Tasan! service, where Anthropic's Claude AI processes it."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apples taligenkänning gör om ditt tal till text, på telefonen eller i Apples tjänst. För sorteringen skickas texten och några enhetsinställningar (språk, tidszon, tidsformat) till Tasan!-tjänsten, där Anthropics AI Claude behandlar den."
           }
         }
       }
@@ -1431,6 +1479,22 @@
         }
       }
     },
+    "Ei lukujärjestystä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No timetable"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget schema"
+          }
+        }
+      }
+    },
     "Ei läksyjä listalla" : {
       "localizations" : {
         "en" : {
@@ -1575,6 +1639,22 @@
         }
       }
     },
+    "Ei tunteja" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lessons"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga lektioner"
+          }
+        }
+      }
+    },
     "Ei valittu" : {
       "localizations" : {
         "en" : {
@@ -1651,6 +1731,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Separat förberedelsedag"
+          }
+        }
+      }
+    },
+    "Esim. Eetun synttärit lauantaina kahdelta, osta lahja. Kaupasta maitoa ja leipää." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "E.g. Eetu's birthday party on Saturday at two, buy a present. Milk and bread from the shop."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "T.ex. Eetus kalas på lördag klockan två, köp en present. Mjölk och bröd från affären."
           }
         }
       }
@@ -2567,6 +2663,22 @@
         }
       }
     },
+    "Kerro, mitä pitää muistaa: menot, tehtävät ja ostokset. Tasan! lajittelee ne puolestasi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say what needs remembering: plans, tasks and shopping. Tasan! sorts them for you."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berätta vad som ska kommas ihåg: åtaganden, uppgifter och inköp. Tasan! sorterar dem åt dig."
+          }
+        }
+      }
+    },
     "Kerrottu" : {
       "localizations" : {
         "en" : {
@@ -3175,6 +3287,22 @@
         }
       }
     },
+    "Koulun tiedote, synttärikutsu, lappu tai kuvakaappaus. Tasan! poimii tapahtumat, tehtävät ja ostokset." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A school notice, a party invitation, a note or a screenshot. Tasan! picks out the events, tasks and shopping."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett meddelande från skolan, en kalasinbjudan, en lapp eller en skärmbild. Tasan! plockar ut händelser, uppgifter och inköp."
+          }
+        }
+      }
+    },
     "Koulun verkkosivuilta lukuvuoden tapahtumat, jos koulu julkaisee kalenterin." : {
       "localizations" : {
         "en" : {
@@ -3543,6 +3671,22 @@
         }
       }
     },
+    "Kuuntelen… Napauta, kun olet valmis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listening… Tap when you're done."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyssnar… Tryck när du är klar."
+          }
+        }
+      }
+    },
     "Kuvaa ei lähetetä. Tekstiä ei käytetä mainontaan eikä seurantaan." : {
       "localizations" : {
         "en" : {
@@ -3575,6 +3719,38 @@
         }
       }
     },
+    "Kuvaa lukujärjestys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photograph the timetable"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografera schemat"
+          }
+        }
+      }
+    },
+    "Kuvaa lukujärjestys tai lisää tunnit käsin plus-napista." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photograph the timetable or add lessons by hand with the plus button."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografera schemat eller lägg till lektioner för hand med plusknappen."
+          }
+        }
+      }
+    },
     "Kuvaa läksyvihko tai tiedote" : {
       "localizations" : {
         "en" : {
@@ -3603,6 +3779,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fotografera ett meddelande eller en inbjudan"
+          }
+        }
+      }
+    },
+    "Kuvaa tiedote, kutsu tai lappu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photograph a notice, an invitation or a note"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotografera ett meddelande, en inbjudan eller en lapp"
           }
         }
       }
@@ -3687,6 +3879,22 @@
         }
       }
     },
+    "Kuvasta ei löytynyt lukujärjestystä. Kokeile kuvaa, jossa koko viikko näkyy suoraan edestä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No timetable was found in the photo. Try a photo that shows the whole week straight on."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget schema hittades i bilden. Prova en bild som visar hela veckan rakt framifrån."
+          }
+        }
+      }
+    },
     "Kuvasta ei löytynyt tapahtumaa. Voit lisätä sen käsin." : {
       "localizations" : {
         "en" : {
@@ -3699,6 +3907,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen händelse hittades i bilden. Du kan lägga till den för hand."
+          }
+        }
+      }
+    },
+    "Kuvasta tapahtuma tai tehtävä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event or task from a photo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Händelse eller uppgift från en bild"
           }
         }
       }
@@ -3779,6 +4003,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Presentidéer, sommarens aktiviteter, att laga hemma"
+          }
+        }
+      }
+    },
+    "Lajitellaan…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorting…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorterar…"
+          }
+        }
+      }
+    },
+    "Lajittele" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortera"
           }
         }
       }
@@ -4023,6 +4279,38 @@
         }
       }
     },
+    "Lisätty" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillagd"
+          }
+        }
+      }
+    },
+    "Lisätty ostoslistalle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to the shopping list"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillagt på inköpslistan"
+          }
+        }
+      }
+    },
     "Lisää" : {
       "localizations" : {
         "en" : {
@@ -4131,6 +4419,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till på listan"
+          }
+        }
+      }
+    },
+    "Lisää lukujärjestys kuvasta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add the timetable from a photo"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till schemat från en bild"
           }
         }
       }
@@ -4247,6 +4551,22 @@
         }
       }
     },
+    "Lisää ostoslistalle (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to shopping list (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till på inköpslistan (%lld)"
+          }
+        }
+      }
+    },
     "Lisää rivi" : {
       "localizations" : {
         "en" : {
@@ -4279,6 +4599,22 @@
         }
       }
     },
+    "Lisää tunti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add lesson"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till lektion"
+          }
+        }
+      }
+    },
     "Lopeta ja näytä yhteenveto" : {
       "localizations" : {
         "en" : {
@@ -4291,6 +4627,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avsluta och visa sammanfattningen"
+          }
+        }
+      }
+    },
+    "Lopeta sanelu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop dictation"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluta diktera"
+          }
+        }
+      }
+    },
+    "Luetaan kuvaa ja etsitään tapahtumia ja tehtäviä…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the photo and looking for events and tasks…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser bilden och letar efter händelser och uppgifter…"
           }
         }
       }
@@ -4327,6 +4695,22 @@
         }
       }
     },
+    "Luetaan lukujärjestystä…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the timetable…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser schemat…"
+          }
+        }
+      }
+    },
     "Luetaan läksyjä…" : {
       "localizations" : {
         "en" : {
@@ -4355,6 +4739,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läsningen tog för lång tid. Försök igen."
+          }
+        }
+      }
+    },
+    "Lukujärjestys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Timetable"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schema"
           }
         }
       }
@@ -4439,6 +4839,22 @@
         }
       }
     },
+    "Luokka tai sali" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classroom or hall"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klassrum eller sal"
+          }
+        }
+      }
+    },
     "Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi." : {
       "localizations" : {
         "en" : {
@@ -4515,6 +4931,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läxa"
+          }
+        }
+      }
+    },
+    "Läksy ilman palautuspäivää osuu seuraavalle saman aineen tunnille." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework without a due day goes to the next lesson of the same subject."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxor utan inlämningsdag hamnar på nästa lektion i samma ämne."
           }
         }
       }
@@ -4689,6 +5121,22 @@
         }
       }
     },
+    "Löytyi %lld tuntia. Tarkista ja korjaa napauttamalla, ja tallenna sitten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Found %lld lessons. Check them, tap to correct, then save."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hittade %lld lektioner. Kontrollera, tryck för att rätta och spara sedan."
+          }
+        }
+      }
+    },
     "Mallit" : {
       "localizations" : {
         "en" : {
@@ -4781,6 +5229,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Funderar på hur du kan hjälpa…"
+          }
+        }
+      }
+    },
+    "Mikrofonia ei saatu käyttöön." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't use the microphone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikrofonen kunde inte användas."
           }
         }
       }
@@ -5245,6 +5709,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tryck på Redigera och fyll i uppgifterna. Hela familjen ser dem."
+          }
+        }
+      }
+    },
+    "Napauta ja puhu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap and speak"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck och tala"
+          }
+        }
+      }
+    },
+    "Napauta tarkistaaksesi ja lisätäksesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to check and add"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck för att kontrollera och lägga till"
           }
         }
       }
@@ -5761,6 +6257,22 @@
         }
       }
     },
+    "Oppiaine, esim. Matematiikka" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subject, e.g. Maths"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ämne, t.ex. Matematik"
+          }
+        }
+      }
+    },
     "Osa tehtävää: %@" : {
       "localizations" : {
         "en" : {
@@ -5901,6 +6413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inköpslistan är tom"
+          }
+        }
+      }
+    },
+    "Ostoslistalle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the shopping list"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till inköpslistan"
           }
         }
       }
@@ -6193,6 +6721,22 @@
         }
       }
     },
+    "Paperinen lukujärjestys tai näyttö" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A paper timetable or a screen"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett schema på papper eller en skärm"
+          }
+        }
+      }
+    },
     "Perhe" : {
       "localizations" : {
         "en" : {
@@ -6481,6 +7025,22 @@
         }
       }
     },
+    "Poista lukujärjestys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete timetable"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radera schemat"
+          }
+        }
+      }
+    },
     "Poista malli" : {
       "localizations" : {
         "en" : {
@@ -6577,6 +7137,22 @@
         }
       }
     },
+    "Poista tunti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete lesson"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radera lektionen"
+          }
+        }
+      }
+    },
     "Poistetaanko %@?" : {
       "localizations" : {
         "en" : {
@@ -6589,6 +7165,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort %@?"
+          }
+        }
+      }
+    },
+    "Poistetaanko lukujärjestys?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the timetable?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radera schemat?"
           }
         }
       }
@@ -6637,6 +7229,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lämna familjen"
+          }
+        }
+      }
+    },
+    "Puheentunnistus ei ole nyt käytettävissä tällä kielellä. Voit kirjoittaa tekstin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition isn't available in this language right now. You can type the text."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taligenkänning är inte tillgänglig på det här språket just nu. Du kan skriva texten."
+          }
+        }
+      }
+    },
+    "Puhekieli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech language"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talspråk"
           }
         }
       }
@@ -6785,6 +7409,22 @@
         }
       }
     },
+    "Päättyy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutar"
+          }
+        }
+      }
+    },
     "Rauhallinen jakso" : {
       "localizations" : {
         "en" : {
@@ -6833,6 +7473,22 @@
         }
       }
     },
+    "Salli mikrofoni ja puheentunnistus Asetuksista, niin voit sanella." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow the microphone and speech recognition in Settings to dictate."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt mikrofonen och taligenkänning i Inställningar för att kunna diktera."
+          }
+        }
+      }
+    },
     "Salli muistutukset ja vastuupyynnöt" : {
       "localizations" : {
         "en" : {
@@ -6845,6 +7501,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tillåt påminnelser och begäran om överlämning"
+          }
+        }
+      }
+    },
+    "Sano lisää" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say more"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg mer"
+          }
+        }
+      }
+    },
+    "Sano se" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say it"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg det"
           }
         }
       }
@@ -7133,6 +7821,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du har ”%@” samtidigt."
+          }
+        }
+      }
+    },
+    "Sinulle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For you"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För dig"
           }
         }
       }
@@ -7441,6 +8145,22 @@
         }
       }
     },
+    "Tallenna lukujärjestys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save timetable"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara schemat"
+          }
+        }
+      }
+    },
     "Tapahtuma" : {
       "localizations" : {
         "en" : {
@@ -7489,6 +8209,38 @@
         }
       }
     },
+    "Tapahtumat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Events"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Händelser"
+          }
+        }
+      }
+    },
+    "Tapahtumia, tehtäviä tai ostoksia ei löytynyt. Voit lisätä ne käsin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No events, tasks or shopping found. You can add them by hand."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga händelser, uppgifter eller inköp hittades. Du kan lägga till dem för hand."
+          }
+        }
+      }
+    },
     "Tarkasti" : {
       "localizations" : {
         "en" : {
@@ -7517,6 +8269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontrollera och rätta vid behov. Tryck på en rad för att redigera den."
+          }
+        }
+      }
+    },
+    "Tarkista ja tallenna" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check and save"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrollera och spara"
           }
         }
       }
@@ -7713,6 +8481,22 @@
         }
       }
     },
+    "Tasan!-palvelu ei vielä osaa tätä. Palvelu pitää päivittää." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Tasan! service can't do this yet. The service needs to be updated."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan!-tjänsten kan inte göra det här ännu. Tjänsten behöver uppdateras."
+          }
+        }
+      }
+    },
     "Tee avoimeksi" : {
       "localizations" : {
         "en" : {
@@ -7837,6 +8621,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppgiften visar vem som sköter till exempel skjutsen eller utrustningen. Om händelsen flyttas, flyttas uppgiften med."
+          }
+        }
+      }
+    },
+    "Tehtävät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppgifter"
           }
         }
       }
@@ -8061,6 +8861,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På gång"
+          }
+        }
+      }
+    },
+    "Tunti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesson"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lektion"
           }
         }
       }
@@ -9051,6 +9867,22 @@
         }
       }
     },
+    "Viikkonäkymä koulun sovelluksesta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week view from the school app"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veckovyn i skolans app"
+          }
+        }
+      }
+    },
     "Viikkopalaveri" : {
       "localizations" : {
         "en" : {
@@ -9841,6 +10673,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· förberedelse"
+          }
+        }
+      }
+    },
+    "Ääntä ei lähetetä Tasan!-palveluun. Tekstiä ei käytetä mainontaan eikä seurantaan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No audio is sent to the Tasan! service. The text is not used for advertising or tracking."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget ljud skickas till Tasan!-tjänsten. Texten används inte för reklam eller spårning."
           }
         }
       }

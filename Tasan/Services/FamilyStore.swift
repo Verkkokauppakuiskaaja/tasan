@@ -55,6 +55,18 @@ enum DeviceSettings {
     set { defaults.set(newValue, forKey: "tasan.aiConsentAccepted") }
   }
 
+  /// "Sano se" has its own consent, since speech recognition is a step the photo consent does not cover.
+  static var voiceConsentAccepted: Bool {
+    get { defaults.bool(forKey: "tasan.voiceConsentAccepted") }
+    set { defaults.set(newValue, forKey: "tasan.voiceConsentAccepted") }
+  }
+
+  /// The language "Sano se" listens in: "fi-FI", "sv-FI" or "en-US"; nil = from the phone's languages.
+  static var speechLanguage: String? {
+    get { defaults.string(forKey: "tasan.speechLanguage") }
+    set { defaults.set(newValue, forKey: "tasan.speechLanguage") }
+  }
+
   static var lastMaintenanceDay: String? {
     get { defaults.string(forKey: "tasan.lastMaintenanceDay") }
     set { defaults.set(newValue, forKey: "tasan.lastMaintenanceDay") }

@@ -12,10 +12,13 @@
 		024BC15306A22E763E8A242B /* NoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09FF8F696FCC258C14C19B9 /* NoteView.swift */; };
 		04DFDEC6546787B55CF2737A /* TasanCore in Frameworks */ = {isa = PBXBuildFile; productRef = CD6689E65DC917EA7C8AADC9 /* TasanCore */; };
 		060591899C95D0032D3ED75D /* CalendarSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5AA11B7DC6A3779DFF642D6 /* CalendarSync.swift */; };
+		0F1B749ACE5CD6BD95C56AA3 /* CapturedItemsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76545494BDD0CAB4E15EAB91 /* CapturedItemsList.swift */; };
 		11C2EAB9F8F069D1786C5CC0 /* YearClockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2D27F91A3AB718E274C017 /* YearClockView.swift */; };
 		1317245FE370FB831A841E0B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA88E510BD257CB3511A0DCA /* InfoPlist.xcstrings */; };
+		17B3C96019D98AF61ED1794C /* TimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3A676BCCCC53B4240284D3 /* TimetableView.swift */; };
 		1A67A02E7F906A2294BD65FE /* HomeworkInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501E781DA1B5DE80333E0B5B /* HomeworkInbox.swift */; };
 		1A6D8B8975A4E8EECE1C30DD /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7115A903FC72DC1709C012 /* TaskDetailView.swift */; };
+		1C709F4E76C20D636865BDE8 /* VoiceInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C427BB3CBF7206843B620D /* VoiceInputView.swift */; };
 		20025BF747078783D79E7F7F /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC414813CB1535AE746F7DE7 /* TodayView.swift */; };
 		20A188643F922178ECDBF1C4 /* OCRService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 634F053604BE407008AC28F5 /* OCRService.swift */; };
 		211C098EDA7743CCF6209BD4 /* TasanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9859CF6641C3E116A9FC3222 /* TasanApp.swift */; };
@@ -57,6 +60,7 @@
 		A907AA703C1EE67D900FBFC2 /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9B3C98B4C21CA3EE2172E5 /* Typography.swift */; };
 		BE454FF8A2BF76F61E11E0B5 /* HomeworkNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645416975AA2E2A3AF0AF408 /* HomeworkNotifications.swift */; };
 		C2A78F61FBA3329E1FD53687 /* AppModel+Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 640B7F0F5FC553F82CFD1B4B /* AppModel+Lists.swift */; };
+		C4816C4204A33A6785AB63C7 /* SpeechTranscriber.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DE8BF2EFD9389DC51AB0B5D /* SpeechTranscriber.swift */; };
 		CDBBB820DBF7D12B7ADA5738 /* StepsViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 127524E0227A77557E47A702 /* StepsViews.swift */; };
 		CE3934C662D8A2ED83DA1A05 /* TasanShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 1F503EB99399A0EAD438765C /* TasanShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D339B879CAE5E199CA107ED8 /* SubscriptionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35F8B32C44D8535F0E2EE07F /* SubscriptionsView.swift */; };
@@ -107,6 +111,7 @@
 		28811CA823D9CDB324CA9C00 /* GoogleCalendarService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleCalendarService.swift; sourceTree = "<group>"; };
 		2C0C7C045997545253F7BE89 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
 		2C8BE0D39DDF5213EC2315CA /* FamilyCalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyCalendarView.swift; sourceTree = "<group>"; };
+		2DE8BF2EFD9389DC51AB0B5D /* SpeechTranscriber.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeechTranscriber.swift; sourceTree = "<group>"; };
 		32D33CFC306940AB37BD787A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		35F8B32C44D8535F0E2EE07F /* SubscriptionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SubscriptionsView.swift; sourceTree = "<group>"; };
 		37F961DB8BD27A608D859211 /* HomeworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkView.swift; sourceTree = "<group>"; };
@@ -129,7 +134,9 @@
 		64B0BF76B20668A98847ABFC /* ImageImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageImportView.swift; sourceTree = "<group>"; };
 		6C68B1BED4F9B967613D41E6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkImportView.swift; sourceTree = "<group>"; };
+		76545494BDD0CAB4E15EAB91 /* CapturedItemsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapturedItemsList.swift; sourceTree = "<group>"; };
 		7ECA50F1AA11A0B22706ADE8 /* LoadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadView.swift; sourceTree = "<group>"; };
+		81C427BB3CBF7206843B620D /* VoiceInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceInputView.swift; sourceTree = "<group>"; };
 		85D3AE4684AE5C0C68C6C128 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		896C53905FEF75D7BFAA06D5 /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		8F5697F50A30E595F6AA5999 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
@@ -143,6 +150,7 @@
 		B7D4F227CE5693A03049853C /* Radius.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Radius.swift; sourceTree = "<group>"; };
 		BB325963AD43400CF130BABB /* Tasan.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Tasan.xcconfig; sourceTree = "<group>"; };
 		BD60DF2D4CB27BF7A0D4CEB4 /* Core.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Core.xcstrings; sourceTree = "<group>"; };
+		BE3A676BCCCC53B4240284D3 /* TimetableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimetableView.swift; sourceTree = "<group>"; };
 		BF168F611CCF735EE2F90DD2 /* TasanCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = TasanCore; path = Packages/TasanCore; sourceTree = SOURCE_ROOT; };
 		C012769EC867FCC81B3D4B40 /* Tasan.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Tasan.entitlements; sourceTree = "<group>"; };
 		C4F023F091DFFE056FE735E1 /* ChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
@@ -218,6 +226,7 @@
 				3CEA5C16B48E0D1074A74A03 /* HomeworkHelpView.swift */,
 				6D9121725A5061723F7F1E50 /* HomeworkImportView.swift */,
 				37F961DB8BD27A608D859211 /* HomeworkView.swift */,
+				BE3A676BCCCC53B4240284D3 /* TimetableView.swift */,
 			);
 			path = Homework;
 			sourceTree = "<group>";
@@ -235,6 +244,7 @@
 				645416975AA2E2A3AF0AF408 /* HomeworkNotifications.swift */,
 				8F5697F50A30E595F6AA5999 /* NotificationService.swift */,
 				634F053604BE407008AC28F5 /* OCRService.swift */,
+				2DE8BF2EFD9389DC51AB0B5D /* SpeechTranscriber.swift */,
 				527CAFC17D0871DE90E17222 /* SubscriptionService.swift */,
 				574B2526EA51CDF4C0830097 /* TaskStepService.swift */,
 			);
@@ -279,7 +289,9 @@
 		56D98E2836DB41A869C07DEB /* Import */ = {
 			isa = PBXGroup;
 			children = (
+				76545494BDD0CAB4E15EAB91 /* CapturedItemsList.swift */,
 				64B0BF76B20668A98847ABFC /* ImageImportView.swift */,
+				81C427BB3CBF7206843B620D /* VoiceInputView.swift */,
 			);
 			path = Import;
 			sourceTree = "<group>";
@@ -570,6 +582,7 @@
 				832C5D86C9E1FC4D5CCA9C95 /* AppleCalendarService.swift in Sources */,
 				A3E79FA170AE8B08E716605E /* Badge.swift in Sources */,
 				060591899C95D0032D3ED75D /* CalendarSync.swift in Sources */,
+				0F1B749ACE5CD6BD95C56AA3 /* CapturedItemsList.swift in Sources */,
 				6B8B0D26BF9937CD23B75DEA /* ChecklistView.swift in Sources */,
 				997CCA86C4BEE18AE6003467 /* CloudSync.swift in Sources */,
 				38C69C8D44239CE1F17F9199 /* Colors.swift in Sources */,
@@ -604,6 +617,7 @@
 				41369756FF539C3C37AB31C1 /* Shadows.swift in Sources */,
 				9A150AC0CE01BE39FC050A4C /* ShoppingListView.swift in Sources */,
 				803D4A8FE3E7A2F1DA729E99 /* Spacing.swift in Sources */,
+				C4816C4204A33A6785AB63C7 /* SpeechTranscriber.swift in Sources */,
 				CDBBB820DBF7D12B7ADA5738 /* StepsViews.swift in Sources */,
 				224F167F7A6C83062D2567E3 /* SubscriptionService.swift in Sources */,
 				D339B879CAE5E199CA107ED8 /* SubscriptionsView.swift in Sources */,
@@ -613,10 +627,12 @@
 				74B13DA76DE8C2B1AAE7C54E /* TaskEditorView.swift in Sources */,
 				6129C4CD6A6F268D6FC2424D /* TaskRow.swift in Sources */,
 				8E29790B198334E3A360AF34 /* TaskStepService.swift in Sources */,
+				17B3C96019D98AF61ED1794C /* TimetableView.swift in Sources */,
 				F7ECA9A5C549753EDE46A4FC /* TitleSection.swift in Sources */,
 				20025BF747078783D79E7F7F /* TodayView.swift in Sources */,
 				57991B0C083B9D91FA6859E9 /* TransferSheet.swift in Sources */,
 				A907AA703C1EE67D900FBFC2 /* Typography.swift in Sources */,
+				1C709F4E76C20D636865BDE8 /* VoiceInputView.swift in Sources */,
 				11C2EAB9F8F069D1786C5CC0 /* YearClockView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
