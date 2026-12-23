@@ -4,6 +4,7 @@ import TasanCore
 struct SettingsView: View {
   @Environment(AppModel.self) private var model
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.openURL) private var openURL
   @State private var editingMember: Member?
   @State private var isAddingChild = false
   @State private var isConfirmingLeave = false
@@ -11,6 +12,9 @@ struct SettingsView: View {
   @State private var appleEnabled = false
   @State private var googleEnabled = false
   @State private var shareTitles = DeviceSettings.shareBusyTitles
+  @State private var twoWay = true
+  @State private var appleAccountID: String?
+  @State private var hiddenCount = 0
 
   var body: some View {
     let state = model.state
@@ -111,6 +115,31 @@ struct SettingsView: View {
           if let googleError {
             Text(googleError).font(.caption).foregroundColor(AppColor.error)
           }
+          if appleEnabled, model.calendars.apple.accounts().count > 1 {
+            Picker("Tasan!-kalenterin tili", selection: $appleAccountID) {
+              Text("Automaattinen (iCloud)").tag(String?.none)
+              ForEach(model.calendars.apple.accounts()) { Text($0.title).tag(String?.some($0.id)) }
+            }
+            .onChange(of: appleAccountID) { _, id in
+              guard id != model.calendars.apple.preferredAccountID else { return }
+              model.calendars.moveAppleCalendar(toAccount: id)
+              model.calendarSettingsChanged()
+            }
+          }
+          if appleEnabled || googleEnabled {
+            Toggle("Kalenterissa tehdyt muutokset Tasaniin", isOn: $twoWay)
+              .onChange(of: twoWay) { _, on in
+                model.calendars.twoWayEnabled = on
+                model.calendarSettingsChanged()
+              }
+          }
+          if hiddenCount > 0 {
+            Button("Palauta kalenterista poistetut merkinnät (\(hiddenCount))") {
+              model.calendars.restoreHidden()
+              hiddenCount = 0
+              model.calendarSettingsChanged()
+            }
+          }
           Toggle("Näytä menojeni nimet perheelle", isOn: $shareTitles)
             .onChange(of: shareTitles) { _, on in
               DeviceSettings.shareBusyTitles = on
@@ -119,7 +148,33 @@ struct SettingsView: View {
         } header: {
           Text("Oma kalenteri")
         } footer: {
-          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.")
+          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi.")
+        }
+
+        if state.family != nil {
+          Section {
+            NavigationLink {
+              SubscriptionsView()
+            } label: {
+              HStack {
+                Label("Tilatut kalenterit", systemImage: "calendar.badge.plus")
+                Spacer()
+                if !state.subscriptions.isEmpty { Text(verbatim: "\(state.subscriptions.count)").foregroundColor(AppColor.textSecondary) }
+              }
+            }
+          } footer: {
+            Text("Urheiluseuran, koulun tai työpaikan kalenteri perheen kalenteriin.")
+          }
+        }
+
+        Section {
+          Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+          } label: {
+            LabeledContent("Kieli", value: AppLanguage.currentName)
+          }
+        } footer: {
+          Text("Avaa iPhonen asetukset, joissa voit vaihtaa Tasanin kielen. Sovellus käynnistyy uudelleen valitulla kielellä.")
         }
 
         Section("Ilmoitukset") {
@@ -127,6 +182,8 @@ struct SettingsView: View {
             Task { _ = await model.notifications.requestAuthorization() }
           }
         }
+
+        ReminderSettingsSection()
 
         Section {
           Button(model.isOwner ? String(localized: "Poista perhe ja lopeta jakaminen") : String(localized: "Poistu perheestä"), role: .destructive) {
@@ -158,6 +215,9 @@ struct SettingsView: View {
       .onAppear {
         appleEnabled = model.calendars.appleEnabled
         googleEnabled = model.calendars.googleEnabled
+        twoWay = model.calendars.twoWayEnabled
+        appleAccountID = model.calendars.apple.preferredAccountID
+        hiddenCount = model.calendars.hiddenCount
       }
     }
   }
@@ -172,6 +232,64 @@ struct SettingsView: View {
     case .teen: return String(localized: "Teini")
     case .helper: return String(localized: "Apulainen")
     }
+  }
+}
+
+/// This phone's own reminders: the morning summary, the evening look at tomorrow and the heads-up before events.
+struct ReminderSettingsSection: View {
+  @Environment(AppModel.self) private var model
+
+  var body: some View {
+    @Bindable var model = model
+    Section {
+      Toggle("Aamun koonti päivän tehtävistä", isOn: $model.reminderSettings.dailyDigestEnabled)
+      if model.reminderSettings.dailyDigestEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.dailyDigestMinutes), displayedComponents: .hourAndMinute)
+      }
+      Toggle("Illalla huomisen tehtävät", isOn: $model.reminderSettings.eveningPreviewEnabled)
+      if model.reminderSettings.eveningPreviewEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.eveningPreviewMinutes), displayedComponents: .hourAndMinute)
+      }
+      Picker("Muistutus ennen menoa", selection: $model.reminderSettings.eventLeadMinutes) {
+        ForEach(ReminderSettings.eventLeadChoices, id: \.self) { minutes in
+          Text(minutes == 0 ? String(localized: "Ei muistutusta") : Self.duration(minutes)).tag(minutes)
+        }
+      }
+    } header: {
+      Text("Muistutukset")
+    } footer: {
+      Text("Koskee vain tätä puhelinta. Koonti tulee vain päivinä, joilla sinulla on tehtäviä. Ilman aamun koontia jokaisesta tehtävästä tulee oma muistutus klo 9.")
+    }
+
+    Section {
+      Toggle("Siirrettyjen tehtävien seuranta", isOn: $model.reminderSettings.followUpEnabled)
+      if model.reminderSettings.followUpEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.followUpMinutes), displayedComponents: .hourAndMinute)
+      }
+    } header: {
+      Text("Seuranta")
+    } footer: {
+      Text("Kun saat tehtävän toiselta, muistutus tulee edellisenä iltana ja muutamana iltana, jos tehtävä jää kesken. Kun annat tehtävän toiselle, kuulet kun se on hoidettu, ja kerran, jos muistutukset eivät auttaneet.")
+    }
+  }
+
+  /// A minutes-after-midnight setting as a time for the DatePicker.
+  private func time(_ minutes: Binding<Int>) -> Binding<Date> {
+    Binding(
+      get: { Day.today().date(minutes: minutes.wrappedValue) },
+      set: {
+        let parts = Calendar.finnish.dateComponents([.hour, .minute], from: $0)
+        minutes.wrappedValue = (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+      }
+    )
+  }
+
+  /// "15 min", "1 h", "2 t" in the phone's language.
+  private static func duration(_ minutes: Int) -> String {
+    let formatter = DateComponentsFormatter()
+    formatter.allowedUnits = [.hour, .minute]
+    formatter.unitsStyle = .short
+    return formatter.string(from: TimeInterval(minutes * 60)) ?? "\(minutes)"
   }
 }
 
@@ -202,6 +320,20 @@ struct MemberEditorView: View {
           Toggle("Syntymäpäivä", isOn: $hasBirthday)
           if hasBirthday {
             DatePicker("Päivä", selection: $birthday, displayedComponents: .date)
+          }
+        }
+        if member.role.isAdult {
+          Section {
+            Picker("Ohjeet", selection: Binding(get: { member.preferredInstructionStyle }, set: { member.instructionStyle = $0 })) {
+              ForEach(InstructionStyle.allCases, id: \.self) { style in
+                Text(style.title).tag(style)
+              }
+            }
+            TextField("Toiveet ohjeille, esim. kerro aina koot", text: optional(\.instructionNotes), axis: .vertical)
+          } header: {
+            Text("Kun \(member.name.isEmpty ? String(localized: "hän") : member.name) saa tehtävän")
+          } footer: {
+            Text(member.preferredInstructionStyle.explanation + " " + String(localized: "Tasan! kirjoittaa siirrettävän tehtävän askeleet tällä tyylillä."))
           }
         }
         if member.role == .child || member.role == .teen {

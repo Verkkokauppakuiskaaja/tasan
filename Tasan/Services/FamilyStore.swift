@@ -65,4 +65,22 @@ enum DeviceSettings {
     get { Set(defaults.stringArray(forKey: "tasan.notifiedTransfers") ?? []) }
     set { defaults.set(Array(newValue.suffix(500)), forKey: "tasan.notifiedTransfers") }
   }
+
+  /// Follow-up events (a "Muistuta nyt", a handed-over task done) already announced on this phone.
+  static var notifiedFollowUps: Set<String> {
+    get { Set(defaults.stringArray(forKey: "tasan.notifiedFollowUps") ?? []) }
+    set { defaults.set(Array(newValue.suffix(500)), forKey: "tasan.notifiedFollowUps") }
+  }
+
+  /// Accepted sending task text to Tasan!'s AI service for "Pilko askeliin".
+  static var stepsConsentAccepted: Bool {
+    get { defaults.bool(forKey: "tasan.stepsConsentAccepted") }
+    set { defaults.set(newValue, forKey: "tasan.stepsConsentAccepted") }
+  }
+
+  /// Which reminders this phone shows and when.
+  static var reminders: ReminderSettings {
+    get { defaults.data(forKey: "tasan.reminders").flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) } ?? ReminderSettings() }
+    set { defaults.set(try? JSONEncoder().encode(newValue), forKey: "tasan.reminders") }
+  }
 }

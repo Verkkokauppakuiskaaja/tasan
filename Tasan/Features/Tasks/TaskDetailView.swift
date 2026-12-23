@@ -10,6 +10,7 @@ struct TaskDetailView: View {
   @State private var isTransferring = false
   @State private var isAskingHelp = false
   @State private var isConfirmingDelete = false
+  @State private var openedGearList: ListRoute?
 
   var body: some View {
     if let task = model.state.task(taskID) {
@@ -77,6 +78,11 @@ struct TaskDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
               Text(responsible?.name ?? String(localized: "Avoin, kuka tahansa voi ottaa"))
                 .font(AppTypography.headline)
+              if task.isDelegated, task.delegatedByID != model.meID, let from = state.member(task.delegatedByID) {
+                Text("\(from.name) antoi tämän")
+                  .font(AppTypography.caption)
+                  .foregroundColor(AppColor.textSecondary)
+              }
               if let back = task.temporaryReturn {
                 Text("Väliaikaisesti, palaa \(state.member(back.memberID)?.name ?? "") \(back.day.relativeText())")
                   .font(AppTypography.caption)
@@ -118,6 +124,14 @@ struct TaskDetailView: View {
           }
         }
 
+        if task.status == .open || task.steps != nil {
+          StepsCard(task: task)
+        }
+
+        if task.status == .open, task.isDelegated, task.delegatedByID == model.meID, task.responsibleID != nil {
+          FollowUpCard(task: task)
+        }
+
         // Help sub-tasks
         let subtasks = state.subtasks(of: task.id)
         if !subtasks.isEmpty {
@@ -125,6 +139,19 @@ struct TaskDetailView: View {
           Card {
             ForEach(subtasks) { sub in
               NavigationLink(value: sub.id) { TaskRow(task: sub) }.buttonStyle(.plain)
+            }
+          }
+        }
+
+        // Gear lists whose sport or trip is in the task's name
+        let gearLists = state.gearLists(for: task)
+        if !gearLists.isEmpty {
+          SectionHeader(title: String(localized: "Varusteet"))
+          Card {
+            ForEach(gearLists) { list in
+              Button { openedGearList = ListRoute(id: list.id) } label: { ListRow(list: list) }
+                .buttonStyle(.plain)
+              if list.id != gearLists.last?.id { Divider() }
             }
           }
         }
@@ -165,6 +192,14 @@ struct TaskDetailView: View {
     }
     .sheet(isPresented: $isTransferring) { TransferSheet(subject: .task(task.id)) }
     .sheet(isPresented: $isAskingHelp) { HelpSheet(parent: task) }
+    .sheet(item: $openedGearList) { route in
+      NavigationStack {
+        ListDetailView(listID: route.id)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Sulje") { openedGearList = nil } }
+          }
+      }
+    }
     .confirmationDialog("Haluatko varmasti?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
       Button(task.occurrenceKey != nil ? String(localized: "Ohita") : String(localized: "Poista"), role: .destructive) {
         model.delete(task)

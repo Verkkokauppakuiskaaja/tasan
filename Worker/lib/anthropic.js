@@ -26,6 +26,55 @@ export async function extractEventWithClaude({
   deviceContext,
   env,
 }) {
+  const eventPayload =
+    await requestStructuredJson({
+      system:
+        SYSTEM_PROMPT,
+
+      user:
+        buildUserPrompt(
+          ocrText,
+          deviceContext
+        ),
+
+      schema:
+        EVENT_OUTPUT_SCHEMA,
+
+      env,
+    });
+
+  const result =
+    mapPayloadToEventDraft(
+      eventPayload,
+      ocrText,
+      deviceContext
+    );
+
+  if (
+    !result
+    || !Array.isArray(
+      result.events
+    )
+    || result.events.length === 0
+  ) {
+    throw new Error(
+      "Claude returned no usable event candidates."
+    );
+  }
+
+  return result;
+}
+
+/*
+ * One Claude call with structured outputs: the reply is JSON
+ * matching `schema`. Shared by the event and homework readers.
+ */
+export async function requestStructuredJson({
+  system,
+  user,
+  schema,
+  env,
+}) {
   const apiKey =
     (env.CLAUDE_API_KEY || "")
       .trim();
@@ -60,16 +109,14 @@ export async function extractEventWithClaude({
       max_tokens:
         Number(env.MAX_TOKENS) || MAX_TOKENS,
 
-      system:
-        SYSTEM_PROMPT,
+      system,
 
       output_config: {
         format: {
           type:
             "json_schema",
 
-          schema:
-            EVENT_OUTPUT_SCHEMA,
+          schema,
         },
       },
 
@@ -79,10 +126,7 @@ export async function extractEventWithClaude({
             "user",
 
           content:
-            buildUserPrompt(
-              ocrText,
-              deviceContext
-            ),
+            user,
         },
       ],
     });
@@ -123,40 +167,16 @@ export async function extractEventWithClaude({
     );
   }
 
-  let eventPayload;
-
   try {
-    eventPayload =
-      JSON.parse(
-        extractJsonObject(
-          text
-        )
-      );
+    return JSON.parse(
+      extractJsonObject(
+        text
+      )
+    );
 
   } catch {
     throw new Error(
       `Claude returned invalid JSON: ${text.slice(0, 500)}`
     );
   }
-
-  const result =
-    mapPayloadToEventDraft(
-      eventPayload,
-      ocrText,
-      deviceContext
-    );
-
-  if (
-    !result
-    || !Array.isArray(
-      result.events
-    )
-    || result.events.length === 0
-  ) {
-    throw new Error(
-      "Claude returned no usable event candidates."
-    );
-  }
-
-  return result;
 }

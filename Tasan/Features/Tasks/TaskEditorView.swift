@@ -8,6 +8,8 @@ struct TaskEditorView: View {
 
   private let original: FamilyTask?
   private var source: TaskSource
+  /// A new task prefilled elsewhere, e.g. from a subscribed calendar event.
+  private var isDraft = false
 
   @State private var title: String
   @State private var areaID: UUID?
@@ -47,6 +49,12 @@ struct TaskEditorView: View {
     _location = State(initialValue: task?.location ?? "")
     _notes = State(initialValue: displayNotes ?? task?.notes ?? "")
     _didSetResponsible = State(initialValue: task != nil)
+  }
+
+  /// A new task prefilled from a subscribed calendar ("Tee tehtäväksi"); it keeps its link to the feed.
+  init(draft: FamilyTask) {
+    self.init(task: draft)
+    isDraft = true
   }
 
   /// Prefilled from a photo ("Kuvasta tapahtumaksi").
@@ -136,7 +144,7 @@ struct TaskEditorView: View {
       }
       .scrollContentBackground(.hidden)
       .background(AppColor.background)
-      .navigationTitle(original == nil ? Text("Uusi tehtävä") : Text("Muokkaa"))
+      .navigationTitle(original == nil || isDraft ? Text("Uusi tehtävä") : Text("Muokkaa"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { Button("Peru") { dismiss() } }
@@ -194,12 +202,12 @@ struct TaskEditorView: View {
     }
 
     // Changing the responsible person here is a transfer; that goes through approval.
-    if let original, original.responsibleID != task.responsibleID, let receiver = task.responsibleID, receiver != model.meID {
+    if let original, !isDraft, original.responsibleID != task.responsibleID, let receiver = task.responsibleID, receiver != model.meID {
       task.responsibleID = original.responsibleID
       model.save(task, isNew: false)
       model.requestTransfer(.task(task.id), to: receiver, message: nil, returnDay: nil, direct: model.state.mayTransferDirectly(actorID: model.meID ?? UUID()))
     } else {
-      model.save(task, isNew: original == nil)
+      model.save(task, isNew: original == nil || isDraft)
     }
     dismiss()
   }

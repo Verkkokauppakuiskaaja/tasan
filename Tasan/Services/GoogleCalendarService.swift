@@ -2,6 +2,7 @@ import AuthenticationServices
 import CryptoKit
 import Foundation
 import Security
+import TasanCore
 import UIKit
 
 /*
@@ -194,6 +195,62 @@ final class GoogleCalendarService: NSObject {
         )
       }
     }
+    return result
+  }
+
+  /// Everything in the Tasan! calendar, deleted entries included (status "cancelled").
+  /// nil when the calendar has not been made yet or was deleted in Google Calendar.
+  func tasanEvents(from start: Date, to end: Date) async throws -> [TasanCalendarEvent]? {
+    guard let calendarID = UserDefaults.standard.string(forKey: Self.calendarIDKey) else { return nil }
+    let formatter = ISO8601DateFormatter()
+    let precise = ISO8601DateFormatter()
+    precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    var result: [TasanCalendarEvent] = []
+    var pageToken: String?
+    repeat {
+      var query = "timeMin=\(formatter.string(from: start).urlQueryEscaped)&timeMax=\(formatter.string(from: end).urlQueryEscaped)&showDeleted=true&maxResults=2500"
+      if let pageToken { query += "&pageToken=\(pageToken.urlQueryEscaped)" }
+      let json: [String: Any]
+      do {
+        json = try await request("GET", "calendars/\(calendarID.urlPathEscaped)/events?\(query)")
+      } catch GoogleError.http(404, _) {
+        // The person deleted the whole Tasan! calendar: start over with a new one.
+        UserDefaults.standard.removeObject(forKey: Self.calendarIDKey)
+        return nil
+      }
+      for item in json["items"] as? [[String: Any]] ?? [] {
+        guard let id = item["id"] as? String else { continue }
+        let key = ((item["extendedProperties"] as? [String: Any])?["private"] as? [String: Any])?["tasanKey"] as? String
+        let cancelled = item["status"] as? String == "cancelled"
+        guard let startInfo = item["start"] as? [String: String], let endInfo = item["end"] as? [String: String],
+          let eventStart = Self.parse(startInfo), let eventEnd = Self.parse(endInfo)
+        else {
+          // Deleted events come back with little more than their id.
+          if cancelled { result.append(TasanCalendarEvent(id: id, key: key, snapshot: CalendarSnapshot(title: "", location: nil, start: .distantPast, end: .distantPast, isAllDay: true), notes: nil, modifiedAt: nil, isRecurring: false, isDeleted: true)) }
+          continue
+        }
+        let isAllDay = startInfo["date"] != nil
+        result.append(
+          TasanCalendarEvent(
+            id: id,
+            key: key,
+            snapshot: CalendarSnapshot(
+              title: item["summary"] as? String ?? "",
+              location: item["location"] as? String,
+              start: eventStart,
+              // Google's all-day end is the next day; Tasan's own all-day entries end where they start.
+              end: isAllDay ? eventStart : eventEnd,
+              isAllDay: isAllDay
+            ),
+            notes: (item["description"] as? String).map { $0.components(separatedBy: "\n\ntasan://").first ?? $0 },
+            modifiedAt: (item["updated"] as? String).flatMap { precise.date(from: $0) ?? formatter.date(from: $0) },
+            isRecurring: item["recurrence"] != nil || item["recurringEventId"] != nil,
+            isDeleted: cancelled
+          )
+        )
+      }
+      pageToken = json["nextPageToken"] as? String
+    } while pageToken != nil
     return result
   }
 

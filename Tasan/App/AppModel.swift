@@ -1,4 +1,5 @@
 import CloudKit
+import EventKit
 import Foundation
 import Observation
 import SwiftUI
@@ -6,6 +7,7 @@ import TasanCore
 
 enum AppTab: Hashable {
   case today
+  case lists
   case calendar
   case yearClock
   case load
@@ -25,15 +27,50 @@ final class AppModel {
   private(set) var meID: UUID?
   var selectedTab: AppTab = .today
   var openedTaskID: UUID?
+  var openedListID: UUID?
   var errorMessage: String?
   var isJoiningFamily = false
   private(set) var myEvents: [ExternalEvent] = []
+  /// This phone's reminder choices; they never sync, as each adult has their own phone.
+  var reminderSettings = DeviceSettings.reminders {
+    didSet {
+      DeviceSettings.reminders = reminderSettings
+      // A time picker sends many values while it spins; plan once it stops.
+      reminderRefresh?.cancel()
+      reminderRefresh = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        await self?.refreshNotifications()
+      }
+    }
+  }
+  var isShowingHomework = false
+  var homeworkImportRequested = false
+  /// This phone's afternoon homework check; it never syncs.
+  var homeworkCheck = DeviceSettings.homeworkCheck {
+    didSet {
+      DeviceSettings.homeworkCheck = homeworkCheck
+      // A time picker sends many values while it spins; plan once it stops.
+      homeworkRefresh?.cancel()
+      homeworkRefresh = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        await self?.refreshNotifications()
+      }
+    }
+  }
+  /// Occurrences of the family's subscribed calendars, by subscription, for the coming months.
+  private(set) var subscribedEvents: [UUID: [CalendarOccurrence]] = [:]
 
   @ObservationIgnored private let store = FamilyStore()
   @ObservationIgnored private(set) var sync: CloudSync!
   @ObservationIgnored let calendars = CalendarSync()
   @ObservationIgnored let notifications = NotificationService()
+  @ObservationIgnored let feeds = SubscriptionService()
+  @ObservationIgnored private var calendarObserver: NSObjectProtocol?
   @ObservationIgnored private var followUp: Task<Void, Never>?
+  @ObservationIgnored private var reminderRefresh: Task<Void, Never>?
+  @ObservationIgnored private var homeworkRefresh: Task<Void, Never>?
 
   init() {
     AppLanguage.install()
@@ -52,6 +89,13 @@ final class AppModel {
     }
     notifications.onOpenTask = { [weak self] id in self?.open(taskID: id) }
     notifications.onOpenMeeting = { [weak self] in self?.selectedTab = .meeting }
+    notifications.onOpenToday = { [weak self] in self?.selectedTab = .today }
+    notifications.onCompleteTask = { [weak self] id in self?.complete(id) }
+    notifications.onOpenHomework = { [weak self] importing in self?.openHomework(importing: importing) }
+    // An edit in Calendar (including in the Tasan! calendar) comes back here.
+    calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
+      MainActor.assumeIsolated { self?.scheduleFollowUp(refreshBusy: true) }
+    }
   }
 
   // MARK: Derived
@@ -80,6 +124,12 @@ final class AppModel {
     state.transfers.filter { $0.status == .pending && $0.requestedByID == meID }
   }
 
+  /// What this user handed over, for the follow-up list.
+  var followUps: [FollowUp] {
+    guard let meID else { return [] }
+    return state.followUps(for: meID)
+  }
+
   var overlaps: [Overlap] {
     OverlapDetector.overlaps(in: state, busy: state.busyIntervals)
   }
@@ -90,13 +140,19 @@ final class AppModel {
     sync.startIfConfigured()
     runDailyMaintenanceIfNeeded()
     scheduleFollowUp(refreshBusy: true)
+    Task { await refreshSubscriptions() }
   }
 
   func becameActive() {
     runDailyMaintenanceIfNeeded()
+    if hasFamily && !HomeworkInbox.isEmpty { openHomework(importing: true) }
+    finishStaleShoppingTrips()
     Task {
+      // Summaries are planned two weeks ahead; opening the app keeps the window moving.
+      await refreshNotifications()
       await sync.syncNow()
       await refreshMyEvents()
+      await refreshSubscriptions()
     }
   }
 
@@ -108,6 +164,7 @@ final class AppModel {
     commit { state in
       state.addMissingBuiltInTemplates()
       state.runDailyMaintenance(today: today, actorID: nil)
+      for item in HomeworkRules.expired(in: state, today: today) { state.delete(Homework.self, id: item.id) }
     }
   }
 
@@ -136,13 +193,23 @@ final class AppModel {
     followUp = Task { [weak self] in
       try? await Task.sleep(for: .milliseconds(600))
       guard let self, !Task.isCancelled else { return }
-      await self.calendars.reconcile(state: self.state, me: self.meID)
-      await self.notifications.rescheduleReminders(state: self.state, me: self.meID)
+      let outcome = await self.calendars.reconcile(state: self.state, me: self.meID)
+      self.apply(outcome)
       self.notifications.announceTransfers(state: self.state, me: self.meID)
-      self.notifications.updateBadge(count: self.requestsToMe.count)
-      await self.notifications.scheduleMeetingReminders(family: self.state.family)
+      self.notifications.announceFollowUps(state: self.state, me: self.meID)
+      await self.refreshNotifications()
       if refreshBusy { await self.refreshMyEvents() }
     }
+  }
+
+  /// Reminders, summaries and the badge from the current data and this phone's settings.
+  func refreshNotifications() async {
+    // The homework checks go first, so the reminders can leave room for them under iOS's limit.
+    let homework = await notifications.rescheduleHomeworkChecks(state: state, me: meID, settings: homeworkCheck)
+    await notifications.rescheduleReminders(state: state, me: meID, settings: reminderSettings, reserved: homework)
+    let today = meID.map { DayDigest.make(state: state, memberID: $0, day: .today()).count } ?? 0
+    notifications.updateBadge(count: requestsToMe.count + today)
+    await notifications.scheduleMeetingReminders(family: state.family)
   }
 
   private func applyRemote(_ payloads: [(type: String, data: Data)], _ deletions: [RecordRef]) {
@@ -176,7 +243,8 @@ final class AppModel {
     calendars.forgetLinks()
     Task {
       await calendars.reconcile(state: state, me: nil)
-      await notifications.rescheduleReminders(state: state, me: nil)
+      await notifications.rescheduleReminders(state: state, me: nil, settings: reminderSettings)
+      await notifications.rescheduleHomeworkChecks(state: state, me: nil, settings: homeworkCheck)
     }
   }
 
@@ -312,10 +380,14 @@ final class AppModel {
   // MARK: Responsibility
 
   @discardableResult
-  func requestTransfer(_ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool) -> Bool {
+  func requestTransfer(
+    _ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool, steps: [TaskStep]? = nil
+  ) -> Bool {
     guard let meID else { return false }
-    return commit {
-      try $0.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
+    return commit { state in
+      // The steps travel with the request, so the receiver sees them before answering.
+      if let steps, case let .task(id) = subject { try state.setSteps(steps, on: id) }
+      try state.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
     }
   }
 
@@ -335,9 +407,26 @@ final class AppModel {
   }
 
   @discardableResult
-  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?) -> Bool {
+  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?, steps: [TaskStep]? = nil) -> Bool {
     guard let meID else { return false }
-    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message) }
+    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message, steps: steps) }
+  }
+
+  // MARK: Steps and follow-up
+
+  func setSteps(_ steps: [TaskStep], on taskID: UUID) {
+    commit { try $0.setSteps(steps, on: taskID) }
+  }
+
+  func setStep(_ stepID: UUID, done: Bool, on taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.setStep(stepID, done: done, on: taskID, actorID: meID) }
+  }
+
+  /// "Muistuta nyt": the other phone shows a reminder from Tasan! once it syncs.
+  func nudge(_ taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.nudge(taskID, actorID: meID) }
   }
 
   // MARK: Family data
@@ -378,6 +467,51 @@ final class AppModel {
     commit { $0.save(MeetingRecord(kind: kind, participantIDs: participants, agreedChanges: changes)) }
   }
 
+  // MARK: Homework
+
+  /// This adult's homework from today on, soonest first.
+  var myHomework: [Homework] {
+    guard let meID else { return [] }
+    return HomeworkRules.list(in: state, ownerID: meID, today: .today())
+  }
+
+  /// What the afternoon check would show now: due in the next two school days.
+  var upcomingHomework: [Homework] {
+    guard let meID else { return [] }
+    return HomeworkRules.upcoming(in: state, ownerID: meID, after: .today())
+  }
+
+  /// A blank item for adding by hand: the last child, due on the next school day.
+  func newHomework() -> Homework {
+    let remembered = DeviceSettings.lastHomeworkChildID
+    let child = state.children.first { $0.id == remembered } ?? state.children.first
+    return Homework(childID: child?.id, ownerID: meID, text: "", dueDay: HomeworkRules.nextSchoolDay(after: .today()))
+  }
+
+  func saveHomework(_ items: [Homework]) {
+    guard !items.isEmpty else { return }
+    commit { state in
+      for item in items { state.save(item) }
+    }
+  }
+
+  func toggleHomework(_ id: UUID) {
+    guard var item = state.homework.first(where: { $0.id == id }) else { return }
+    item.doneAt = item.isDone ? nil : Date()
+    commit { $0.save(item) }
+  }
+
+  func deleteHomework(_ id: UUID) {
+    commit { $0.delete(Homework.self, id: id) }
+  }
+
+  func openHomework(importing: Bool) {
+    guard hasFamily else { return }
+    selectedTab = .today
+    isShowingHomework = true
+    if importing { homeworkImportRequested = true }
+  }
+
   // MARK: Calendars
 
   func refreshMyEvents() async {
@@ -392,6 +526,57 @@ final class AppModel {
 
   func calendarSettingsChanged() {
     scheduleFollowUp(refreshBusy: true)
+  }
+
+  /// Takes edits made in the Tasan! calendar into this user's tasks, and new events there as new tasks.
+  private func apply(_ outcome: CalendarSync.Outcome) {
+    guard let meID, hasFamily, !outcome.isEmpty else { return }
+    var adopted: [(CalendarSync.Outcome.Import, UUID)] = []
+    commit { state in
+      for edit in outcome.edits where state.task(edit.taskID)?.responsibleID == meID {
+        state.applyCalendarEdit(taskID: edit.taskID, part: edit.part, snapshot: edit.snapshot)
+      }
+      for imported in outcome.imports {
+        let task = state.importCalendarEvent(imported.snapshot, notes: imported.notes, responsibleID: meID)
+        adopted.append((imported, task.id))
+      }
+    }
+    for (imported, taskID) in adopted { calendars.adopt(imported, as: taskID) }
+  }
+
+  // MARK: Subscribed calendars
+
+  /// Fetches the family's subscribed calendars and moves tasks made from them when the feed moved the event.
+  func refreshSubscriptions(force: Bool = false) async {
+    guard hasFamily else { return }
+    await feeds.refresh(state.subscriptions, maxAge: force ? 0 : 3600)
+    let start = Calendar.finnish.startOfDay(for: Date()).addingTimeInterval(-7 * 86_400)
+    subscribedEvents = feeds.occurrences(for: state.subscriptions, from: start, to: start.addingTimeInterval(400 * 86_400))
+    let changes = subscribedEvents.filter { id, occurrences in
+      var draft = state
+      return !draft.followSubscription(id, occurrences: occurrences).isEmpty
+    }
+    guard !changes.isEmpty else { return }
+    commit { state in
+      for (id, occurrences) in changes { state.followSubscription(id, occurrences: occurrences) }
+    }
+  }
+
+  func save(_ subscription: CalendarSubscription) {
+    commit { $0.save(subscription) }
+    Task { await refreshSubscriptions(force: true) }
+  }
+
+  func delete(_ subscription: CalendarSubscription) {
+    commit { $0.delete(CalendarSubscription.self, id: subscription.id) }
+    feeds.forget(subscription.id)
+    subscribedEvents[subscription.id] = nil
+  }
+
+  /// "Tee tehtäväksi": a task draft from a subscribed event, for the task editor.
+  func taskDraft(from occurrence: CalendarOccurrence, in subscriptionID: UUID) -> FamilyTask? {
+    guard let subscription = state.subscription(subscriptionID) else { return nil }
+    return state.taskDraft(from: occurrence, in: subscription, fallbackResponsibleID: meID)
   }
 
   // MARK: Navigation

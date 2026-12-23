@@ -99,6 +99,10 @@ public struct Member: FamilyRecord {
   public var hobbies: [String]
   /// The CloudKit user record name of the adult who uses this profile, set when they join.
   public var cloudUserID: String?
+  /// How this adult likes delegated work explained. nil = not chosen, treated as `.brief`.
+  public var instructionStyle: InstructionStyle?
+  /// Free words for whoever writes them instructions, e.g. "Ei tiedä lasten kokoja ulkoa".
+  public var instructionNotes: String?
   public var modifiedAt: Date
 
   public init(
@@ -113,6 +117,8 @@ public struct Member: FamilyRecord {
     schoolClass: String? = nil,
     hobbies: [String] = [],
     cloudUserID: String? = nil,
+    instructionStyle: InstructionStyle? = nil,
+    instructionNotes: String? = nil,
     modifiedAt: Date = Date()
   ) {
     self.id = id
@@ -126,6 +132,8 @@ public struct Member: FamilyRecord {
     self.schoolClass = schoolClass
     self.hobbies = hobbies
     self.cloudUserID = cloudUserID
+    self.instructionStyle = instructionStyle
+    self.instructionNotes = instructionNotes
     self.modifiedAt = modifiedAt
   }
 
@@ -322,6 +330,14 @@ public struct FamilyTask: FamilyRecord {
   public var temporaryReturn: TemporaryReturn?
   /// Set for a "Pyydä apua" sub-task: the parent's responsibility stays where it is.
   public var parentTaskID: UUID?
+  /// The concrete steps, in order, written for the person who does the task. nil = no steps.
+  public var steps: [TaskStep]?
+  /// Who handed the task over, so Tasan! can follow it up for them. nil = the responsible person's own task.
+  public var delegatedByID: UUID?
+  /// The last time the delegator asked Tasan! to remind the responsible person ("Muistuta nyt").
+  public var nudgedAt: Date?
+  /// "<subscription id>|<occurrence key>" for a task made from a subscribed calendar, so it follows the feed.
+  public var externalKey: String?
   public var createdAt: Date
   public var completedAt: Date?
   public var completedByID: UUID?
@@ -346,6 +362,10 @@ public struct FamilyTask: FamilyRecord {
     occurrenceKey: String? = nil,
     temporaryReturn: TemporaryReturn? = nil,
     parentTaskID: UUID? = nil,
+    steps: [TaskStep]? = nil,
+    delegatedByID: UUID? = nil,
+    nudgedAt: Date? = nil,
+    externalKey: String? = nil,
     createdAt: Date = Date(),
     completedAt: Date? = nil,
     completedByID: UUID? = nil,
@@ -369,6 +389,10 @@ public struct FamilyTask: FamilyRecord {
     self.occurrenceKey = occurrenceKey
     self.temporaryReturn = temporaryReturn
     self.parentTaskID = parentTaskID
+    self.steps = steps
+    self.delegatedByID = delegatedByID
+    self.nudgedAt = nudgedAt
+    self.externalKey = externalKey
     self.createdAt = createdAt
     self.completedAt = completedAt
     self.completedByID = completedByID
