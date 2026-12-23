@@ -807,6 +807,22 @@
         }
       }
     },
+    "Aikuisittain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By adult"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per vuxen"
+          }
+        }
+      }
+    },
     "Alkaa" : {
       "localizations" : {
         "en" : {
@@ -995,6 +1011,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inget just nu"
+          }
+        }
+      }
+    },
+    "Ei muistettavaa tällä jaksolla." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to remember in this period."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget att komma ihåg under perioden."
           }
         }
       }
@@ -1335,6 +1367,22 @@
         }
       }
     },
+    "Hoitaa: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taken care of by: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sköts av: %@"
+          }
+        }
+      }
+    },
     "Hups" : {
       "localizations" : {
         "en" : {
@@ -1635,6 +1683,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skostorlek, t.ex. 31"
+          }
+        }
+      }
+    },
+    "Kerrottu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Told"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berättat"
           }
         }
       }
@@ -2295,6 +2359,22 @@
         }
       }
     },
+    "Käy läpi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go through"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå igenom"
+          }
+        }
+      }
+    },
     "Käykää yhdessä läpi seuraavat 7 päivää. Noin 15 minuuttia." : {
       "localizations" : {
         "en" : {
@@ -2355,6 +2435,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barn"
+          }
+        }
+      }
+    },
+    "Lapsittain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By child"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per barn"
           }
         }
       }
@@ -2705,6 +2801,22 @@
         }
       }
     },
+    "Merkitse kerrotuksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as told"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markera som berättat"
+          }
+        }
+      }
+    },
     "Milloin" : {
       "localizations" : {
         "en" : {
@@ -2765,6 +2877,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vad behöver göras? t.ex. Hämta presenten från posten"
+          }
+        }
+      }
+    },
+    "Muistettavaa lapsittain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What each child should remember"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Att komma ihåg per barn"
           }
         }
       }
@@ -4049,6 +4177,22 @@
         }
       }
     },
+    "Ryhmittely" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grouping"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruppering"
+          }
+        }
+      }
+    },
     "Salli muistutukset ja vastuupyynnöt" : {
       "localizations" : {
         "en" : {
@@ -4381,6 +4525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Födelsedagar"
+          }
+        }
+      }
+    },
+    "Synttärit %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birthday %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Födelsedag %@"
           }
         }
       }

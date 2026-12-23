@@ -198,6 +198,93 @@ public struct MeetingAgenda: Equatable, Sendable {
     func rank(_ id: UUID?) -> Int { id.flatMap { order.firstIndex(of: $0) } ?? (id == nil ? Int.max : Int.max - 1) }
     return grouped.map { ResponsibleGroup(memberID: $0.key, tasks: $0.value) }.sorted { rank($0.memberID) < rank($1.memberID) }
   }
+
+  public struct ChildGroup: Equatable, Sendable, Identifiable {
+    /// The child, or nil for things that concern the whole family.
+    public var memberID: UUID?
+    /// Sorted by when they happen.
+    public var tasks: [FamilyTask]
+    /// The child's own birthday, when it falls in the window.
+    public var birthday: Day?
+    public var id: String { memberID?.uuidString ?? "family" }
+    public var isEmpty: Bool { tasks.isEmpty && birthday == nil }
+  }
+
+  /*
+   * "Lapsittain": everything in the window that concerns each
+   * child, so a parent can go through the coming week with one
+   * child at a time. A task belongs to a child through its own
+   * subject or its area's ("Liisan harrastukset"). Every child gets
+   * a group, even an empty one, so nobody is skipped; tasks about
+   * no child come last as the whole family's. Help sub-tasks are
+   * left out because their parent task is already listed.
+   */
+  public func upcomingByChild(in state: FamilyState) -> [ChildGroup] {
+    let children = state.children
+    let childIDs = Set(children.map(\.id))
+    var byChild: [UUID: [FamilyTask]] = [:]
+    var family: [FamilyTask] = []
+    for task in upcoming where task.parentTaskID == nil {
+      if let child = Self.child(of: task, in: state), childIDs.contains(child) {
+        byChild[child, default: []].append(task)
+      } else {
+        family.append(task)
+      }
+    }
+    var groups = children.map { child in
+      ChildGroup(
+        memberID: child.id,
+        tasks: Self.sortedByHappening(byChild[child.id] ?? []),
+        birthday: birthdays.first { $0.memberID == child.id }?.day
+      )
+    }
+    if !family.isEmpty {
+      groups.append(ChildGroup(memberID: nil, tasks: Self.sortedByHappening(family), birthday: nil))
+    }
+    return groups
+  }
+
+  /// The member a task is about: its own subject, otherwise its area's.
+  public static func child(of task: FamilyTask, in state: FamilyState) -> UUID? {
+    task.subjectMemberID ?? state.area(task.areaID)?.subjectMemberID
+  }
+
+  /// The day a child cares about: when the thing happens, not when an adult prepares it.
+  public static func happeningDay(of task: FamilyTask) -> Day? {
+    task.eventDay ?? task.prepDay
+  }
+
+  static func sortedByHappening(_ tasks: [FamilyTask]) -> [FamilyTask] {
+    tasks.sorted { lhs, rhs in
+      let left = happeningDay(of: lhs), right = happeningDay(of: rhs)
+      if left != right {
+        guard let left else { return false }
+        guard let right else { return true }
+        return left < right
+      }
+      return (lhs.eventMinutes ?? -1) < (rhs.eventMinutes ?? -1)
+    }
+  }
+
+  public struct DayGroup: Equatable, Sendable, Identifiable {
+    public var day: Day
+    public var tasks: [FamilyTask]
+    public var id: Day { day }
+  }
+
+  /// Tasks as a day-by-day list, e.g. one person's week. Order within a day is kept.
+  public static func byDay(_ tasks: [FamilyTask], day: (FamilyTask) -> Day?) -> [DayGroup] {
+    var groups: [DayGroup] = []
+    for task in tasks {
+      guard let key = day(task) else { continue }
+      if let index = groups.firstIndex(where: { $0.day == key }) {
+        groups[index].tasks.append(task)
+      } else {
+        groups.append(DayGroup(day: key, tasks: [task]))
+      }
+    }
+    return groups.sorted { $0.day < $1.day }
+  }
 }
 
 // MARK: - Meeting change log
