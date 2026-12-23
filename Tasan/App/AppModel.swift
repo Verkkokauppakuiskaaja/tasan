@@ -96,6 +96,12 @@ final class AppModel {
     state.transfers.filter { $0.status == .pending && $0.requestedByID == meID }
   }
 
+  /// What this user handed over, for the follow-up list.
+  var followUps: [FollowUp] {
+    guard let meID else { return [] }
+    return state.followUps(for: meID)
+  }
+
   var overlaps: [Overlap] {
     OverlapDetector.overlaps(in: state, busy: state.busyIntervals)
   }
@@ -156,6 +162,7 @@ final class AppModel {
       guard let self, !Task.isCancelled else { return }
       await self.calendars.reconcile(state: self.state, me: self.meID)
       self.notifications.announceTransfers(state: self.state, me: self.meID)
+      self.notifications.announceFollowUps(state: self.state, me: self.meID)
       await self.refreshNotifications()
       if refreshBusy { await self.refreshMyEvents() }
     }
@@ -336,10 +343,14 @@ final class AppModel {
   // MARK: Responsibility
 
   @discardableResult
-  func requestTransfer(_ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool) -> Bool {
+  func requestTransfer(
+    _ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool, steps: [TaskStep]? = nil
+  ) -> Bool {
     guard let meID else { return false }
-    return commit {
-      try $0.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
+    return commit { state in
+      // The steps travel with the request, so the receiver sees them before answering.
+      if let steps, case let .task(id) = subject { try state.setSteps(steps, on: id) }
+      try state.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
     }
   }
 
@@ -359,9 +370,26 @@ final class AppModel {
   }
 
   @discardableResult
-  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?) -> Bool {
+  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?, steps: [TaskStep]? = nil) -> Bool {
     guard let meID else { return false }
-    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message) }
+    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message, steps: steps) }
+  }
+
+  // MARK: Steps and follow-up
+
+  func setSteps(_ steps: [TaskStep], on taskID: UUID) {
+    commit { try $0.setSteps(steps, on: taskID) }
+  }
+
+  func setStep(_ stepID: UUID, done: Bool, on taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.setStep(stepID, done: done, on: taskID, actorID: meID) }
+  }
+
+  /// "Muistuta nyt": the other phone shows a reminder from Tasan! once it syncs.
+  func nudge(_ taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.nudge(taskID, actorID: meID) }
   }
 
   // MARK: Family data

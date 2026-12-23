@@ -14,6 +14,10 @@ import UserNotifications
  *   Done and "in an hour" buttons. When a task moves to the other
  *   adult, this phone drops its reminders and theirs schedules
  *   them after syncing.
+ * - Follow-up of handed-over tasks: the plan's check-ins and
+ *   "vielä kesken" reminders here, and two announcements that
+ *   come from the other phone's changes: a "Muistuta nyt" to this
+ *   user, and a task this user handed over being done.
  * - Responsibility requests and answers. CloudKit wakes the phone
  *   with a silent push when the shared zone changes; the app then
  *   notices a new request addressed to this user and shows it with
@@ -31,7 +35,8 @@ final class NotificationService: NSObject {
   private static let eventPrefix = "event."
   private static let digestPrefix = "digest."
   private static let snoozePrefix = "snooze."
-  private static let plannedPrefixes = [reminderPrefix, eventPrefix, digestPrefix]
+  private static let followUpPrefix = "followup."
+  private static let plannedPrefixes = [reminderPrefix, eventPrefix, digestPrefix, followUpPrefix]
 
   private let center = UNUserNotificationCenter.current()
 
@@ -94,6 +99,9 @@ final class NotificationService: NSObject {
       case let .eventStarts(start):
         content.body = [String(localized: "Alkaa klo \(DateText.time(start))"), alert.task.location].compactMap { $0 }.joined(separator: " · ")
         prefix = Self.eventPrefix
+      default:
+        Self.fillFollowUp(content, alert: alert, state: state)
+        prefix = Self.followUpPrefix + Self.followUpKey(alert.reason) + "."
       }
       try? await center.add(UNNotificationRequest(identifier: prefix + alert.task.id.uuidString, content: content, trigger: Self.trigger(at: alert.fireAt)))
     }
@@ -157,6 +165,98 @@ final class NotificationService: NSObject {
     content.threadIdentifier = "digest"
     content.userInfo = ["digest": digest.day.description]
     return content
+  }
+
+  // MARK: Follow-up
+
+  private static func followUpKey(_ reason: ReminderPlan.Reason) -> String {
+    switch reason {
+    case .checkIn: return "checkin"
+    case let .stillOpen(days): return "late\(days)"
+    case .awaitingAnswer: return "answer"
+    case .followUpOverdue: return "overdue"
+    case .taskReminder, .eventStarts: return "task"
+    }
+  }
+
+  /// Where a handed-over task stands: the next step and how many are done, or when it is.
+  private static func progressBody(_ task: FamilyTask) -> String {
+    if let progress = task.stepProgress {
+      if let next = task.nextStep {
+        return String(localized: "Seuraavaksi: \(next.title) (\(progress.done)/\(progress.total) tehty)")
+      }
+      return String(localized: "Kaikki askeleet tehty. Kuittaa hoidetuksi.")
+    }
+    return reminderBody(task)
+  }
+
+  private static func fillFollowUp(_ content: UNMutableNotificationContent, alert: ReminderPlan.TaskAlert, state: FamilyState) {
+    let title = state.displayTitle(of: alert.task)
+    let from = state.member(alert.task.delegatedByID)?.name ?? String(localized: "Perheenjäsen")
+    switch alert.reason {
+    case .checkIn:
+      content.title = String(localized: "Huomenna: \(title)")
+      content.body = progressBody(alert.task)
+    case .stillOpen:
+      content.title = String(localized: "Vielä kesken: \(title)")
+      content.body = progressBody(alert.task)
+    case let .awaitingAnswer(requestID):
+      let request = state.transfers.first { $0.id == requestID }
+      let asker = state.member(request?.requestedByID)?.name ?? from
+      content.title = String(localized: "Odottaa vastaustasi: \(title)")
+      content.body = String(localized: "\(asker) pyysi sinua ottamaan tämän. Vastaa, niin kumpikin tietää, kuka hoitaa.")
+      content.categoryIdentifier = transferCategory
+      content.userInfo = ["transferID": requestID.uuidString, "taskID": alert.task.id.uuidString]
+    case let .followUpOverdue(assigneeID):
+      let assignee = state.member(assigneeID)?.name ?? String(localized: "Perheenjäsen")
+      content.title = String(localized: "Vielä kesken: \(title)")
+      content.body = String(localized: "\(assignee) on saanut muistutuksen muutamana iltana. Ehkä sovitte tästä viikkopalaverissa?")
+      // Only tapping to open: Done belongs to the person doing it.
+      content.categoryIdentifier = ""
+    case .taskReminder, .eventStarts:
+      break
+    }
+  }
+
+  /*
+   * Changes made on the other phone that this user should hear
+   * about once: a "Muistuta nyt" for this user's task, and a task
+   * this user handed over getting done.
+   */
+  func announceFollowUps(state: FamilyState, me: UUID?) {
+    guard let me else { return }
+    var notified = DeviceSettings.notifiedFollowUps
+    let recent = Date().addingTimeInterval(-86_400)
+
+    for task in state.tasks {
+      if task.status == .open, task.responsibleID == me, let nudged = task.nudgedAt, nudged > recent, task.delegatedByID != me {
+        let key = "nudge.\(task.id.uuidString).\(Int(nudged.timeIntervalSince1970))"
+        if notified.insert(key).inserted {
+          let from = state.member(task.delegatedByID)?.name ?? String(localized: "Perheenjäsen")
+          let content = UNMutableNotificationContent()
+          content.title = String(localized: "Muistutus: \(state.displayTitle(of: task))")
+          content.body = String(localized: "\(from) toivoi, että Tasan! muistuttaa tästä.") + "\n" + Self.progressBody(task)
+          content.sound = .default
+          content.categoryIdentifier = Self.taskCategory
+          content.userInfo = ["taskID": task.id.uuidString]
+          center.add(UNNotificationRequest(identifier: key, content: content, trigger: nil))
+        }
+      }
+      if task.status == .done, task.delegatedByID == me, let doneBy = task.completedByID, doneBy != me,
+        let completed = task.completedAt, completed > recent
+      {
+        let key = "done.\(task.id.uuidString).\(Int(completed.timeIntervalSince1970))"
+        if notified.insert(key).inserted {
+          let content = UNMutableNotificationContent()
+          content.title = String(localized: "\(state.member(doneBy)?.name ?? String(localized: "Perheenjäsen")) hoiti tehtävän")
+          content.body = state.displayTitle(of: task)
+          content.sound = .default
+          content.userInfo = ["taskID": task.id.uuidString]
+          center.add(UNNotificationRequest(identifier: key, content: content, trigger: nil))
+        }
+      }
+    }
+    DeviceSettings.notifiedFollowUps = notified
   }
 
   private static func reminderBody(_ task: FamilyTask) -> String {
@@ -254,6 +354,10 @@ final class NotificationService: NSObject {
   /// Marks everything currently known as already announced, e.g. right after joining a family.
   func markAllTransfersSeen(state: FamilyState) {
     DeviceSettings.notifiedTransferIDs = Set(state.transfers.map { "\($0.id.uuidString).\($0.status.rawValue)" })
+    DeviceSettings.notifiedFollowUps = Set(
+      state.tasks.compactMap { task in task.nudgedAt.map { "nudge.\(task.id.uuidString).\(Int($0.timeIntervalSince1970))" } }
+        + state.tasks.compactMap { task in task.completedAt.map { "done.\(task.id.uuidString).\(Int($0.timeIntervalSince1970))" } }
+    )
   }
 
   func updateBadge(count: Int) {

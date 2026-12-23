@@ -77,6 +77,11 @@ struct TaskDetailView: View {
             VStack(alignment: .leading, spacing: 2) {
               Text(responsible?.name ?? String(localized: "Avoin, kuka tahansa voi ottaa"))
                 .font(AppTypography.headline)
+              if task.isDelegated, task.delegatedByID != model.meID, let from = state.member(task.delegatedByID) {
+                Text("\(from.name) antoi tämän")
+                  .font(AppTypography.caption)
+                  .foregroundColor(AppColor.textSecondary)
+              }
               if let back = task.temporaryReturn {
                 Text("Väliaikaisesti, palaa \(state.member(back.memberID)?.name ?? "") \(back.day.relativeText())")
                   .font(AppTypography.caption)
@@ -116,6 +121,14 @@ struct TaskDetailView: View {
               .padding(.top, AppSpacing.xxs)
             }
           }
+        }
+
+        if task.status == .open || task.steps != nil {
+          StepsCard(task: task)
+        }
+
+        if task.status == .open, task.isDelegated, task.delegatedByID == model.meID, task.responsibleID != nil {
+          FollowUpCard(task: task)
         }
 
         // Help sub-tasks

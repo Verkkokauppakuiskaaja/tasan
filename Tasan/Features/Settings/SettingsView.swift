@@ -202,6 +202,17 @@ struct ReminderSettingsSection: View {
     } footer: {
       Text("Koskee vain tätä puhelinta. Koonti tulee vain päivinä, joilla sinulla on tehtäviä. Ilman aamun koontia jokaisesta tehtävästä tulee oma muistutus klo 9.")
     }
+
+    Section {
+      Toggle("Siirrettyjen tehtävien seuranta", isOn: $model.reminderSettings.followUpEnabled)
+      if model.reminderSettings.followUpEnabled {
+        DatePicker("Kello", selection: time($model.reminderSettings.followUpMinutes), displayedComponents: .hourAndMinute)
+      }
+    } header: {
+      Text("Seuranta")
+    } footer: {
+      Text("Kun saat tehtävän toiselta, muistutus tulee edellisenä iltana ja muutamana iltana, jos tehtävä jää kesken. Kun annat tehtävän toiselle, kuulet kun se on hoidettu, ja kerran, jos muistutukset eivät auttaneet.")
+    }
   }
 
   /// A minutes-after-midnight setting as a time for the DatePicker.
@@ -251,6 +262,20 @@ struct MemberEditorView: View {
           Toggle("Syntymäpäivä", isOn: $hasBirthday)
           if hasBirthday {
             DatePicker("Päivä", selection: $birthday, displayedComponents: .date)
+          }
+        }
+        if member.role.isAdult {
+          Section {
+            Picker("Ohjeet", selection: Binding(get: { member.preferredInstructionStyle }, set: { member.instructionStyle = $0 })) {
+              ForEach(InstructionStyle.allCases, id: \.self) { style in
+                Text(style.title).tag(style)
+              }
+            }
+            TextField("Toiveet ohjeille, esim. kerro aina koot", text: optional(\.instructionNotes), axis: .vertical)
+          } header: {
+            Text("Kun \(member.name.isEmpty ? String(localized: "hän") : member.name) saa tehtävän")
+          } footer: {
+            Text(member.preferredInstructionStyle.explanation + " " + String(localized: "Tasan! kirjoittaa siirrettävän tehtävän askeleet tällä tyylillä."))
           }
         }
         if member.role == .child || member.role == .teen {

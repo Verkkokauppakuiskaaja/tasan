@@ -10,6 +10,12 @@ import {
   extractEventWithClaude,
 } from "./lib/anthropic.js";
 
+import {
+  STEPS_PROMPT_VERSION,
+  normalizeStepsRequest,
+  splitTaskWithClaude,
+} from "./lib/taskSteps.js";
+
 const WORKER_VERSION =
   "1.0";
 
@@ -93,7 +99,19 @@ export default {
 
         maximumEventCandidates:
           MAX_EVENTS,
+
+        supportsTaskSteps:
+          true,
       });
+    }
+
+    if (
+      url.pathname === "/split-task"
+    ) {
+      return handleSplitTask(
+        request,
+        env
+      );
     }
 
     // MARK: - Route
@@ -399,4 +417,54 @@ function normalizeEventsResult(
   }
 
   return [];
+}
+
+// MARK: - Task steps
+
+/*
+ * "Pilko askeliin": the app sends a task and how the receiver
+ * likes instructions, and gets back steps and a short message in
+ * that style. Same key, limits and error shape as /extract-event.
+ */
+async function handleSplitTask(request, env) {
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
+  }
+  if (!isAuthorized(request, env)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const rawBody = await request.text();
+  if (rawBody.length > MAX_BODY_BYTES) {
+    return Response.json({ error: "Request too large" }, { status: 413 });
+  }
+
+  let stepsRequest;
+  try {
+    stepsRequest = normalizeStepsRequest(JSON.parse(rawBody));
+  } catch (error) {
+    return Response.json(
+      { error: error instanceof SyntaxError ? "Invalid JSON body" : error.message },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const result = await splitTaskWithClaude({ request: stepsRequest, env });
+    return Response.json({
+      ok: true,
+      workerVersion: WORKER_VERSION,
+      promptVersion: STEPS_PROMPT_VERSION,
+      ...result,
+    });
+  } catch (error) {
+    return Response.json(
+      {
+        ok: false,
+        workerVersion: WORKER_VERSION,
+        promptVersion: STEPS_PROMPT_VERSION,
+        error: error?.message ?? "Unknown error",
+      },
+      { status: 500 }
+    );
+  }
 }

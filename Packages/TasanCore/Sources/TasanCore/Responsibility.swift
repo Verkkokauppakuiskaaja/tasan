@@ -100,7 +100,7 @@ public extension FamilyState {
       request.status = .accepted
       request.resolvedAt = now
       save(request, now: now)
-      move(subject, from: from, to: receiverID, returnDay: returnDay, actorID: actorID, note: request.message, now: now)
+      move(subject, from: from, to: receiverID, returnDay: returnDay, actorID: actorID, delegatedBy: actorID, note: request.message, now: now)
     } else {
       save(request, now: now)
       save(
@@ -119,7 +119,10 @@ public extension FamilyState {
     request.resolvedAt = now
     save(request, now: now)
     // The responsibility may have changed hands while the request waited; the request still decides.
-    move(request.subject, from: currentResponsible(of: request.subject), to: request.toID, returnDay: request.returnDay, actorID: actorID, note: request.message, now: now)
+    move(
+      request.subject, from: currentResponsible(of: request.subject), to: request.toID, returnDay: request.returnDay,
+      actorID: actorID, delegatedBy: request.requestedByID, note: request.message, now: now
+    )
   }
 
   mutating func declineTransfer(_ requestID: UUID, actorID: UUID, reason: String? = nil, now: Date = Date()) throws {
@@ -153,6 +156,8 @@ public extension FamilyState {
     guard task.responsibleID == nil else { throw ResponsibilityError.notAllowed }
     guard member(actorID)?.role.canTakeResponsibility == true else { throw ResponsibilityError.receiverCannotTakeResponsibility }
     task.responsibleID = actorID
+    // An open help request stays followed up for whoever asked, unless they took it back themselves.
+    if task.delegatedByID == actorID { task.delegatedByID = nil }
     save(task, now: now)
     save(HistoryEntry(subject: .task(taskID), kind: .taken, actorID: actorID, toID: actorID, date: now), now: now)
   }
@@ -164,6 +169,7 @@ public extension FamilyState {
     let from = task.responsibleID
     task.responsibleID = nil
     task.temporaryReturn = nil
+    task.delegatedByID = nil
     save(task, now: now)
     save(HistoryEntry(subject: .task(taskID), kind: .released, actorID: actorID, fromID: from, date: now), now: now)
   }
@@ -183,6 +189,7 @@ public extension FamilyState {
     day: Day?,
     actorID: UUID,
     message: String? = nil,
+    steps: [TaskStep]? = nil,
     now: Date = Date()
   ) throws -> FamilyTask {
     guard let parent = task(parentID) else { throw ResponsibilityError.notFound }
@@ -198,6 +205,8 @@ public extension FamilyState {
       eventDay: day ?? parent.prepDay ?? parent.eventDay,
       source: .manual,
       parentTaskID: parentID,
+      steps: steps.flatMap { $0.isEmpty ? nil : $0 },
+      delegatedByID: actorID,
       createdAt: now
     )
     save(subtask, now: now)
@@ -253,6 +262,7 @@ public extension FamilyState {
       let from = updated.responsibleID
       updated.responsibleID = back.memberID
       updated.temporaryReturn = nil
+      updated.delegatedByID = nil
       save(updated, now: now)
       save(
         HistoryEntry(
@@ -298,11 +308,16 @@ public extension FamilyState {
     }
   }
 
-  private mutating func move(_ subject: TransferSubject, from: UUID?, to: UUID, returnDay: Day?, actorID: UUID, note: String?, now: Date) {
+  /// - Parameter delegatedBy: who asked for the move. The task is followed up for them unless they took it themselves.
+  private mutating func move(
+    _ subject: TransferSubject, from: UUID?, to: UUID, returnDay: Day?, actorID: UUID, delegatedBy: UUID?, note: String?, now: Date
+  ) {
     switch subject {
     case let .task(id):
       guard var task = task(id) else { return }
       task.responsibleID = to
+      task.delegatedByID = delegatedBy == to ? nil : delegatedBy
+      task.nudgedAt = nil
       task.temporaryReturn = returnDay.flatMap { day in from.map { TemporaryReturn(memberID: $0, day: day) } }
       save(task, now: now)
     case let .area(id):

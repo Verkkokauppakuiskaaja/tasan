@@ -11,6 +11,11 @@ import Foundation
  * - Optionally an evening look at tomorrow.
  * - A heads-up before a timed event starts (the hobby at 18:00).
  * - A task's own reminder, when someone picked a time for it.
+ * - Follow-up of delegated work (Delegation.swift): a check-in the
+ *   day before a task someone handed over, a few evenings of
+ *   "vielä kesken" if it runs late, a reminder to answer a waiting
+ *   request, and on the delegator's phone one note when the
+ *   reminders have not helped.
  *
  * iOS keeps at most 64 pending notifications per app, so the plan
  * fills a budget: the summaries for the next days first, then the
@@ -24,22 +29,47 @@ public struct ReminderSettings: Equatable, Codable, Sendable {
   public var eveningPreviewMinutes: Int
   /// How long before a timed event to remind; 0 = no reminder.
   public var eventLeadMinutes: Int
+  /// Follow-up of delegated tasks, both ways.
+  public var followUpEnabled: Bool
+  /// When follow-up reminders come, minutes after midnight.
+  public var followUpMinutes: Int
 
   public init(
     dailyDigestEnabled: Bool = true,
     dailyDigestMinutes: Int = 7 * 60 + 30,
     eveningPreviewEnabled: Bool = false,
     eveningPreviewMinutes: Int = 20 * 60,
-    eventLeadMinutes: Int = 60
+    eventLeadMinutes: Int = 60,
+    followUpEnabled: Bool = true,
+    followUpMinutes: Int = 18 * 60
   ) {
     self.dailyDigestEnabled = dailyDigestEnabled
     self.dailyDigestMinutes = dailyDigestMinutes
     self.eveningPreviewEnabled = eveningPreviewEnabled
     self.eveningPreviewMinutes = eveningPreviewMinutes
     self.eventLeadMinutes = eventLeadMinutes
+    self.followUpEnabled = followUpEnabled
+    self.followUpMinutes = followUpMinutes
+  }
+
+  /// Settings saved by an older version lack the newer keys; those take their defaults.
+  public init(from decoder: Decoder) throws {
+    let defaults = ReminderSettings()
+    let values = try decoder.container(keyedBy: CodingKeys.self)
+    dailyDigestEnabled = try values.decodeIfPresent(Bool.self, forKey: .dailyDigestEnabled) ?? defaults.dailyDigestEnabled
+    dailyDigestMinutes = try values.decodeIfPresent(Int.self, forKey: .dailyDigestMinutes) ?? defaults.dailyDigestMinutes
+    eveningPreviewEnabled = try values.decodeIfPresent(Bool.self, forKey: .eveningPreviewEnabled) ?? defaults.eveningPreviewEnabled
+    eveningPreviewMinutes = try values.decodeIfPresent(Int.self, forKey: .eveningPreviewMinutes) ?? defaults.eveningPreviewMinutes
+    eventLeadMinutes = try values.decodeIfPresent(Int.self, forKey: .eventLeadMinutes) ?? defaults.eventLeadMinutes
+    followUpEnabled = try values.decodeIfPresent(Bool.self, forKey: .followUpEnabled) ?? defaults.followUpEnabled
+    followUpMinutes = try values.decodeIfPresent(Int.self, forKey: .followUpMinutes) ?? defaults.followUpMinutes
   }
 
   public static let eventLeadChoices = [0, 15, 30, 60, 120]
+  /// Evenings the receiver hears "vielä kesken" after the day has passed, before Tasan! tells the delegator instead.
+  public static let followUpLateDays = 3
+  /// A request left unanswered this long gets one reminder at the next follow-up time.
+  public static let unansweredAfter: TimeInterval = 20 * 3600
 }
 
 /// One person's tasks for one day.
@@ -113,6 +143,14 @@ public struct ReminderPlan: Equatable, Sendable {
     case taskReminder
     /// `eventLeadMinutes` before a timed event.
     case eventStarts(Date)
+    /// The evening before the action day of a task someone handed to this person.
+    case checkIn
+    /// A handed-over task is this many days past its day.
+    case stillOpen(days: Int)
+    /// A request to this person has waited for an answer.
+    case awaitingAnswer(requestID: UUID)
+    /// On the delegator's phone: the receiver's reminders have run out and the task is still open.
+    case followUpOverdue(assigneeID: UUID)
   }
 
   public struct TaskAlert: Equatable, Sendable {
@@ -175,8 +213,44 @@ public struct ReminderPlan: Equatable, Sendable {
         }
       }
     }
+    if settings.followUpEnabled {
+      alerts += followUpAlerts(state: state, memberID: memberID, settings: settings, now: now, calendar: calendar)
+    }
     alerts.sort { $0.fireAt < $1.fireAt }
     alerts = Array(alerts.prefix(max(0, limit - digests.count)))
     return ReminderPlan(digests: digests, alerts: alerts)
+  }
+
+  static func followUpAlerts(state: FamilyState, memberID: UUID, settings: ReminderSettings, now: Date, calendar: Calendar) -> [TaskAlert] {
+    var alerts: [TaskAlert] = []
+    let at = { (day: Day) in day.date(minutes: settings.followUpMinutes, calendar: calendar) }
+    let lateDays = ReminderSettings.followUpLateDays
+
+    for task in state.tasks where task.status == .open && task.isDelegated {
+      guard let day = task.actionDay else { continue }
+      if task.responsibleID == memberID {
+        // The receiver: the evening before, then a few evenings while it is late.
+        let checkIn = at(day.adding(days: -1, calendar: calendar))
+        if checkIn > now { alerts.append(TaskAlert(task: task, fireAt: checkIn, reason: .checkIn)) }
+        for late in 1...lateDays {
+          let fireAt = at(day.adding(days: late, calendar: calendar))
+          if fireAt > now { alerts.append(TaskAlert(task: task, fireAt: fireAt, reason: .stillOpen(days: late))) }
+        }
+      } else if task.delegatedByID == memberID, let assignee = task.responsibleID {
+        // The delegator hears once, when the reminders have not helped.
+        let fireAt = at(day.adding(days: lateDays + 1, calendar: calendar))
+        if fireAt > now { alerts.append(TaskAlert(task: task, fireAt: fireAt, reason: .followUpOverdue(assigneeID: assignee))) }
+      }
+    }
+
+    for request in state.pendingTransfers(to: memberID) where request.requestedByID != memberID {
+      guard case let .task(id) = request.subject, let task = state.task(id), task.status == .open else { continue }
+      let due = request.createdAt.addingTimeInterval(ReminderSettings.unansweredAfter)
+      var day = Day(date: due, calendar: calendar)
+      if at(day) < due { day = day.adding(days: 1, calendar: calendar) }
+      let fireAt = at(day)
+      if fireAt > now { alerts.append(TaskAlert(task: task, fireAt: fireAt, reason: .awaitingAnswer(requestID: request.id))) }
+    }
+    return alerts
   }
 }
