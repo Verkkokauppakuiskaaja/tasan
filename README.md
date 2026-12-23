@@ -85,6 +85,8 @@ Koulun ja kodin välisestä sovelluksesta jaetaan kuvakaappaus tai viesti Tasani
 
 Iltapäivän muistutus (oletus klo 15) kertoo oman listan läksyt ja kokeet kahdelle seuraavalle koulupäivälle. Muistutukset suunnitellaan viikoksi eteenpäin aina, kun tiedot muuttuvat tai sovellus avataan. Läksyt synkronoituvat perheelle, mutta muistutus tulee vain sen aikuisen puhelimeen, jonka listalla läksy on.
 
+Kokeesta tulee lisäksi koemuistutus (oletus 3 päivää ennen, samaan kellonaikaan), ellei saman päivän iltapäivän muistutus jo kerro sitä. Läksyapu (kipinäpainike läksyn rivillä) kertoo vanhemmalle, mitä tehtävä vaatii ja miten voi auttaa tekemättä sitä lapsen puolesta; kokeelle se tekee kertaussuunnitelman ja harjoituskysymyksiä. Palveluun (`/homework-help`) menevät vain oppiaine, tehtävän teksti, luokka-aste ja päivät koepäivään.
+
 App Group pitää lisätä Apple Developer -tilille. Xcoden automaattinen allekirjoitus tekee sen, kun molemmilla kohteilla (Tasan ja TasanShare) on sama tiimi.
 
 ## Testit

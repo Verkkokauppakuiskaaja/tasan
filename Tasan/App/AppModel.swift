@@ -46,6 +46,8 @@ final class AppModel {
   }
   var isShowingHomework = false
   var homeworkImportRequested = false
+  /// The homework item whose "Läksyapu" is open.
+  var helpHomeworkID: UUID?
   /// This phone's afternoon homework check; it never syncs.
   var homeworkCheck = DeviceSettings.homeworkCheck {
     didSet {
@@ -92,6 +94,7 @@ final class AppModel {
     notifications.onOpenToday = { [weak self] in self?.selectedTab = .today }
     notifications.onCompleteTask = { [weak self] id in self?.complete(id) }
     notifications.onOpenHomework = { [weak self] importing in self?.openHomework(importing: importing) }
+    notifications.onOpenHomeworkHelp = { [weak self] id in self?.openHomework(importing: false, helpFor: id) }
     // An edit in Calendar (including in the Tasan! calendar) comes back here.
     calendarObserver = NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: nil, queue: .main) { [weak self] _ in
       MainActor.assumeIsolated { self?.scheduleFollowUp(refreshBusy: true) }
@@ -505,11 +508,12 @@ final class AppModel {
     commit { $0.delete(Homework.self, id: id) }
   }
 
-  func openHomework(importing: Bool) {
+  func openHomework(importing: Bool, helpFor itemID: UUID? = nil) {
     guard hasFamily else { return }
     selectedTab = .today
     isShowingHomework = true
     if importing { homeworkImportRequested = true }
+    if let itemID, state.homework.contains(where: { $0.id == itemID }) { helpHomeworkID = itemID }
   }
 
   // MARK: Calendars

@@ -11,6 +11,8 @@ Vastaus on muuten sama kuin CalendropAI:ssä (`events[]` ja `event`).
 
 `POST /extract-homework` lukee samanlaisesta pyynnöstä (`ocrText`, `deviceContext`) läksyt ja kokeet: `items[]`, joissa `kind` (`homework` tai `exam`), `subject`, `description`, `assignedDate` ja `dueDate` (`YYYY-MM-DD` tai `null`). Tyhjä lista on kelvollinen vastaus. Uusi reitti tulee käyttöön, kun palvelu julkaistaan uudelleen (`npx wrangler deploy`).
 
+`POST /homework-help` ottaa `homework` (`kind`, `subject`, `text`, `daysLeft`, `grade`) ja `deviceContext`, ja palauttaa `help`: `summary`, `parentTips[]`, `studyPlan[]` (`dayOffset`, `task`, vain kokeelle) ja `practiceQuestions[]`. Vastaus on sovelluksen kielellä (`deviceContext.appLanguage`).
+
 ## Käyttöönotto
 
 ```

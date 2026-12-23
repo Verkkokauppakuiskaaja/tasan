@@ -22,6 +22,13 @@ import {
   extractHomeworkWithClaude,
 } from "./lib/homework.js";
 
+import {
+  HOMEWORK_HELP_PROMPT_VERSION,
+  HelpRequestError,
+  homeworkHelpWithClaude,
+  normalizeHelpRequest,
+} from "./lib/homeworkHelp.js";
+
 const WORKER_VERSION =
   "1.2";
 
@@ -114,6 +121,9 @@ export default {
 
         maximumHomeworkItems:
           MAX_HOMEWORK_ITEMS,
+
+        homeworkHelpPromptVersion:
+          HOMEWORK_HELP_PROMPT_VERSION,
       });
     }
 
@@ -132,10 +142,15 @@ export default {
       url.pathname
         === "/extract-homework";
 
+    const isHomeworkHelp =
+      url.pathname
+        === "/homework-help";
+
     if (
       url.pathname
         !== "/extract-event"
       && !isHomework
+      && !isHomeworkHelp
     ) {
       return new Response(
         "Not Found",
@@ -263,6 +278,79 @@ export default {
           status: 400,
         }
       );
+    }
+
+    // MARK: - Homework help
+
+    if (isHomeworkHelp) {
+      let helpRequest;
+
+      try {
+        helpRequest =
+          normalizeHelpRequest(
+            body
+          );
+
+      } catch (error) {
+        if (!(error instanceof HelpRequestError)) {
+          throw error;
+        }
+
+        return Response.json(
+          {
+            error:
+              error.message,
+          },
+          {
+            status: 400,
+          }
+        );
+      }
+
+      try {
+        const help =
+          await homeworkHelpWithClaude({
+            request:
+              helpRequest,
+
+            appLanguage:
+              deviceContext.appLanguage,
+
+            env,
+          });
+
+        return Response.json({
+          ok: true,
+
+          workerVersion:
+            WORKER_VERSION,
+
+          promptVersion:
+            HOMEWORK_HELP_PROMPT_VERSION,
+
+          help,
+        });
+
+      } catch (error) {
+        return Response.json(
+          {
+            ok: false,
+
+            workerVersion:
+              WORKER_VERSION,
+
+            promptVersion:
+              HOMEWORK_HELP_PROMPT_VERSION,
+
+            error:
+              error?.message
+              ?? "Unknown error",
+          },
+          {
+            status: 500,
+          }
+        );
+      }
     }
 
     if (!ocrText) {
