@@ -10,6 +10,7 @@ struct TaskDetailView: View {
   @State private var isTransferring = false
   @State private var isAskingHelp = false
   @State private var isConfirmingDelete = false
+  @State private var openedGearList: ListRoute?
 
   var body: some View {
     if let task = model.state.task(taskID) {
@@ -142,6 +143,19 @@ struct TaskDetailView: View {
           }
         }
 
+        // Gear lists whose sport or trip is in the task's name
+        let gearLists = state.gearLists(for: task)
+        if !gearLists.isEmpty {
+          SectionHeader(title: String(localized: "Varusteet"))
+          Card {
+            ForEach(gearLists) { list in
+              Button { openedGearList = ListRoute(id: list.id) } label: { ListRow(list: list) }
+                .buttonStyle(.plain)
+              if list.id != gearLists.last?.id { Divider() }
+            }
+          }
+        }
+
         if task.status == .open {
           PrimaryButton(title: String(localized: "Merkitse hoidetuksi"), systemImage: "checkmark.circle.fill") {
             model.complete(task.id)
@@ -178,6 +192,14 @@ struct TaskDetailView: View {
     }
     .sheet(isPresented: $isTransferring) { TransferSheet(subject: .task(task.id)) }
     .sheet(isPresented: $isAskingHelp) { HelpSheet(parent: task) }
+    .sheet(item: $openedGearList) { route in
+      NavigationStack {
+        ListDetailView(listID: route.id)
+          .toolbar {
+            ToolbarItem(placement: .cancellationAction) { Button("Sulje") { openedGearList = nil } }
+          }
+      }
+    }
     .confirmationDialog("Haluatko varmasti?", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
       Button(task.occurrenceKey != nil ? String(localized: "Ohita") : String(localized: "Poista"), role: .destructive) {
         model.delete(task)

@@ -37,6 +37,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
   public var busy: [SharedBusy] = []
   public var homework: [Homework] = []
   public var subscriptions: [CalendarSubscription] = []
+  public var lists: [FamilyList] = []
+  public var listItems: [ListItem] = []
+  public var shoppingHabits: [ShoppingHabits] = []
 
   /// Records changed locally and not yet confirmed by the server.
   public var pendingSaves: Set<RecordRef> = []
@@ -44,11 +47,14 @@ public struct FamilyState: Codable, Equatable, Sendable {
 
   public init() {}
 
-  private enum CodingKeys: String, CodingKey {
-    case family, members, areas, templates, tasks, transfers, history, meetings, busy, homework, subscriptions, pendingSaves, pendingDeletes
+  enum CodingKeys: String, CodingKey {
+    case family, members, areas, templates, tasks, transfers, history, meetings, busy
+    case homework, subscriptions
+    case lists, listItems, shoppingHabits
+    case pendingSaves, pendingDeletes
   }
 
-  /// Tolerates lists added in later versions, so a saved family still loads after an update.
+  /// Every collection is optional in the file, so a phone's saved state survives an update that adds record types.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     family = try container.decodeIfPresent(Family.self, forKey: .family)
@@ -62,6 +68,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     busy = try container.decodeIfPresent([SharedBusy].self, forKey: .busy) ?? []
     homework = try container.decodeIfPresent([Homework].self, forKey: .homework) ?? []
     subscriptions = try container.decodeIfPresent([CalendarSubscription].self, forKey: .subscriptions) ?? []
+    lists = try container.decodeIfPresent([FamilyList].self, forKey: .lists) ?? []
+    listItems = try container.decodeIfPresent([ListItem].self, forKey: .listItems) ?? []
+    shoppingHabits = try container.decodeIfPresent([ShoppingHabits].self, forKey: .shoppingHabits) ?? []
     pendingSaves = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingSaves) ?? []
     pendingDeletes = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingDeletes) ?? []
   }
@@ -156,6 +165,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case SharedBusy.recordType: return try busy.first { $0.id == ref.id }.map(encoder.encode)
     case Homework.recordType: return try homework.first { $0.id == ref.id }.map(encoder.encode)
     case CalendarSubscription.recordType: return try subscriptions.first { $0.id == ref.id }.map(encoder.encode)
+    case FamilyList.recordType: return try lists.first { $0.id == ref.id }.map(encoder.encode)
+    case ListItem.recordType: return try listItems.first { $0.id == ref.id }.map(encoder.encode)
+    case ShoppingHabits.recordType: return try shoppingHabits.first { $0.id == ref.id }.map(encoder.encode)
     default: return nil
     }
   }
@@ -177,6 +189,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case SharedBusy.recordType: return applyRemote(try decoder.decode(SharedBusy.self, from: data))
     case Homework.recordType: return applyRemote(try decoder.decode(Homework.self, from: data))
     case CalendarSubscription.recordType: return applyRemote(try decoder.decode(CalendarSubscription.self, from: data))
+    case FamilyList.recordType: return applyRemote(try decoder.decode(FamilyList.self, from: data))
+    case ListItem.recordType: return applyRemote(try decoder.decode(ListItem.self, from: data))
+    case ShoppingHabits.recordType: return applyRemote(try decoder.decode(ShoppingHabits.self, from: data))
     default: return false
     }
   }
@@ -195,6 +210,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     refs += busy.map { RecordRef(type: SharedBusy.recordType, id: $0.id) }
     refs += homework.map { RecordRef(type: Homework.recordType, id: $0.id) }
     refs += subscriptions.map { RecordRef(type: CalendarSubscription.recordType, id: $0.id) }
+    refs += lists.map { RecordRef(type: FamilyList.recordType, id: $0.id) }
+    refs += listItems.map { RecordRef(type: ListItem.recordType, id: $0.id) }
+    refs += shoppingHabits.map { RecordRef(type: ShoppingHabits.recordType, id: $0.id) }
     return refs
   }
 
@@ -213,6 +231,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case SharedBusy.recordType: return busy.first { $0.id == id } as? R
     case Homework.recordType: return homework.first { $0.id == id } as? R
     case CalendarSubscription.recordType: return subscriptions.first { $0.id == id } as? R
+    case FamilyList.recordType: return lists.first { $0.id == id } as? R
+    case ListItem.recordType: return listItems.first { $0.id == id } as? R
+    case ShoppingHabits.recordType: return shoppingHabits.first { $0.id == id } as? R
     default: return nil
     }
   }
@@ -230,6 +251,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case let value as SharedBusy: Self.upsert(value, in: &busy)
     case let value as Homework: Self.upsert(value, in: &homework)
     case let value as CalendarSubscription: Self.upsert(value, in: &subscriptions)
+    case let value as FamilyList: Self.upsert(value, in: &lists)
+    case let value as ListItem: Self.upsert(value, in: &listItems)
+    case let value as ShoppingHabits: Self.upsert(value, in: &shoppingHabits)
     default: break
     }
   }
@@ -247,6 +271,9 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case SharedBusy.recordType: busy.removeAll { $0.id == id }
     case Homework.recordType: homework.removeAll { $0.id == id }
     case CalendarSubscription.recordType: subscriptions.removeAll { $0.id == id }
+    case FamilyList.recordType: lists.removeAll { $0.id == id }
+    case ListItem.recordType: listItems.removeAll { $0.id == id }
+    case ShoppingHabits.recordType: shoppingHabits.removeAll { $0.id == id }
     default: break
     }
   }
