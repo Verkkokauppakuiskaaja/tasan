@@ -2,8 +2,9 @@ import SwiftUI
 import TasanCore
 
 /*
- * "Siirrä vastuu": pick the receiver, add a message, optionally
- * make it temporary. The receiver approves, unless the family lets
+ * "Siirrä vastuu": pick the receiver, add a message and the steps
+ * (written in the receiver's instruction style), optionally make
+ * it temporary. The receiver approves, unless the family lets
  * admins move responsibilities directly and the admin chooses so.
  */
 struct TransferSheet: View {
@@ -16,6 +17,7 @@ struct TransferSheet: View {
   @State private var isTemporary = false
   @State private var returnDate = Calendar.finnish.date(byAdding: .day, value: 7, to: Date())!
   @State private var direct = false
+  @State private var steps: [TaskStep] = []
 
   private let suggestions = [
     String(localized: "Mulla työmatka, voitko ottaa?"),
@@ -61,6 +63,17 @@ struct TransferSheet: View {
               .foregroundColor(AppColor.textSecondary)
           }
 
+          if case let .task(id) = subject, let task = state.task(id) {
+            SectionHeader(title: String(localized: "Askeleet"), subtitle: String(localized: "Ettei tarvitse selittää"))
+            Card {
+              StepsEditor(
+                steps: $steps, task: task, title: state.displayTitle(of: task), notes: state.displayNotes(of: task),
+                recipient: state.member(receiverID), onMessage: { if message.isEmpty { message = $0 } }
+              )
+              .disabled(receiverID == nil && !candidates.isEmpty)
+            }
+          }
+
           SectionHeader(title: String(localized: "Viesti"))
           Card {
             LabeledField("Viesti vastaanottajalle", text: $message, prompt: "Vapaaehtoinen", axis: .vertical)
@@ -96,7 +109,9 @@ struct TransferSheet: View {
         PrimaryButton(title: direct ? String(localized: "Siirrä") : String(localized: "Lähetä pyyntö"), systemImage: "paperplane.fill") {
           guard let receiverID else { return }
           let returnDay = isTemporary ? Day(date: returnDate) : nil
-          if model.requestTransfer(subject, to: receiverID, message: message, returnDay: returnDay, direct: direct) {
+          var taskSteps: [TaskStep]?
+          if case .task = subject { taskSteps = steps }
+          if model.requestTransfer(subject, to: receiverID, message: message, returnDay: returnDay, direct: direct, steps: taskSteps) {
             dismiss()
           }
         }
@@ -109,6 +124,7 @@ struct TransferSheet: View {
       }
       .onAppear {
         if receiverID == nil, candidates.count == 1 { receiverID = candidates.first?.id }
+        if case let .task(id) = subject { steps = state.task(id)?.steps ?? [] }
       }
     }
     .presentationDetents([.large])
@@ -131,6 +147,7 @@ struct HelpSheet: View {
   @State private var hasDay = true
   @State private var day = Date()
   @State private var message = ""
+  @State private var steps: [TaskStep] = []
 
   var body: some View {
     let state = model.state
@@ -152,6 +169,16 @@ struct HelpSheet: View {
         } footer: {
           Text("\(state.displayTitle(of: parent)) pysyy sinun vastuullasi. Auttaja saa osatehtävän omaan listaansa ja kalenteriinsa, kun hyväksyy.")
         }
+        Section {
+          StepsEditor(
+            steps: $steps, task: draft, title: title, notes: message.nonEmpty, recipient: state.member(helperID),
+            onMessage: { if message.isEmpty { message = $0 } }
+          )
+        } header: {
+          Text("Askeleet")
+        } footer: {
+          Text("Tasan! muistuttaa auttajaa puolestasi ja kertoo, kun osatehtävä on hoidettu.")
+        }
       }
       .navigationTitle("Pyydä apua")
       .navigationBarTitleDisplayMode(.inline)
@@ -159,7 +186,7 @@ struct HelpSheet: View {
         ToolbarItem(placement: .cancellationAction) { Button("Peru") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Lähetä") {
-            if model.askForHelp(on: parent.id, title: title, helperID: helperID, day: hasDay ? Day(date: day) : nil, message: message) {
+            if model.askForHelp(on: parent.id, title: title, helperID: helperID, day: hasDay ? Day(date: day) : nil, message: message, steps: steps) {
               dismiss()
             }
           }
@@ -171,5 +198,15 @@ struct HelpSheet: View {
         day = parent.prepDay?.date() ?? parent.eventDay?.date() ?? Date()
       }
     }
+  }
+}
+
+private extension HelpSheet {
+  /// The sub-task as it would be created, for writing its steps.
+  var draft: FamilyTask {
+    FamilyTask(
+      title: title, areaID: parent.areaID, subjectMemberID: parent.subjectMemberID,
+      eventDay: hasDay ? Day(date: day) : nil, location: parent.location, parentTaskID: parent.id
+    )
   }
 }

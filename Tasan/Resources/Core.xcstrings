@@ -1004,6 +1004,22 @@
         }
       }
     },
+    "Tasan! muistutti jo hetki sitten. Annetaan vähän aikaa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! reminded a moment ago. Let's give it a little time."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! påminde nyss. Vi ger det lite tid."
+          }
+        }
+      }
+    },
     "Tehtävä" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1119,6 +1135,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bara mottagaren av begäran kan svara på den."
+          }
+        }
+      }
+    },
+    "Vain tehtävän siirtäjä voi pyytää muistutusta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the person who handed the task over can ask for a reminder."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara den som lämnade över uppgiften kan be om en påminnelse."
           }
         }
       }

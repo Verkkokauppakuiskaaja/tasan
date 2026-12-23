@@ -74,6 +74,9 @@ struct TaskRow: View {
           if pending != nil {
             Pill(text: String(localized: "Siirto odottaa"), systemImage: "hourglass", color: AppColor.detail)
           }
+          if let progress = task.stepProgressText, task.status == .open {
+            Pill(text: progress, systemImage: "checklist", color: AppColor.primaryForeground)
+          }
           if task.responsibleID == nil && task.status == .open {
             Pill(text: String(localized: "Avoin"), systemImage: "hand.raised", color: AppColor.success)
           }

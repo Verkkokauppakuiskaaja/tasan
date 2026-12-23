@@ -41,6 +41,11 @@ struct TodayView: View {
             OverlapCard(overlap: overlap)
           }
 
+          let followUps = model.followUps
+          if !followUps.isEmpty {
+            FollowUpSection(items: followUps)
+          }
+
           Picker("Näytä", selection: $scope) {
             ForEach(Scope.allCases, id: \.self) { Text($0.title).tag($0) }
           }

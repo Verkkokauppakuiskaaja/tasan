@@ -28,12 +28,26 @@ final class AppModel {
   var errorMessage: String?
   var isJoiningFamily = false
   private(set) var myEvents: [ExternalEvent] = []
+  /// This phone's reminder choices; they never sync, as each adult has their own phone.
+  var reminderSettings = DeviceSettings.reminders {
+    didSet {
+      DeviceSettings.reminders = reminderSettings
+      // A time picker sends many values while it spins; plan once it stops.
+      reminderRefresh?.cancel()
+      reminderRefresh = Task { [weak self] in
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled else { return }
+        await self?.refreshNotifications()
+      }
+    }
+  }
 
   @ObservationIgnored private let store = FamilyStore()
   @ObservationIgnored private(set) var sync: CloudSync!
   @ObservationIgnored let calendars = CalendarSync()
   @ObservationIgnored let notifications = NotificationService()
   @ObservationIgnored private var followUp: Task<Void, Never>?
+  @ObservationIgnored private var reminderRefresh: Task<Void, Never>?
 
   init() {
     AppLanguage.install()
@@ -52,6 +66,8 @@ final class AppModel {
     }
     notifications.onOpenTask = { [weak self] id in self?.open(taskID: id) }
     notifications.onOpenMeeting = { [weak self] in self?.selectedTab = .meeting }
+    notifications.onOpenToday = { [weak self] in self?.selectedTab = .today }
+    notifications.onCompleteTask = { [weak self] id in self?.complete(id) }
   }
 
   // MARK: Derived
@@ -80,6 +96,12 @@ final class AppModel {
     state.transfers.filter { $0.status == .pending && $0.requestedByID == meID }
   }
 
+  /// What this user handed over, for the follow-up list.
+  var followUps: [FollowUp] {
+    guard let meID else { return [] }
+    return state.followUps(for: meID)
+  }
+
   var overlaps: [Overlap] {
     OverlapDetector.overlaps(in: state, busy: state.busyIntervals)
   }
@@ -95,6 +117,8 @@ final class AppModel {
   func becameActive() {
     runDailyMaintenanceIfNeeded()
     Task {
+      // Summaries are planned two weeks ahead; opening the app keeps the window moving.
+      await refreshNotifications()
       await sync.syncNow()
       await refreshMyEvents()
     }
@@ -137,12 +161,19 @@ final class AppModel {
       try? await Task.sleep(for: .milliseconds(600))
       guard let self, !Task.isCancelled else { return }
       await self.calendars.reconcile(state: self.state, me: self.meID)
-      await self.notifications.rescheduleReminders(state: self.state, me: self.meID)
       self.notifications.announceTransfers(state: self.state, me: self.meID)
-      self.notifications.updateBadge(count: self.requestsToMe.count)
-      await self.notifications.scheduleMeetingReminders(family: self.state.family)
+      self.notifications.announceFollowUps(state: self.state, me: self.meID)
+      await self.refreshNotifications()
       if refreshBusy { await self.refreshMyEvents() }
     }
+  }
+
+  /// Reminders, summaries and the badge from the current data and this phone's settings.
+  func refreshNotifications() async {
+    await notifications.rescheduleReminders(state: state, me: meID, settings: reminderSettings)
+    let today = meID.map { DayDigest.make(state: state, memberID: $0, day: .today()).count } ?? 0
+    notifications.updateBadge(count: requestsToMe.count + today)
+    await notifications.scheduleMeetingReminders(family: state.family)
   }
 
   private func applyRemote(_ payloads: [(type: String, data: Data)], _ deletions: [RecordRef]) {
@@ -176,7 +207,7 @@ final class AppModel {
     calendars.forgetLinks()
     Task {
       await calendars.reconcile(state: state, me: nil)
-      await notifications.rescheduleReminders(state: state, me: nil)
+      await notifications.rescheduleReminders(state: state, me: nil, settings: reminderSettings)
     }
   }
 
@@ -312,10 +343,14 @@ final class AppModel {
   // MARK: Responsibility
 
   @discardableResult
-  func requestTransfer(_ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool) -> Bool {
+  func requestTransfer(
+    _ subject: TransferSubject, to receiverID: UUID, message: String?, returnDay: Day?, direct: Bool, steps: [TaskStep]? = nil
+  ) -> Bool {
     guard let meID else { return false }
-    return commit {
-      try $0.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
+    return commit { state in
+      // The steps travel with the request, so the receiver sees them before answering.
+      if let steps, case let .task(id) = subject { try state.setSteps(steps, on: id) }
+      try state.requestTransfer(subject, to: receiverID, actorID: meID, message: message, returnDay: returnDay, direct: direct)
     }
   }
 
@@ -335,9 +370,26 @@ final class AppModel {
   }
 
   @discardableResult
-  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?) -> Bool {
+  func askForHelp(on taskID: UUID, title: String, helperID: UUID?, day: Day?, message: String?, steps: [TaskStep]? = nil) -> Bool {
     guard let meID else { return false }
-    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message) }
+    return commit { try $0.askForHelp(on: taskID, title: title, helperID: helperID, day: day, actorID: meID, message: message, steps: steps) }
+  }
+
+  // MARK: Steps and follow-up
+
+  func setSteps(_ steps: [TaskStep], on taskID: UUID) {
+    commit { try $0.setSteps(steps, on: taskID) }
+  }
+
+  func setStep(_ stepID: UUID, done: Bool, on taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.setStep(stepID, done: done, on: taskID, actorID: meID) }
+  }
+
+  /// "Muistuta nyt": the other phone shows a reminder from Tasan! once it syncs.
+  func nudge(_ taskID: UUID) {
+    guard let meID else { return }
+    commit { try $0.nudge(taskID, actorID: meID) }
   }
 
   // MARK: Family data

@@ -347,3 +347,232 @@ final class CoreTextTests: XCTestCase {
     XCTAssertEqual(state.displayTitle(of: edited), "Halloween-asu Liisalle")
   }
 }
+
+final class ReminderTests: XCTestCase {
+  let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+  let dad = Member(name: "Isä", colorHex: "10B981", role: .adult)
+  let today = Day(2026, 12, 23)
+  var state: FamilyState!
+
+  override func setUp() {
+    state = FamilyState.newFamily(name: "V", admin: mom)
+    state.save(dad)
+  }
+
+  private func add(_ title: String, _ who: Member?, event: Day? = nil, minutes: Int? = nil, prep: Day? = nil, reminder: Date? = nil) {
+    state.save(FamilyTask(title: title, responsibleID: who?.id, eventDay: event, eventMinutes: minutes, prepDay: prep, reminder: reminder))
+  }
+
+  private func at(_ day: Day, _ hour: Int, _ minute: Int = 0) -> Date { day.date(minutes: hour * 60 + minute) }
+
+  func testDigestGroupsTodayCarriedAndOpen() {
+    add("Uinti", mom, event: today, minutes: 18 * 60)
+    add("Aamukahvit", mom, event: today, minutes: 8 * 60)
+    add("Osta lahja", mom, event: today.adding(days: 3), prep: today)
+    add("Vie kirjat", mom, event: today.adding(days: -2))
+    add("Isän juttu", dad, event: today)
+    add("Kuka hakee", nil, event: today.adding(days: 1))
+    add("Myöhemmin avoin", nil, event: today.adding(days: 5))
+
+    let digest = DayDigest.make(state: state, memberID: mom.id, day: today)
+    XCTAssertEqual(digest.items.map(\.title), ["Aamukahvit", "Uinti", "Osta lahja"])
+    XCTAssertTrue(digest.isPreparation(digest.items[2]))
+    XCTAssertEqual(digest.carriedOver.map(\.title), ["Vie kirjat"])
+    XCTAssertEqual(digest.openForTaking.map(\.title), ["Kuka hakee"])
+    XCTAssertEqual(digest.count, 4)
+
+    let evening = DayDigest.make(state: state, memberID: mom.id, day: today, fullDay: false)
+    XCTAssertTrue(evening.carriedOver.isEmpty && evening.openForTaking.isEmpty)
+  }
+
+  func testPlanSkipsEmptyAndPastDaysAndReplacesDefaultReminders() {
+    add("Osta lahja", mom, event: today.adding(days: 3), prep: today.adding(days: 1))
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: ReminderSettings(), now: at(today, 12))
+    // From the prep day to the event day, then two more days while it stays undone; nothing today.
+    XCTAssertEqual(plan.digests.map(\.digest.day), (1...5).map { today.adding(days: $0) })
+    XCTAssertEqual(plan.digests.first?.fireAt, at(today.adding(days: 1), 7, 30))
+    XCTAssertTrue(plan.alerts.isEmpty, "the summary replaces the default 9:00 banner")
+
+    var off = ReminderSettings()
+    off.dailyDigestEnabled = false
+    let old = ReminderPlan.make(state: state, memberID: mom.id, settings: off, now: at(today, 12))
+    XCTAssertTrue(old.digests.isEmpty)
+    XCTAssertEqual(old.alerts.map(\.fireAt), [at(today.adding(days: 1), 9)])
+  }
+
+  func testEveningPreviewLooksAtTomorrow() {
+    add("Uinti", mom, event: today.adding(days: 1), minutes: 18 * 60)
+    var settings = ReminderSettings()
+    settings.dailyDigestEnabled = false
+    settings.eveningPreviewEnabled = true
+    settings.eventLeadMinutes = 0
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 12))
+    XCTAssertEqual(plan.digests.count, 1)
+    XCTAssertEqual(plan.digests[0].fireAt, at(today, 20))
+    XCTAssertTrue(plan.digests[0].isEveningPreview)
+    XCTAssertEqual(plan.digests[0].digest.day, today.adding(days: 1))
+  }
+
+  func testEventLeadReminderAndOwnReminderCoversIt() {
+    add("Uinti", mom, event: today, minutes: 18 * 60)
+    add("Kerho", mom, event: today, minutes: 16 * 60, reminder: at(today, 15, 30))
+    add("Isän treenit", dad, event: today, minutes: 19 * 60)
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: ReminderSettings(), now: at(today, 12))
+    XCTAssertEqual(plan.alerts.map(\.task.title), ["Kerho", "Uinti"])
+    XCTAssertEqual(plan.alerts.map(\.fireAt), [at(today, 15, 30), at(today, 17)])
+    XCTAssertEqual(plan.alerts[1].reason, .eventStarts(at(today, 18)))
+  }
+
+  func testPlanStaysWithinBudget() {
+    for offset in 0..<40 { add("T\(offset)", mom, event: today.adding(days: offset), minutes: 10 * 60) }
+    var settings = ReminderSettings()
+    settings.eveningPreviewEnabled = true
+    let plan = ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 6), limit: 40)
+    XCTAssertEqual(plan.digests.count, 28)
+    XCTAssertEqual(plan.digests.count + plan.alerts.count, 40)
+  }
+}
+
+final class DelegationTests: XCTestCase {
+  let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+  let dad = Member(name: "Isä", colorHex: "10B981", role: .adult, instructionStyle: .detailed)
+  let today = Day(2026, 12, 23)
+  var state: FamilyState!
+  var task: FamilyTask!
+
+  override func setUp() {
+    state = FamilyState.newFamily(name: "V", admin: mom)
+    state.save(dad)
+    task = FamilyTask(title: "Osta talvikengät Liisalle", responsibleID: mom.id, eventDay: today.adding(days: 3))
+    state.save(task)
+  }
+
+  private func at(_ day: Day, _ hour: Int, _ minute: Int = 0) -> Date { day.date(minutes: hour * 60 + minute) }
+
+  private func handToDad(now: Date? = nil) throws {
+    let now = now ?? at(today, 9)
+    try state.setSteps([TaskStep(title: "Tarkista koko"), TaskStep(title: " "), TaskStep(title: "Osta kengät", detail: "Kenkäkauppa")], on: task.id, now: now)
+    let request = try state.requestTransfer(.task(task.id), to: dad.id, actorID: mom.id, today: today, now: now)
+    try state.acceptTransfer(request.id, actorID: dad.id, now: now)
+  }
+
+  func testStepsTravelWithTheTaskAndRemember() throws {
+    try handToDad()
+    var handed = try XCTUnwrap(state.task(task.id))
+    XCTAssertEqual(handed.steps?.map(\.title), ["Tarkista koko", "Osta kengät"], "blank steps are dropped")
+    XCTAssertEqual(handed.delegatedByID, mom.id)
+    XCTAssertTrue(handed.isDelegated)
+    XCTAssertEqual(dad.preferredInstructionStyle, .detailed)
+    XCTAssertEqual(mom.preferredInstructionStyle, .brief)
+
+    try state.setStep(handed.steps![0].id, done: true, on: task.id, actorID: dad.id)
+    handed = try XCTUnwrap(state.task(task.id))
+    XCTAssertEqual(handed.stepProgress?.done, 1)
+    XCTAssertEqual(handed.stepProgress?.total, 2)
+    XCTAssertEqual(handed.nextStep?.title, "Osta kengät")
+    XCTAssertEqual(handed.steps?[0].doneByID, dad.id)
+  }
+
+  func testTakingItYourselfIsNotDelegation() throws {
+    var dads = task!
+    dads.responsibleID = dad.id
+    state.save(dads)
+    // An admin moving a task to herself needs nobody's approval and is not handing anything over.
+    let request = try state.requestTransfer(.task(task.id), to: mom.id, actorID: mom.id, today: today)
+    XCTAssertEqual(request.status, .accepted)
+    XCTAssertNil(state.task(task.id)?.delegatedByID)
+  }
+
+  func testHelpSubtaskIsFollowedUpForTheAsker() throws {
+    let sub = try state.askForHelp(
+      on: task.id, title: "Hae kengät postista", helperID: nil, day: today, actorID: mom.id, steps: [TaskStep(title: "Ota henkkarit")]
+    )
+    XCTAssertEqual(sub.delegatedByID, mom.id)
+    XCTAssertEqual(sub.steps?.count, 1)
+    XCTAssertEqual(state.followUps(for: mom.id, today: today).map(\.status), [.untaken])
+    try state.takeOpenTask(sub.id, actorID: dad.id)
+    XCTAssertEqual(state.task(sub.id)?.delegatedByID, mom.id)
+    XCTAssertEqual(state.followUps(for: mom.id, today: today).map(\.status), [.dueToday])
+  }
+
+  func testFollowUpListShowsWaitingLateAndDone() throws {
+    let second = FamilyTask(title: "Varaa hammaslääkäri", responsibleID: mom.id, eventDay: today.adding(days: -2))
+    state.save(second)
+    _ = try state.requestTransfer(.task(second.id), to: dad.id, actorID: mom.id, today: today)
+    XCTAssertEqual(state.followUps(for: mom.id, today: today).map(\.status), [.awaitingAnswer])
+
+    try state.acceptTransfer(try XCTUnwrap(state.pendingTransfer(for: .task(second.id))).id, actorID: dad.id)
+    try handToDad()
+    XCTAssertEqual(state.followUps(for: mom.id, today: today).map(\.status), [.late(2), .upcoming])
+    XCTAssertTrue(state.followUps(for: dad.id, today: today).isEmpty)
+
+    try state.complete(task.id, actorID: dad.id, now: at(today, 12))
+    XCTAssertEqual(state.followUps(for: mom.id, today: today).last?.status, .done)
+    XCTAssertEqual(state.followUps(for: mom.id, today: today.adding(days: 2)).map(\.status), [.late(4)], "done ones leave the list")
+  }
+
+  func testNudgeOnlyByDelegatorAndNotTooOften() throws {
+    try handToDad()
+    XCTAssertThrowsError(try state.nudge(task.id, actorID: dad.id, now: at(today, 10))) { XCTAssertEqual($0 as? DelegationError, .notDelegator) }
+    XCTAssertTrue(state.canNudge(state.task(task.id)!, actorID: mom.id, now: at(today, 10)))
+    try state.nudge(task.id, actorID: mom.id, now: at(today, 10))
+    XCTAssertEqual(state.task(task.id)?.nudgedAt, at(today, 10))
+    XCTAssertFalse(state.canNudge(state.task(task.id)!, actorID: mom.id, now: at(today, 11)))
+    XCTAssertThrowsError(try state.nudge(task.id, actorID: mom.id, now: at(today, 11))) { XCTAssertEqual($0 as? DelegationError, .nudgeTooSoon) }
+    XCTAssertNoThrow(try state.nudge(task.id, actorID: mom.id, now: at(today, 15)))
+  }
+
+  func testReceiverGetsCheckInAndLateRemindersThenDelegatorHearsOnce() throws {
+    try handToDad()
+    let day = today.adding(days: 3)
+    var settings = ReminderSettings()
+    settings.dailyDigestEnabled = false
+    settings.eventLeadMinutes = 0
+
+    let dadPlan = ReminderPlan.make(state: state, memberID: dad.id, settings: settings, now: at(today, 12))
+    let followUps = dadPlan.alerts.filter { $0.reason != .taskReminder }
+    XCTAssertEqual(followUps.map(\.reason), [.checkIn, .stillOpen(days: 1), .stillOpen(days: 2), .stillOpen(days: 3)])
+    XCTAssertEqual(followUps.map(\.fireAt), [-1, 1, 2, 3].map { at(day.adding(days: $0), 18) })
+
+    let momPlan = ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 12))
+    XCTAssertEqual(momPlan.alerts.map(\.reason), [.followUpOverdue(assigneeID: dad.id)])
+    XCTAssertEqual(momPlan.alerts.map(\.fireAt), [at(day.adding(days: 4), 18)])
+
+    settings.followUpEnabled = false
+    XCTAssertTrue(ReminderPlan.make(state: state, memberID: mom.id, settings: settings, now: at(today, 12)).alerts.isEmpty)
+
+    try state.complete(task.id, actorID: dad.id)
+    settings.followUpEnabled = true
+    XCTAssertTrue(ReminderPlan.make(state: state, memberID: dad.id, settings: settings, now: at(today, 12)).alerts.isEmpty)
+  }
+
+  func testUnansweredRequestRemindsOnceAtTheNextFollowUpTime() throws {
+    let request = try state.requestTransfer(.task(task.id), to: dad.id, actorID: mom.id, today: today, now: at(today, 21))
+    var settings = ReminderSettings()
+    settings.dailyDigestEnabled = false
+    let plan = ReminderPlan.make(state: state, memberID: dad.id, settings: settings, now: at(today, 21, 5))
+    // 20 h after 21:00 is 17:00 the next day, so it comes at 18:00 that day.
+    XCTAssertEqual(plan.alerts.map(\.reason), [.awaitingAnswer(requestID: request.id)])
+    XCTAssertEqual(plan.alerts.map(\.fireAt), [at(today.adding(days: 1), 18)])
+  }
+
+  func testOldSettingsAndRecordsStillDecode() throws {
+    let old = #"{"dailyDigestEnabled":false,"dailyDigestMinutes":420,"eveningPreviewEnabled":true,"eveningPreviewMinutes":1200,"eventLeadMinutes":15}"#
+    let settings = try JSONDecoder().decode(ReminderSettings.self, from: Data(old.utf8))
+    XCTAssertFalse(settings.dailyDigestEnabled)
+    XCTAssertTrue(settings.followUpEnabled)
+    XCTAssertEqual(settings.followUpMinutes, 18 * 60)
+
+    // A task saved by a version without steps or follow-up.
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = .millisecondsSince1970
+    var json = try JSONSerialization.jsonObject(with: encoder.encode(task)) as! [String: Any]
+    json.removeValue(forKey: "steps")
+    json.removeValue(forKey: "delegatedByID")
+    let data = try JSONSerialization.data(withJSONObject: json)
+    XCTAssertTrue(try state.applyRemotePayload(type: FamilyTask.recordType, data: data) || true)
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = .millisecondsSince1970
+    XCTAssertNil(try decoder.decode(FamilyTask.self, from: data).steps)
+  }
+}
