@@ -46,6 +46,8 @@ final class NotificationService: NSObject {
   var onOpenMeeting: (() -> Void)?
   var onCompleteTask: ((UUID) -> Void)?
   var onOpenToday: (() -> Void)?
+  /// The afternoon homework check (false) or something shared into the homework inbox (true).
+  var onOpenHomework: ((_ importing: Bool) -> Void)?
 
   override init() {
     super.init()
@@ -69,7 +71,9 @@ final class NotificationService: NSObject {
   // MARK: Reminders
 
   /// Replaces the summaries and task reminders with the current plan. iOS keeps at most 64 pending notifications.
-  func rescheduleReminders(state: FamilyState, me: UUID?, settings: ReminderSettings) async {
+  ///
+  /// `reserved` is how many other planned notifications (the homework checks) must still fit.
+  func rescheduleReminders(state: FamilyState, me: UUID?, settings: ReminderSettings, reserved: Int = 0) async {
     let pending = await center.pendingNotificationRequests()
     let stillMine = Set(state.tasks.filter { $0.status == .open && $0.responsibleID == me }.map { Self.snoozePrefix + $0.id.uuidString })
     center.removePendingNotificationRequests(
@@ -79,7 +83,7 @@ final class NotificationService: NSObject {
     )
     guard let me else { return }
 
-    let plan = ReminderPlan.make(state: state, memberID: me, settings: settings, now: Date())
+    let plan = ReminderPlan.make(state: state, memberID: me, settings: settings, now: Date(), limit: max(0, ReminderPlan.defaultLimit - reserved))
     for item in plan.digests {
       let content = Self.digestContent(item, state: state)
       let id = Self.digestPrefix + item.digest.day.description + (item.isEveningPreview ? ".evening" : "")
@@ -385,6 +389,8 @@ extension NotificationService: UNUserNotificationCenterDelegate {
     let isDigest = info["digest"] != nil
     let title = response.notification.request.content.title
     let body = response.notification.request.content.body
+    let isHomework = info[Self.homeworkKey] != nil
+    let isHomeworkInbox = info[HomeworkInbox.notificationKey] != nil
     await MainActor.run {
       if let transferID, action == Self.acceptAction || action == Self.declineAction {
         onTransferAction?(transferID, action == Self.acceptAction)
@@ -398,6 +404,8 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         onOpenMeeting?()
       } else if isDigest {
         onOpenToday?()
+      } else if isHomework || isHomeworkInbox {
+        onOpenHomework?(isHomeworkInbox)
       }
     }
   }

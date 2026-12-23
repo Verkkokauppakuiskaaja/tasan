@@ -24,6 +24,8 @@ struct TodayView: View {
   }
 
   var body: some View {
+    @Bindable var model = model
+
     NavigationStack(path: $path) {
       Screen {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -46,6 +48,10 @@ struct TodayView: View {
             FollowUpSection(items: followUps)
           }
 
+          if !model.state.children.isEmpty {
+            HomeworkCard { model.isShowingHomework = true }
+          }
+
           Picker("Näytä", selection: $scope) {
             ForEach(Scope.allCases, id: \.self) { Text($0.title).tag($0) }
           }
@@ -58,6 +64,7 @@ struct TodayView: View {
       .sheet(isPresented: $isAddingTask) { TaskEditorView(task: nil) }
       .sheet(isPresented: $isImporting) { ImageImportView() }
       .sheet(isPresented: $isShowingSettings) { SettingsView() }
+      .sheet(isPresented: $model.isShowingHomework) { HomeworkView() }
       .onChange(of: model.openedTaskID) { _, id in
         guard let id else { return }
         path = [id]

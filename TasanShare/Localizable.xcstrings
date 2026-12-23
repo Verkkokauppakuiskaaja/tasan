@@ -1,0 +1,102 @@
+{
+  "sourceLanguage" : "fi",
+  "strings" : {
+    "Avaa Tasan! ilmoituksesta tai sovelluksesta. Valitset siellä lapsen ja tarkistat läksyt ennen tallennusta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Tasan! from the notification or the app. There you choose the child and check the homework before saving."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Tasan! från notisen eller appen. Där väljer du barnet och kontrollerar läxorna innan du sparar."
+          }
+        }
+      }
+    },
+    "Avaa, valitse lapsi ja tarkista läksyt ennen tallennusta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open, choose the child and check the homework before saving."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna, välj barnet och kontrollera läxorna innan du sparar."
+          }
+        }
+      }
+    },
+    "Läksyt odottavat Tasanissa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework is waiting in Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxor väntar i Tasan!"
+          }
+        }
+      }
+    },
+    "Tallennettu Tasaniin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparat i Tasan!"
+          }
+        }
+      }
+    },
+    "Tästä ei löytynyt kuvaa eikä tekstiä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No picture or text was found in this."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen bild eller text hittades här."
+          }
+        }
+      }
+    },
+    "Valmis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

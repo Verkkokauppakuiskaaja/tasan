@@ -165,12 +165,15 @@ public struct ReminderPlan: Equatable, Sendable {
   /// How many days ahead summaries are planned. The app replans whenever data changes or it opens.
   public static let digestDays = 14
 
+  /// iOS keeps 64 pending notifications; the rest are left for the weekly meeting and a snoozed reminder.
+  public static let defaultLimit = 58
+
   public static func make(
     state: FamilyState,
     memberID: UUID,
     settings: ReminderSettings,
     now: Date,
-    limit: Int = 58,
+    limit: Int = defaultLimit,
     calendar: Calendar = .finnish
   ) -> ReminderPlan {
     let today = Day(date: now, calendar: calendar)

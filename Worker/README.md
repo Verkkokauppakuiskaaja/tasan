@@ -9,6 +9,8 @@ Puhelin lukee kuvan tekstin itse (Apple Vision) ja lähettää vain tekstin. Pal
 
 Vastaus on muuten sama kuin CalendropAI:ssä (`events[]` ja `event`).
 
+`POST /extract-homework` lukee samanlaisesta pyynnöstä (`ocrText`, `deviceContext`) läksyt ja kokeet: `items[]`, joissa `kind` (`homework` tai `exam`), `subject`, `description`, `assignedDate` ja `dueDate` (`YYYY-MM-DD` tai `null`). Tyhjä lista on kelvollinen vastaus. Uusi reitti tulee käyttöön, kun palvelu julkaistaan uudelleen (`npx wrangler deploy`).
+
 ## Käyttöönotto
 
 ```
