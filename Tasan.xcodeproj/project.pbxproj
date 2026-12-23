@@ -52,6 +52,12 @@
 		EE001C483032D7CDD1D5A3EB /* ActionCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E32BC15D46A52E9D5B7A7418 /* ActionCard.swift */; };
 		F7ECA9A5C549753EDE46A4FC /* TitleSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A97C4723AAC249A248F32C8D /* TitleSection.swift */; };
 		FD615840D581669E527A3F5C /* ImageImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64B0BF76B20668A98847ABFC /* ImageImportView.swift */; };
+		AB95A4C07B2CC98165C318D0 /* AppModel+Lists.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539CEAA021B4E3C7A4D682EC /* AppModel+Lists.swift */; };
+		06170DA09D24A28F856196BC /* ListsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3586D53A7DC7C48646060402 /* ListsView.swift */; };
+		1CE2B16A8C985751A26247DA /* ShoppingListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF4FF5F059CAC76CF746F8AC /* ShoppingListView.swift */; };
+		7CA5CCD72D89DEF5E0277EC5 /* ChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2894DB6EF39D645CF969DDFC /* ChecklistView.swift */; };
+		EAB0BB5BF3B19E96C0347AAD /* NoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D954B124BA3CFC6AD64F67E /* NoteView.swift */; };
+		DB9ABD0A5B468B448D2CAA0F /* NewListSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7C9A08CEAEFC897CFB90E98 /* NewListSheet.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -104,6 +110,12 @@
 		F5725D5B6D93A3D75B785140 /* TaskRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRow.swift; sourceTree = "<group>"; };
 		F70BDD28A58758121CB73D2B /* TransferSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferSheet.swift; sourceTree = "<group>"; };
 		FFAC70B25A1E787EF6B50004 /* Badge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Badge.swift; sourceTree = "<group>"; };
+		539CEAA021B4E3C7A4D682EC /* AppModel+Lists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Lists.swift"; sourceTree = "<group>"; };
+		3586D53A7DC7C48646060402 /* ListsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListsView.swift; sourceTree = "<group>"; };
+		DF4FF5F059CAC76CF746F8AC /* ShoppingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListView.swift; sourceTree = "<group>"; };
+		2894DB6EF39D645CF969DDFC /* ChecklistView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
+		9D954B124BA3CFC6AD64F67E /* NoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteView.swift; sourceTree = "<group>"; };
+		E7C9A08CEAEFC897CFB90E98 /* NewListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewListSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -240,6 +252,7 @@
 			isa = PBXGroup;
 			children = (
 				85D3AE4684AE5C0C68C6C128 /* AppModel.swift */,
+				539CEAA021B4E3C7A4D682EC /* AppModel+Lists.swift */,
 				E53D88160C50D499E33EAA78 /* Localization.swift */,
 				6C68B1BED4F9B967613D41E6 /* RootView.swift */,
 				9859CF6641C3E116A9FC3222 /* TasanApp.swift */,
@@ -265,6 +278,7 @@
 				3C6DE31746239E903443AA2A /* Onboarding */,
 				819826B4F479DE918CA98394 /* Settings */,
 				7837814BAD99E0030B21E0CD /* Tasks */,
+				DDAC102BC901BD155239F17D /* Lists */,
 				D7D163094691A578F1E23210 /* Today */,
 				BE2A11D0A808468036C5318E /* YearClock */,
 			);
@@ -291,6 +305,18 @@
 				EB2D27F91A3AB718E274C017 /* YearClockView.swift */,
 			);
 			path = YearClock;
+			sourceTree = "<group>";
+		};
+		DDAC102BC901BD155239F17D /* Lists */ = {
+			isa = PBXGroup;
+			children = (
+				3586D53A7DC7C48646060402 /* ListsView.swift */,
+				DF4FF5F059CAC76CF746F8AC /* ShoppingListView.swift */,
+				2894DB6EF39D645CF969DDFC /* ChecklistView.swift */,
+				9D954B124BA3CFC6AD64F67E /* NoteView.swift */,
+				E7C9A08CEAEFC897CFB90E98 /* NewListSheet.swift */,
+			);
+			path = Lists;
 			sourceTree = "<group>";
 		};
 		D7D163094691A578F1E23210 /* Today */ = {
@@ -407,6 +433,12 @@
 			files = (
 				EE001C483032D7CDD1D5A3EB /* ActionCard.swift in Sources */,
 				5DA4DBACD3A7D642281DD571 /* AppModel.swift in Sources */,
+				AB95A4C07B2CC98165C318D0 /* AppModel+Lists.swift in Sources */,
+				06170DA09D24A28F856196BC /* ListsView.swift in Sources */,
+				1CE2B16A8C985751A26247DA /* ShoppingListView.swift in Sources */,
+				7CA5CCD72D89DEF5E0277EC5 /* ChecklistView.swift in Sources */,
+				EAB0BB5BF3B19E96C0347AAD /* NoteView.swift in Sources */,
+				DB9ABD0A5B468B448D2CAA0F /* NewListSheet.swift in Sources */,
 				832C5D86C9E1FC4D5CCA9C95 /* AppleCalendarService.swift in Sources */,
 				A3E79FA170AE8B08E716605E /* Badge.swift in Sources */,
 				060591899C95D0032D3ED75D /* CalendarSync.swift in Sources */,

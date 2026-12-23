@@ -6,6 +6,7 @@ import TasanCore
 
 enum AppTab: Hashable {
   case today
+  case lists
   case calendar
   case yearClock
   case load
@@ -25,6 +26,7 @@ final class AppModel {
   private(set) var meID: UUID?
   var selectedTab: AppTab = .today
   var openedTaskID: UUID?
+  var openedListID: UUID?
   var errorMessage: String?
   var isJoiningFamily = false
   private(set) var myEvents: [ExternalEvent] = []
@@ -94,6 +96,7 @@ final class AppModel {
 
   func becameActive() {
     runDailyMaintenanceIfNeeded()
+    finishStaleShoppingTrips()
     Task {
       await sync.syncNow()
       await refreshMyEvents()

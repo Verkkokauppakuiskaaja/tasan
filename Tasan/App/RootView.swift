@@ -37,6 +37,10 @@ struct MainTabView: View {
         .badge(model.requestsToMe.count)
         .tag(AppTab.today)
 
+      ListsView()
+        .tabItem { Label("Listat", systemImage: "list.bullet.rectangle.portrait.fill") }
+        .tag(AppTab.lists)
+
       FamilyCalendarView()
         .tabItem { Label("Kalenteri", systemImage: "calendar") }
         .tag(AppTab.calendar)
