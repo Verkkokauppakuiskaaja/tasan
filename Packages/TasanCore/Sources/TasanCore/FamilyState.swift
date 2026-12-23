@@ -40,6 +40,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
   public var lists: [FamilyList] = []
   public var listItems: [ListItem] = []
   public var shoppingHabits: [ShoppingHabits] = []
+  public var timetables: [Timetable] = []
 
   /// Records changed locally and not yet confirmed by the server.
   public var pendingSaves: Set<RecordRef> = []
@@ -51,6 +52,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case family, members, areas, templates, tasks, transfers, history, meetings, busy
     case homework, subscriptions
     case lists, listItems, shoppingHabits
+    case timetables
     case pendingSaves, pendingDeletes
   }
 
@@ -71,6 +73,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     lists = try container.decodeIfPresent([FamilyList].self, forKey: .lists) ?? []
     listItems = try container.decodeIfPresent([ListItem].self, forKey: .listItems) ?? []
     shoppingHabits = try container.decodeIfPresent([ShoppingHabits].self, forKey: .shoppingHabits) ?? []
+    timetables = try container.decodeIfPresent([Timetable].self, forKey: .timetables) ?? []
     pendingSaves = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingSaves) ?? []
     pendingDeletes = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingDeletes) ?? []
   }
@@ -168,6 +171,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case FamilyList.recordType: return try lists.first { $0.id == ref.id }.map(encoder.encode)
     case ListItem.recordType: return try listItems.first { $0.id == ref.id }.map(encoder.encode)
     case ShoppingHabits.recordType: return try shoppingHabits.first { $0.id == ref.id }.map(encoder.encode)
+    case Timetable.recordType: return try timetables.first { $0.id == ref.id }.map(encoder.encode)
     default: return nil
     }
   }
@@ -192,6 +196,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case FamilyList.recordType: return applyRemote(try decoder.decode(FamilyList.self, from: data))
     case ListItem.recordType: return applyRemote(try decoder.decode(ListItem.self, from: data))
     case ShoppingHabits.recordType: return applyRemote(try decoder.decode(ShoppingHabits.self, from: data))
+    case Timetable.recordType: return applyRemote(try decoder.decode(Timetable.self, from: data))
     default: return false
     }
   }
@@ -213,6 +218,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     refs += lists.map { RecordRef(type: FamilyList.recordType, id: $0.id) }
     refs += listItems.map { RecordRef(type: ListItem.recordType, id: $0.id) }
     refs += shoppingHabits.map { RecordRef(type: ShoppingHabits.recordType, id: $0.id) }
+    refs += timetables.map { RecordRef(type: Timetable.recordType, id: $0.id) }
     return refs
   }
 
@@ -234,6 +240,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case FamilyList.recordType: return lists.first { $0.id == id } as? R
     case ListItem.recordType: return listItems.first { $0.id == id } as? R
     case ShoppingHabits.recordType: return shoppingHabits.first { $0.id == id } as? R
+    case Timetable.recordType: return timetables.first { $0.id == id } as? R
     default: return nil
     }
   }
@@ -254,6 +261,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case let value as FamilyList: Self.upsert(value, in: &lists)
     case let value as ListItem: Self.upsert(value, in: &listItems)
     case let value as ShoppingHabits: Self.upsert(value, in: &shoppingHabits)
+    case let value as Timetable: Self.upsert(value, in: &timetables)
     default: break
     }
   }
@@ -274,6 +282,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case FamilyList.recordType: lists.removeAll { $0.id == id }
     case ListItem.recordType: listItems.removeAll { $0.id == id }
     case ShoppingHabits.recordType: shoppingHabits.removeAll { $0.id == id }
+    case Timetable.recordType: timetables.removeAll { $0.id == id }
     default: break
     }
   }

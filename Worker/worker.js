@@ -29,8 +29,19 @@ import {
   normalizeHelpRequest,
 } from "./lib/homeworkHelp.js";
 
+import {
+  ITEMS_PROMPT_VERSION,
+  extractItemsWithClaude,
+  normalizeItemsRequest,
+} from "./lib/items.js";
+
+import {
+  TIMETABLE_PROMPT_VERSION,
+  extractTimetableWithClaude,
+} from "./lib/timetable.js";
+
 const WORKER_VERSION =
-  "1.2";
+  "1.3";
 
 const MAX_EVENTS =
   10;
@@ -124,6 +135,12 @@ export default {
 
         homeworkHelpPromptVersion:
           HOMEWORK_HELP_PROMPT_VERSION,
+
+        itemsPromptVersion:
+          ITEMS_PROMPT_VERSION,
+
+        timetablePromptVersion:
+          TIMETABLE_PROMPT_VERSION,
       });
     }
 
@@ -133,6 +150,17 @@ export default {
       return handleSplitTask(
         request,
         env
+      );
+    }
+
+    if (
+      url.pathname === "/extract-items"
+      || url.pathname === "/extract-timetable"
+    ) {
+      return handleTextReader(
+        request,
+        env,
+        url.pathname
       );
     }
 
@@ -615,6 +643,63 @@ async function handleSplitTask(request, env) {
         promptVersion: STEPS_PROMPT_VERSION,
         error: error?.message ?? "Unknown error",
       },
+      { status: 500 }
+    );
+  }
+}
+
+// MARK: - Notes and timetables
+
+/*
+ * "Sano se" / "Kuvasta tehtävä" (/extract-items) and "Lukujärjestys
+ * kuvasta" (/extract-timetable). Same key, limits and error shape
+ * as /extract-event. An empty result is a valid answer.
+ */
+async function handleTextReader(request, env, pathname) {
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
+  }
+  if (!isAuthorized(request, env)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const declaredLength = Number(request.headers.get("content-length") || 0);
+  const rawBody = declaredLength > MAX_BODY_BYTES ? null : await request.text();
+  if (rawBody === null || rawBody.length > MAX_BODY_BYTES) {
+    return Response.json({ error: "Request too large" }, { status: 413 });
+  }
+
+  let body;
+  let deviceContext;
+  let options;
+  try {
+    body = JSON.parse(rawBody);
+    deviceContext = normalizeDeviceContext(body?.deviceContext);
+    options = pathname === "/extract-items" ? normalizeItemsRequest(body) : {};
+  } catch (error) {
+    return Response.json(
+      { error: error instanceof SyntaxError ? "Invalid JSON body" : error?.message ?? "Invalid request" },
+      { status: 400 }
+    );
+  }
+
+  const ocrText = typeof body?.ocrText === "string" ? body.ocrText.trim() : "";
+  if (!ocrText) {
+    return Response.json({ error: "Missing ocrText" }, { status: 400 });
+  }
+  if (ocrText.length > MAX_OCR_CHARS) {
+    return Response.json({ error: "ocrText too long" }, { status: 413 });
+  }
+
+  const promptVersion = pathname === "/extract-items" ? ITEMS_PROMPT_VERSION : TIMETABLE_PROMPT_VERSION;
+  try {
+    const result =
+      pathname === "/extract-items"
+        ? await extractItemsWithClaude({ text: ocrText, ...options, deviceContext, env })
+        : { lessons: await extractTimetableWithClaude({ ocrText, env }) };
+    return Response.json({ ok: true, workerVersion: WORKER_VERSION, promptVersion, ...result });
+  } catch (error) {
+    return Response.json(
+      { ok: false, workerVersion: WORKER_VERSION, promptVersion, error: error?.message ?? "Unknown error" },
       { status: 500 }
     );
   }
