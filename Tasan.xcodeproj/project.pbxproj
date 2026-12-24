@@ -14,6 +14,7 @@
 		060591899C95D0032D3ED75D /* CalendarSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5AA11B7DC6A3779DFF642D6 /* CalendarSync.swift */; };
 		11C2EAB9F8F069D1786C5CC0 /* YearClockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2D27F91A3AB718E274C017 /* YearClockView.swift */; };
 		1317245FE370FB831A841E0B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA88E510BD257CB3511A0DCA /* InfoPlist.xcstrings */; };
+		7A3C5E9B1D2F4A6C8E0B1D3F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 5E1A7C2B9D3F4E6A8B0C1D2E /* InfoPlist.xcstrings */; };
 		1A67A02E7F906A2294BD65FE /* HomeworkInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = 501E781DA1B5DE80333E0B5B /* HomeworkInbox.swift */; };
 		1A6D8B8975A4E8EECE1C30DD /* TaskDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7115A903FC72DC1709C012 /* TaskDetailView.swift */; };
 		20025BF747078783D79E7F7F /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC414813CB1535AE746F7DE7 /* TodayView.swift */; };
@@ -114,6 +115,7 @@
 		3EF93F3184624D4BDF39FEB0 /* NewListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewListSheet.swift; sourceTree = "<group>"; };
 		41D17675DD387003526E8EF7 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		4851724E60E54521AC728D25 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		5E1A7C2B9D3F4E6A8B0C1D2E /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		487D3131A8BF69EC872E4F5C /* ShoppingListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingListView.swift; sourceTree = "<group>"; };
 		4D34BE1A52501F9BDE10CDBE /* TaskEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditorView.swift; sourceTree = "<group>"; };
 		501E781DA1B5DE80333E0B5B /* HomeworkInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeworkInbox.swift; sourceTree = "<group>"; };
@@ -205,6 +207,7 @@
 			isa = PBXGroup;
 			children = (
 				A414298837B8A05CD7D3C5E7 /* Info.plist */,
+				5E1A7C2B9D3F4E6A8B0C1D2E /* InfoPlist.xcstrings */,
 				C77DA86E104CD024E93A0393 /* Localizable.xcstrings */,
 				FF8D3C8C722D9D98E656496F /* ShareViewController.swift */,
 				5C2D7EC80F8631F487D5F85F /* TasanShare.entitlements */,
@@ -533,6 +536,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E77E5A3840949E9811DE1121 /* Localizable.xcstrings in Resources */,
+				7A3C5E9B1D2F4A6C8E0B1D3F /* InfoPlist.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
