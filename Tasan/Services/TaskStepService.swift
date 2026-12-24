@@ -55,6 +55,7 @@ final class TaskStepService {
         notes: recipient?.instructionNotes
       ),
       from: from?.name,
+      memory: MemoryContext(state: state).lines(about: task.subjectMemberID.map { [$0] }),
       language: AppLanguage.current,
       today: Day.today().description
     )
@@ -112,6 +113,7 @@ final class TaskStepService {
     let task: TaskInfo
     let recipient: Recipient
     let from: String?
+    let memory: [String]
     let language: String
     let today: String
   }

@@ -132,6 +132,22 @@ struct TaskDetailView: View {
           FollowUpCard(task: task)
         }
 
+        // What the family keeps in memory about the child the task is about
+        let remembered = task.subjectMemberID == nil ? [] : model.memory(for: task).filter { !$0.memberIDs.isEmpty }
+        if !remembered.isEmpty {
+          SectionHeader(title: String(localized: "Muista"), subtitle: String(localized: "Perheen muistista"))
+          Card {
+            ForEach(remembered) { fact in
+              Label {
+                MemoryFactRow(fact: fact)
+              } icon: {
+                Image(systemName: fact.kind.symbolName).foregroundColor(AppColor.primaryForeground)
+              }
+              if fact.id != remembered.last?.id { Divider() }
+            }
+          }
+        }
+
         // Help sub-tasks
         let subtasks = state.subtasks(of: task.id)
         if !subtasks.isEmpty {
@@ -276,6 +292,7 @@ struct HistoryRow: View {
     switch note {
     case HistoryEntry.skippedNote: return String(localized: "Ohitettu")
     case HistoryEntry.yearClockNote: return String(localized: "Vuosikello")
+    case HistoryEntry.suggestionNote: return String(localized: "Tasan! ehdotti")
     default: return String(localized: "”\(note)”", comment: "A quoted message")
     }
   }
@@ -286,9 +303,11 @@ struct HistoryRow: View {
     let to = state.member(entry.toID)?.name ?? String(localized: "avoin")
     switch entry.kind {
     case .created:
-      return entry.note == HistoryEntry.yearClockNote
-        ? String(localized: "Vuosikello loi, vastuu: \(to)")
-        : String(localized: "\(actor ?? String(localized: "Joku")) loi, vastuu: \(to)")
+      if entry.note == HistoryEntry.yearClockNote { return String(localized: "Vuosikello loi, vastuu: \(to)") }
+      if entry.note == HistoryEntry.suggestionNote {
+        return String(localized: "\(actor ?? String(localized: "Joku")) lisäsi Tasanin ehdotuksesta, vastuu: \(to)")
+      }
+      return String(localized: "\(actor ?? String(localized: "Joku")) loi, vastuu: \(to)")
     case .transferRequested: return String(localized: "\(actor ?? "") pyysi: \(from) → \(to)")
     case .transferred: return String(localized: "Vastuu siirtyi: \(from) → \(to)")
     case .transferDeclined: return String(localized: "\(to) kieltäytyi siirrosta")

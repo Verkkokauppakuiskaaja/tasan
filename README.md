@@ -23,6 +23,8 @@ Ulkoasu (värit, kortit, painikkeet, typografia) ja kuvasta tapahtumaksi -teknii
 | Päällekkäisyydet ja siirtoehdotus | `OverlapDetector`, Tänään- ja Palaveri-näkymät |
 | Kuvasta tapahtumaksi | `Services/EventExtractionService.swift`, `Features/Import`, oma Claude-palvelu `Worker/` |
 | Sano se: puheesta tapahtumat, tehtävät ja ostokset | `Services/SpeechTranscriber.swift`, `Features/Import/VoiceInputView.swift`, `Features/Import/CapturedItemsList.swift` |
+| Perheen muisti: rutiinit, mieltymykset, ruokavaliot; oppii toistuvista menoista ja ostoksista | `TasanCore/Memory.swift`, `Features/Memory/FamilyMemoryView.swift`, Sano se -faktat |
+| Ennakoiva Tasan!: valmisteluehdotukset tuleviin menoihin, siirtyneen menon mukana siirtyvät tehtävät | `TasanCore/Proactive.swift`, `Services/ProactiveService.swift`, `Features/Today/SuggestionsSection.swift`, Worker `/suggest-prep` |
 | Lukujärjestys kuvasta | `TasanCore/Timetable.swift`, `Features/Homework/TimetableView.swift` |
 | Läksyt ja kokeet kuvakaappauksesta tai jaosta, iltapäivän läksymuistutus | `TasanCore/Homework.swift`, `Features/Homework`, jakolaajennus `TasanShare/`, `Services/HomeworkNotifications.swift` |
 | Push-ilmoitukset: muistutus ja vastuupyyntö | `Services/NotificationService.swift` + CloudKitin hiljaiset pushit |

@@ -13,6 +13,12 @@ Vastaus on muuten sama kuin CalendropAI:ssä (`events[]` ja `event`).
 
 `POST /extract-items` lukee sanellusta tai kuvan tekstistä (`ocrText`, `deviceContext`, `source`: `voice`, `photo` tai `text`, valinnainen `kinds`: `events`, `tasks`, `shopping`) tapahtumat, tehtävät ja ostokset: `events[]` (`title`, `date`, `startTime`, `endTime`, `location`, `notes`, `areaKind`, `preparation`, `person`), `tasks[]` (`title`, `dueDate`, `dueTime`, `notes`, `areaKind`, `person`) ja `shopping[]` (merkkijonoja). `person` on tekstissä mainittu nimi perusmuodossa tai `@me`. Kuvalle sovellus pyytää vain tehtävät ja ostokset, koska tapahtumat tulevat `/extract-event`-reitiltä.
 
+Versiosta 1.4 alkaen `kinds` voi sisältää myös `facts`, jolloin vastauksessa on `facts[]` (`kind`: `routine`, `preference`, `diet` tai `other`, `text`, `person`): pysyvät asiat, jotka puhuja haluaa Tasanin muistavan ("Eetu on allerginen pähkinöille"). Ilman `kinds`-kenttää faktoja ei palauteta, joten vanhat sovellusversiot toimivat ennallaan.
+
+`POST /suggest-prep` (1.4) ottaa tulevat menot `events[]` (`id`, `title`, `date`, `time`, `daysLeft`, `area`, `location`, `notes`, `child`: `label`, `age`, `clothingSize`, `shoeSize`, `schoolClass`), perheen muistin `memory[]` (`kind`, `about`, `text`), jo olemassa olevat tehtävät `existing[]` sekä `language` ja `today`, ja palauttaa `suggestions[]` (`eventId`, `title`, `detail`, `daysBefore`, `reason`), enintään kaksi menoa kohden. Sovellus lähettää lapset tunnisteina ("Lapsi 1") ilman nimiä. Tyhjä lista on kelvollinen vastaus.
+
+`POST /split-task` ottaa 1.4:stä alkaen myös `memory[]` (merkkijonoja), joka kertoo perheen muistista tehtävään liittyvät asiat, kuten allergiat.
+
 `POST /extract-timetable` lukee lukujärjestyksen: `ocrText` on kuvan tekstirivit sijainteineen (`x=… y=… w=… h=… | teksti`), ja vastaus on `lessons[]` (`weekday` 1–7, `startTime`, `endTime`, `subject`, `room`). Molemmat uudet reitit tulevat käyttöön, kun palvelu julkaistaan uudelleen (`npx wrangler deploy`).
 
 `POST /homework-help` ottaa `homework` (`kind`, `subject`, `text`, `daysLeft`, `grade`) ja `deviceContext`, ja palauttaa `help`: `summary`, `parentTips[]`, `studyPlan[]` (`dayOffset`, `task`, vain kokeelle) ja `practiceQuestions[]`. Vastaus on sovelluksen kielellä (`deviceContext.appLanguage`).

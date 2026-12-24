@@ -41,6 +41,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
   public var listItems: [ListItem] = []
   public var shoppingHabits: [ShoppingHabits] = []
   public var timetables: [Timetable] = []
+  public var memoryFacts: [MemoryFact] = []
+  public var suggestions: [Suggestion] = []
 
   /// Records changed locally and not yet confirmed by the server.
   public var pendingSaves: Set<RecordRef> = []
@@ -53,6 +55,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case homework, subscriptions
     case lists, listItems, shoppingHabits
     case timetables
+    case memoryFacts, suggestions
     case pendingSaves, pendingDeletes
   }
 
@@ -74,6 +77,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     listItems = try container.decodeIfPresent([ListItem].self, forKey: .listItems) ?? []
     shoppingHabits = try container.decodeIfPresent([ShoppingHabits].self, forKey: .shoppingHabits) ?? []
     timetables = try container.decodeIfPresent([Timetable].self, forKey: .timetables) ?? []
+    memoryFacts = try container.decodeIfPresent([MemoryFact].self, forKey: .memoryFacts) ?? []
+    suggestions = try container.decodeIfPresent([Suggestion].self, forKey: .suggestions) ?? []
     pendingSaves = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingSaves) ?? []
     pendingDeletes = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingDeletes) ?? []
   }
@@ -172,6 +177,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case ListItem.recordType: return try listItems.first { $0.id == ref.id }.map(encoder.encode)
     case ShoppingHabits.recordType: return try shoppingHabits.first { $0.id == ref.id }.map(encoder.encode)
     case Timetable.recordType: return try timetables.first { $0.id == ref.id }.map(encoder.encode)
+    case MemoryFact.recordType: return try memoryFacts.first { $0.id == ref.id }.map(encoder.encode)
+    case Suggestion.recordType: return try suggestions.first { $0.id == ref.id }.map(encoder.encode)
     default: return nil
     }
   }
@@ -197,6 +204,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case ListItem.recordType: return applyRemote(try decoder.decode(ListItem.self, from: data))
     case ShoppingHabits.recordType: return applyRemote(try decoder.decode(ShoppingHabits.self, from: data))
     case Timetable.recordType: return applyRemote(try decoder.decode(Timetable.self, from: data))
+    case MemoryFact.recordType: return applyRemote(try decoder.decode(MemoryFact.self, from: data))
+    case Suggestion.recordType: return applyRemote(try decoder.decode(Suggestion.self, from: data))
     default: return false
     }
   }
@@ -219,6 +228,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     refs += listItems.map { RecordRef(type: ListItem.recordType, id: $0.id) }
     refs += shoppingHabits.map { RecordRef(type: ShoppingHabits.recordType, id: $0.id) }
     refs += timetables.map { RecordRef(type: Timetable.recordType, id: $0.id) }
+    refs += memoryFacts.map { RecordRef(type: MemoryFact.recordType, id: $0.id) }
+    refs += suggestions.map { RecordRef(type: Suggestion.recordType, id: $0.id) }
     return refs
   }
 
@@ -241,6 +252,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case ListItem.recordType: return listItems.first { $0.id == id } as? R
     case ShoppingHabits.recordType: return shoppingHabits.first { $0.id == id } as? R
     case Timetable.recordType: return timetables.first { $0.id == id } as? R
+    case MemoryFact.recordType: return memoryFacts.first { $0.id == id } as? R
+    case Suggestion.recordType: return suggestions.first { $0.id == id } as? R
     default: return nil
     }
   }
@@ -262,6 +275,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case let value as ListItem: Self.upsert(value, in: &listItems)
     case let value as ShoppingHabits: Self.upsert(value, in: &shoppingHabits)
     case let value as Timetable: Self.upsert(value, in: &timetables)
+    case let value as MemoryFact: Self.upsert(value, in: &memoryFacts)
+    case let value as Suggestion: Self.upsert(value, in: &suggestions)
     default: break
     }
   }
@@ -283,6 +298,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case ListItem.recordType: listItems.removeAll { $0.id == id }
     case ShoppingHabits.recordType: shoppingHabits.removeAll { $0.id == id }
     case Timetable.recordType: timetables.removeAll { $0.id == id }
+    case MemoryFact.recordType: memoryFacts.removeAll { $0.id == id }
+    case Suggestion.recordType: suggestions.removeAll { $0.id == id }
     default: break
     }
   }

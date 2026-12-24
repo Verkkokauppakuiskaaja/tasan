@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-export const STEPS_PROMPT_VERSION = "steps-1";
+export const STEPS_PROMPT_VERSION = "steps-2";
 
 const MAX_STEPS = 8;
 const MAX_TOKENS = 2000;
@@ -85,6 +85,10 @@ export function normalizeStepsRequest(body) {
       notes: clean(recipient.notes, 500),
     },
     from: clean(body?.from, 100),
+    memory: (Array.isArray(body?.memory) ? body.memory : [])
+      .map((fact) => clean(fact, 300))
+      .filter(Boolean)
+      .slice(0, 20),
     language,
     today: clean(body?.today, 40),
   };
@@ -109,6 +113,10 @@ export function buildStepsPrompt(request) {
   lines.push("", "Receiver:", `- Name: ${recipient.name || "the other adult"}`);
   if (recipient.notes) lines.push(`- Their own notes on instructions: ${recipient.notes}`);
   if (request.from) lines.push(`- Handed over by: ${request.from}`);
+  if (request.memory?.length) {
+    lines.push("", "What the family keeps in memory (use only what matters for this task):");
+    for (const fact of request.memory) lines.push(`- ${fact}`);
+  }
   return lines.join("\n");
 }
 

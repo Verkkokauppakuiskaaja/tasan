@@ -36,12 +36,19 @@ import {
 } from "./lib/items.js";
 
 import {
+  PREP_PROMPT_VERSION,
+  PrepRequestError,
+  normalizePrepRequest,
+  suggestPrepWithClaude,
+} from "./lib/prepSuggestions.js";
+
+import {
   TIMETABLE_PROMPT_VERSION,
   extractTimetableWithClaude,
 } from "./lib/timetable.js";
 
 const WORKER_VERSION =
-  "1.3";
+  "1.4";
 
 const MAX_EVENTS =
   10;
@@ -141,6 +148,12 @@ export default {
 
         timetablePromptVersion:
           TIMETABLE_PROMPT_VERSION,
+
+        prepPromptVersion:
+          PREP_PROMPT_VERSION,
+
+        supportsMemoryFacts:
+          true,
       });
     }
 
@@ -148,6 +161,15 @@ export default {
       url.pathname === "/split-task"
     ) {
       return handleSplitTask(
+        request,
+        env
+      );
+    }
+
+    if (
+      url.pathname === "/suggest-prep"
+    ) {
+      return handleSuggestPrep(
         request,
         env
       );
@@ -641,6 +663,56 @@ async function handleSplitTask(request, env) {
         ok: false,
         workerVersion: WORKER_VERSION,
         promptVersion: STEPS_PROMPT_VERSION,
+        error: error?.message ?? "Unknown error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+// MARK: - Preparation suggestions
+
+/*
+ * "Ennakoiva Tasan!": coming events and the family's memory in,
+ * a few preparation tasks out. An empty list is a valid answer.
+ */
+async function handleSuggestPrep(request, env) {
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
+  }
+  if (!isAuthorized(request, env)) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  const rawBody = await request.text();
+  if (rawBody.length > MAX_BODY_BYTES) {
+    return Response.json({ error: "Request too large" }, { status: 413 });
+  }
+
+  let prepRequest;
+  try {
+    prepRequest = normalizePrepRequest(JSON.parse(rawBody));
+  } catch (error) {
+    const known = error instanceof SyntaxError || error instanceof PrepRequestError;
+    return Response.json(
+      { error: error instanceof SyntaxError ? "Invalid JSON body" : known ? error.message : "Invalid request" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const result = await suggestPrepWithClaude({ request: prepRequest, env });
+    return Response.json({
+      ok: true,
+      workerVersion: WORKER_VERSION,
+      promptVersion: PREP_PROMPT_VERSION,
+      ...result,
+    });
+  } catch (error) {
+    return Response.json(
+      {
+        ok: false,
+        workerVersion: WORKER_VERSION,
+        promptVersion: PREP_PROMPT_VERSION,
         error: error?.message ?? "Unknown error",
       },
       { status: 500 }

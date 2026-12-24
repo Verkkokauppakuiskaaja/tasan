@@ -1871,6 +1871,23 @@
         }
       }
     },
+    "Mieltymykset" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferenser"
+          }
+        }
+      }
+    },
     "Monot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1918,6 +1935,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Övrigt"
+          }
+        }
+      }
+    },
+    "Muuta muistettavaa" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other things to remember"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annat att komma ihåg"
           }
         }
       }
@@ -2279,6 +2313,23 @@
         }
       }
     },
+    "Perhe ostaa usein: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The family often buys: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familjen köper ofta: %@"
+          }
+        }
+      }
+    },
     "Pipo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2632,6 +2683,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kost"
+          }
+        }
+      }
+    },
+    "Ruokavaliot ja allergiat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diets and allergies"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koster och allergier"
+          }
+        }
+      }
+    },
+    "Rutiinit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutiner"
           }
         }
       }
@@ -3786,6 +3871,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "öppen"
+          }
+        }
+      }
+    },
+    "keskiviikkoisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Wednesdays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på onsdagar"
+          }
+        }
+      }
+    },
+    "klo %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kl. %@"
+          }
+        }
+      }
+    },
+    "lauantaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Saturdays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på lördagar"
+          }
+        }
+      }
+    },
+    "maanantaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Mondays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på måndagar"
+          }
+        }
+      }
+    },
+    "perjantaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Fridays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på fredagar"
+          }
+        }
+      }
+    },
+    "sunnuntaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Sundays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på söndagar"
+          }
+        }
+      }
+    },
+    "tiistaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Tuesdays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på tisdagar"
+          }
+        }
+      }
+    },
+    "torstaisin" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on Thursdays"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "på torsdagar"
           }
         }
       }

@@ -165,6 +165,20 @@ struct SettingsView: View {
           } footer: {
             Text("Urheiluseuran, koulun tai työpaikan kalenteri perheen kalenteriin.")
           }
+
+          Section {
+            NavigationLink {
+              FamilyMemoryView()
+            } label: {
+              HStack {
+                Label("Perheen muisti", systemImage: "brain.head.profile")
+                Spacer()
+                Badge(value: model.suggestedMemory.count)
+              }
+            }
+          } footer: {
+            Text("Ruokavaliot, allergiat, rutiinit ja mieltymykset. Tasan! oppii rutiinit itse ja käyttää muistia ehdotuksissa.")
+          }
         }
 
         Section {
