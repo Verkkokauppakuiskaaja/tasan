@@ -22,6 +22,8 @@ Ulkoasu (värit, kortit, painikkeet, typografia) ja kuvasta tapahtumaksi -teknii
 | Oma perhekalenteri sovelluksessa | `Features/Calendar/FamilyCalendarView.swift` |
 | Päällekkäisyydet ja siirtoehdotus | `OverlapDetector`, Tänään- ja Palaveri-näkymät |
 | Kuvasta tapahtumaksi | `Services/EventExtractionService.swift`, `Features/Import`, oma Claude-palvelu `Worker/` |
+| Sano se: puheesta tapahtumat, tehtävät ja ostokset | `Services/SpeechTranscriber.swift`, `Features/Import/VoiceInputView.swift`, `Features/Import/CapturedItemsList.swift` |
+| Lukujärjestys kuvasta | `TasanCore/Timetable.swift`, `Features/Homework/TimetableView.swift` |
 | Läksyt ja kokeet kuvakaappauksesta tai jaosta, iltapäivän läksymuistutus | `TasanCore/Homework.swift`, `Features/Homework`, jakolaajennus `TasanShare/`, `Services/HomeworkNotifications.swift` |
 | Push-ilmoitukset: muistutus ja vastuupyyntö | `Services/NotificationService.swift` + CloudKitin hiljaiset pushit |
 
@@ -78,6 +80,16 @@ Ilman näitä Google-painike kertoo, ettei Googlea ole määritetty; muu sovellu
 ### Kuvasta tapahtumaksi
 
 Käyttää Tasanin omaa Cloudflare Workeria (`Worker/`, oletusosoite `tasan-ai.jussi-9cc.workers.dev`). Palvelu pitää julkaista kerran omalla Cloudflare-tilillä ja Anthropic-avaimella, ohjeet: [Worker/README.md](Worker/README.md). Osoite ja sovellusavain ovat `Config/Tasan.xcconfig`issa (`TASAN_AI_HOST`, `TASAN_AI_KEY`). Kuva luetaan puhelimessa, vain teksti lähtee palveluun, ja käyttäjä hyväksyy tämän ensimmäisellä kerralla. Claude ehdottaa myös osa-aluetta ja sitä, mitä pitää valmistella; valmistelu tulee tehtävän muistiinpanoihin.
+
+### Sano se
+
+Tänään-näkymän mikrofoninapista sanellaan kerralla, mitä pitää muistaa. Applen puheentunnistus kirjoittaa tekstin (puhelimella, jos kieli sitä tukee, muuten Applen palvelussa), tekstiä voi korjata, ja Tasanin palvelu (`/extract-items`) lajittelee sen tapahtumiksi, tehtäviksi ja ostoksiksi. Tapahtumat ja tehtävät avautuvat tehtäväeditoriin tarkistettaviksi, ja ostokset menevät perheen ostoslistalle yhdellä napautuksella. Puhekieli (suomi, ruotsi, englanti) valitaan erikseen, koska moni puhuu suomea englanninkielisellä puhelimella. Jos tekstissä mainitaan perheenjäsen, aikuinen saa tehtävän vastuulleen ja lapsi merkitään siihen, jota tehtävä koskee. Nimet tunnistetaan puhelimessa.
+
+Kuvasta tuonti etsii nyt tapahtumien lisäksi tehtävät ja ostokset (`/extract-event` ja `/extract-items` rinnakkain).
+
+### Lukujärjestys kuvasta
+
+Läksyt-näkymän Lukujärjestys-kohdasta kuvataan lapsen lukujärjestys tai valitaan kuvakaappaus koulun sovelluksesta. Puhelin lukee tekstin ja lähettää rivit sijainteineen (ei kuvaa eikä lapsen nimeä) palveluun (`/extract-timetable`), joka kokoaa viikon tunnit. Tunnit tarkistetaan ja tallennetaan; niitä voi myös lisätä ja muokata käsin. Lukujärjestys synkronoituu perheelle (yksi per lapsi). Kun lukujärjestys on, läksy ilman palautuspäivää osuu seuraavalle saman aineen tunnille (myös lyhenteet kuten MA ja Matematiikka tunnistetaan).
 
 ### Läksyt ja kokeet
 

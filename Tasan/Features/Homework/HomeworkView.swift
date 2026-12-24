@@ -12,6 +12,7 @@ struct HomeworkView: View {
   @Environment(\.dismiss) private var dismiss
   @State private var editing: Homework?
   @State private var isAdding = false
+  @State private var timetableChildID: UUID?
 
   var body: some View {
     @Bindable var model = model
@@ -49,6 +50,22 @@ struct HomeworkView: View {
               ForEach(dayItems) { item in
                 HomeworkRow(item: item, onToggle: { model.toggleHomework(item.id) }, onOpen: { editing = item }, onHelp: { model.helpHomeworkID = item.id })
                 if item.id != dayItems.last?.id { Divider() }
+              }
+            }
+          }
+
+          if !model.state.children.isEmpty {
+            SectionHeader(
+              title: String(localized: "Lukujärjestys"),
+              subtitle: String(localized: "Läksy ilman palautuspäivää osuu seuraavalle saman aineen tunnille.")
+            )
+            Card {
+              ForEach(model.state.children) { child in
+                Button { timetableChildID = child.id } label: {
+                  TimetableSummaryRow(child: child, timetable: model.state.timetable(for: child.id), today: today)
+                }
+                .buttonStyle(.plain)
+                if child.id != model.state.children.last?.id { Divider() }
               }
             }
           }
@@ -103,6 +120,9 @@ struct HomeworkView: View {
       .sheet(isPresented: $isAdding) {
         HomeworkEditorView(item: model.newHomework(), onSave: { model.saveHomework([$0]) }, onDelete: nil)
       }
+      .sheet(item: Binding(get: { timetableChildID.map(IdentifiedID.init) }, set: { timetableChildID = $0?.id })) { item in
+        TimetableView(childID: item.id)
+      }
       .sheet(isPresented: $model.homeworkImportRequested) {
         HomeworkImportView()
       }
@@ -115,6 +135,44 @@ struct HomeworkView: View {
         HomeworkHelpView(item: item)
       }
     }
+  }
+}
+
+/// "Eetu · Huomenna 8.15–13.45: MA, ÄI, LI", or how to add a timetable.
+struct TimetableSummaryRow: View {
+  let child: Member
+  let timetable: Timetable?
+  let today: Day
+
+  var body: some View {
+    HStack(spacing: AppSpacing.sm) {
+      MemberAvatar(member: child, size: 32)
+      VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+        Text(child.name).font(AppTypography.headline).foregroundColor(AppColor.textPrimary)
+        Text(summary)
+          .font(AppTypography.caption)
+          .foregroundColor(AppColor.textSecondary)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      Spacer()
+      Image(systemName: "chevron.right").foregroundColor(AppColor.textSecondary)
+    }
+    .contentShape(Rectangle())
+  }
+
+  private var summary: String {
+    guard let timetable, !timetable.lessons.isEmpty else {
+      return String(localized: "Lisää lukujärjestys kuvasta")
+    }
+    // The next school day by the timetable: tomorrow, or Monday on a Friday.
+    var day = today.adding(days: 1)
+    for _ in 0..<7 where timetable.lessons(on: day).isEmpty { day = day.adding(days: 1) }
+    let subjects = timetable.subjects(on: day).joined(separator: ", ")
+    let when = day.relativeText(today: today).firstUppercased
+    if let hours = timetable.schoolHours(on: day) {
+      return "\(when) \(DateText.time(minutes: hours.start))–\(DateText.time(minutes: hours.end)): \(subjects)"
+    }
+    return "\(when): \(subjects)"
   }
 }
 

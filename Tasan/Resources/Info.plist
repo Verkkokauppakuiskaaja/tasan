@@ -61,8 +61,12 @@
 	<string>Tasan! kirjoittaa vastuullasi olevat tehtävät omaan Tasan!-kalenteriinsa ja lukee muut menosi, jotta päällekkäisyydet huomataan ja perheen kalenteri näyttää kaikkien menot.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Kameralla voit kuvata koulun tiedotteen tai synttärikutsun, ja Tasan! tekee siitä tehtävän.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Mikrofonilla voit sanella menot, tehtävät ja ostokset, ja Tasan! lajittelee ne.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Puheentunnistus kirjoittaa sanelemasi tekstin, josta Tasan! poimii menot, tehtävät ja ostokset.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Voit valita kuvakaappauksen tai kuvan, josta Tasan! poimii tapahtuman.</string>
+	<string>Voit valita kuvakaappauksen tai kuvan, josta Tasan! poimii tapahtumat, tehtävät tai lukujärjestyksen.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

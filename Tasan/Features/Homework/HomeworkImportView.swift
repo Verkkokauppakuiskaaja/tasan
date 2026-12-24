@@ -18,6 +18,8 @@ struct HomeworkImportView: View {
     var item: Homework
     var include: Bool
     var isDuplicate: Bool
+    /// The due day the source gave; without one it follows the chosen child's timetable.
+    var sourceDueDay: Day?
     var id: UUID { item.id }
   }
 
@@ -92,7 +94,15 @@ struct HomeworkImportView: View {
       }
       .onChange(of: childID) { _, id in
         DeviceSettings.lastHomeworkChildID = id
-        for index in drafts.indices { drafts[index].item.childID = id }
+        let timetable = model.state.timetable(for: id)
+        let today = Day.today()
+        for index in drafts.indices {
+          drafts[index].item.childID = id
+          let item = drafts[index].item
+          if drafts[index].sourceDueDay == nil {
+            drafts[index].item.dueDay = HomeworkRules.dueDay(due: nil, assigned: item.assignedDay, today: today, subject: item.subject, timetable: timetable)
+          }
+        }
         markDuplicates()
       }
       .sheet(item: $editing) { draft in
@@ -102,6 +112,7 @@ struct HomeworkImportView: View {
             if let index = drafts.firstIndex(where: { $0.id == edited.id }) {
               drafts[index].item = edited
               drafts[index].include = true
+              drafts[index].sourceDueDay = edited.dueDay
               markDuplicates()
             }
           },
@@ -258,6 +269,7 @@ struct HomeworkImportView: View {
         let found = try await work()
         let today = Day.today()
         let owner = model.meID
+        let timetable = model.state.timetable(for: childID)
         drafts += found.map { imported in
           Draft(
             item: Homework(
@@ -266,11 +278,18 @@ struct HomeworkImportView: View {
               ownerID: owner,
               subject: imported.subject,
               text: imported.text,
-              dueDay: HomeworkRules.dueDay(due: imported.dueDay, assigned: imported.assignedDay, today: today),
+              dueDay: HomeworkRules.dueDay(
+                due: imported.dueDay,
+                assigned: imported.assignedDay,
+                today: today,
+                subject: imported.subject,
+                timetable: timetable
+              ),
               assignedDay: imported.assignedDay
             ),
             include: true,
-            isDuplicate: false
+            isDuplicate: false,
+            sourceDueDay: imported.dueDay
           )
         }
         markDuplicates()

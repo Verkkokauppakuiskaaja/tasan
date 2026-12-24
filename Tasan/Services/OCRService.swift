@@ -15,6 +15,26 @@ final class OCRService {
     from image: UIImage,
     preferredLanguages: [String] = []
   ) async throws -> String {
+    try await recognize(image, preferredLanguages: preferredLanguages, format: Self.orderedText)
+  }
+
+  /*
+   * Each line with where it is on the picture, for timetables whose
+   * columns and rows carry the meaning: "x=0.21 y=0.10 w=0.06
+   * h=0.02 | MA", as fractions of the picture, y growing downwards.
+   */
+  func extractPositionedText(
+    from image: UIImage,
+    preferredLanguages: [String] = []
+  ) async throws -> String {
+    try await recognize(image, preferredLanguages: preferredLanguages, format: Self.positionedText)
+  }
+
+  private func recognize(
+    _ image: UIImage,
+    preferredLanguages: [String],
+    format: @escaping ([VNRecognizedTextObservation]) -> String
+  ) async throws -> String {
     let orientation = image.cgImageOrientation
     let maximumImageDimension = self.maximumImageDimension
 
@@ -34,7 +54,7 @@ final class OCRService {
             }
 
             let observations = (request.results as? [VNRecognizedTextObservation]) ?? []
-            let text = Self.orderedText(from: observations)
+            let text = format(observations)
 
             guard !text.isEmpty else {
               continuation.resume(throwing: OCRServiceError.noTextRecognized)
@@ -129,8 +149,27 @@ final class OCRService {
     return context.makeImage() ?? image
   }
 
+  private static func positionedText(
+    _ observations: [VNRecognizedTextObservation]
+  ) -> String {
+    observations
+      .compactMap { observation -> (box: CGRect, text: String)? in
+        guard let text = observation.topCandidates(1).first?.string.trimmingCharacters(in: .whitespacesAndNewlines),
+          !text.isEmpty
+        else { return nil }
+        // Vision's origin is bottom left; flip so y grows downwards like a page.
+        let box = observation.boundingBox
+        return (CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height), text)
+      }
+      .sorted { abs($0.box.minY - $1.box.minY) > 0.01 ? $0.box.minY < $1.box.minY : $0.box.minX < $1.box.minX }
+      .map { line in
+        String(format: "x=%.3f y=%.3f w=%.3f h=%.3f | ", line.box.minX, line.box.minY, line.box.width, line.box.height) + line.text
+      }
+      .joined(separator: "\n")
+  }
+
   private static func orderedText(
-    from observations: [VNRecognizedTextObservation]
+    _ observations: [VNRecognizedTextObservation]
   ) -> String {
     let sorted = observations.sorted { first, second in
       let verticalDifference = abs(first.boundingBox.midY - second.boundingBox.midY)
