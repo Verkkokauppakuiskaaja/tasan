@@ -126,9 +126,47 @@ test("extract-items rejects bad requests before calling Claude", async () => {
   assert.equal(getResponse.status, 405);
 });
 
+test("a spoken note can tell Tasan! something to remember", async () => {
+  mockClaude({
+    events: [],
+    tasks: [],
+    shopping: [],
+    facts: [
+      { kind: "diet", text: "Pähkinäallergia", person: "Eetu" },
+      { kind: "gift", text: "Mummo toivoo aina kukkia", person: null },
+      { kind: "diet", text: "pähkinäallergia", person: "Eetu" },
+      { kind: "routine", text: " ", person: null },
+    ],
+  });
+
+  const response = await post("/extract-items", {
+    ocrText: "muista että eetu on allerginen pähkinöille ja mummo toivoo aina kukkia",
+    source: "voice",
+    kinds: ["events", "tasks", "shopping", "facts"],
+    deviceContext,
+  });
+  const json = await response.json();
+
+  assert.equal(response.status, 200, JSON.stringify(json));
+  assert.deepEqual(json.facts, [
+    { kind: "diet", text: "Pähkinäallergia", person: "Eetu" },
+    { kind: "other", text: "Mummo toivoo aina kukkia", person: null },
+  ]);
+  assert.ok(!sentBody.messages[0].content.includes("empty facts list"));
+});
+
+test("older apps that do not ask for facts get none", async () => {
+  mockClaude({ events: [], tasks: [], shopping: ["maito"], facts: [{ kind: "diet", text: "Kasvissyöjä", person: null }] });
+  const response = await post("/extract-items", { ocrText: "maitoa", source: "voice", kinds: ["events", "tasks", "shopping"], deviceContext });
+  const json = await response.json();
+  assert.deepEqual(json.facts, []);
+  assert.ok(sentBody.messages[0].content.includes("empty facts list"));
+});
+
 test("normalizeItemsRequest keeps the kinds in a fixed order", () => {
   assert.deepEqual(normalizeItemsRequest({ kinds: ["shopping", "tasks"] }), { source: "text", kinds: ["tasks", "shopping"] });
   assert.deepEqual(normalizeItemsRequest({ source: "voice" }).kinds, ["events", "tasks", "shopping"]);
+  assert.deepEqual(normalizeItemsRequest({ kinds: ["facts", "events"] }).kinds, ["events", "facts"]);
   assert.throws(() => normalizeItemsRequest({ kinds: [] }));
 });
 
@@ -189,6 +227,6 @@ test("normalizeLessons keeps untimed lessons in order and drops impossible end t
 
 test("health lists the new readers", async () => {
   const json = await (await worker.fetch(new Request("https://tasan-ai.example/health"), env)).json();
-  assert.equal(json.itemsPromptVersion, "tasan-items-1.0.0");
+  assert.equal(json.itemsPromptVersion, "tasan-items-1.1.0");
   assert.equal(json.timetablePromptVersion, "tasan-timetable-1.0.0");
 });

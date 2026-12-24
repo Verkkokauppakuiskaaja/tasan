@@ -11,7 +11,7 @@ import {
 } from "./homework.js";
 
 export const ITEMS_PROMPT_VERSION =
-  "tasan-items-1.0.0";
+  "tasan-items-1.1.0";
 
 export const MAX_ITEMS =
   20;
@@ -20,6 +20,21 @@ export const ITEM_KINDS = [
   "events",
   "tasks",
   "shopping",
+  "facts",
+];
+
+/// What a request without kinds gets: facts only when the app asks, since only newer apps can keep them.
+const DEFAULT_KINDS = [
+  "events",
+  "tasks",
+  "shopping",
+];
+
+export const FACT_KINDS = [
+  "routine",
+  "preference",
+  "diet",
+  "other",
 ];
 
 const SOURCES = [
@@ -91,6 +106,24 @@ const TASK_SCHEMA = {
   additionalProperties: false,
 };
 
+const FACT_SCHEMA = {
+  type: "object",
+  properties: {
+    kind: {
+      type: "string",
+      enum: FACT_KINDS,
+    },
+    text: { type: "string" },
+    person: nullableString,
+  },
+  required: [
+    "kind",
+    "text",
+    "person",
+  ],
+  additionalProperties: false,
+};
+
 export const ITEMS_OUTPUT_SCHEMA = {
   type: "object",
   properties: {
@@ -106,11 +139,16 @@ export const ITEMS_OUTPUT_SCHEMA = {
       type: "array",
       items: { type: "string" },
     },
+    facts: {
+      type: "array",
+      items: FACT_SCHEMA,
+    },
   },
   required: [
     "events",
     "tasks",
     "shopping",
+    "facts",
   ],
   additionalProperties: false,
 };
@@ -133,6 +171,7 @@ WHAT TO RETURN
 - events: things that happen at a given day or time that someone attends: appointments, parties, matches, trips, parent evenings, school events.
 - tasks: things someone has to do, with or without a deadline: "vie roskat", "maksa leirimaksu perjantaihin mennessä", "soita hammaslääkärille", "palauta lupalappu", "varaa kampaaja".
 - shopping: things to buy at a shop, one per item, in the source language and base form, keeping amounts: "maitoa ja kaksi leipää" gives "maito", "leipä 2". A gift or one-off purchase tied to an event or errand ("osta lahja Eetun synttäreille") is a task, not shopping.
+- facts: lasting things about the family that the speaker wants remembered, not one-off plans: allergies and diets ("Eetu on allerginen pähkinöille", "Liisa on kasvissyöjä"), likes and dislikes ("Liisa ei käytä villaisia", "mummo toivoo aina kukkia"), regular routines ("Eetulla on uinti joka torstai viideltä", "isä hakee aina tiistaisin"), and other standing facts ("Eetun kenkäkoko on nyt 32"). Return a fact only when the speaker states it as lasting or asks to remember it.
 - Each thing goes to exactly one list. Do not return the same thing twice.
 - Skip greetings, small talk, filler words and anything that asks nothing of the family.
 - Return at most ${MAX_ITEMS} of each, in source order. Empty lists are fine.
@@ -151,7 +190,8 @@ FIELDS
   - "holidays": holiday traditions such as Easter, Vappu, Midsummer, Halloween, Christmas, Mother's or Father's Day.
   - "clothing": clothes, shoes and gear for children.
   - "other": anything else.
-- person: who should do the task or whose event it is, when the source names someone: their name in base form (nominative), e.g. "Eetu" for "Eetulle" or "Eetun". "@me" when the speaker means themselves ("minun pitää", "muistuta minua", "jag ska", "I need to"). null otherwise.
+- facts.kind: "diet" for allergies and diets, "preference" for likes and dislikes, "routine" for regular weekly things, "other" for anything else. facts.text: the fact as one short sentence in the source language, without the person's name when person is set ("Pähkinäallergia", "Uinti torstaisin klo 17").
+- person: who should do the task, whose event it is, or who a fact is about, when the source names someone: their name in base form (nominative), e.g. "Eetu" for "Eetulle" or "Eetun". "@me" when the speaker means themselves ("minun pitää", "muistuta minua", "jag ska", "I need to"). null otherwise.
 
 DATES
 - localDate is today in the family's time zone; localWeekday is its weekday.
@@ -179,9 +219,12 @@ export function buildItemsUserPrompt({
       .filter((kind) => !kinds.includes(kind));
 
   const skipNote =
-    skipping.includes("events")
+    (skipping.includes("events")
       ? "\nEvents in this source are read separately: return an empty events list, and do not return an event's preparation as a task."
-      : "";
+      : "")
+    + (skipping.includes("facts")
+      ? "\nReturn an empty facts list."
+      : "");
 
   const sourceNote = {
     voice:
@@ -220,7 +263,7 @@ export function normalizeItemsRequest(
       : "text";
 
   let kinds =
-    ITEM_KINDS;
+    DEFAULT_KINDS;
 
   if (body?.kinds !== undefined) {
     if (
@@ -228,7 +271,7 @@ export function normalizeItemsRequest(
       || body.kinds.some((kind) => !ITEM_KINDS.includes(kind))
     ) {
       throw new ItemsRequestError(
-        "kinds must be a list of events, tasks and shopping"
+        "kinds must be a list of events, tasks, shopping and facts"
       );
     }
 
@@ -351,7 +394,32 @@ export function normalizeItems(
         .map(cleanText)
       : [];
 
+  const facts =
+    kinds.includes("facts")
+      ? list(payload?.facts)
+        .map((fact) => {
+          const text =
+            cleanText(fact?.text);
+
+          if (!text) {
+            return null;
+          }
+
+          return {
+            kind:
+              FACT_KINDS.includes(fact?.kind)
+                ? fact.kind
+                : "other",
+            text,
+            person:
+              cleanPerson(fact?.person),
+          };
+        })
+      : [];
+
   return {
+    facts:
+      unique(facts, (fact) => [fact.text.toLowerCase(), fact.person]),
     events:
       unique(events, (event) => [event.title, event.date, event.startTime]),
     tasks:
