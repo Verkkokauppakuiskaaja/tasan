@@ -13,6 +13,7 @@
 		04DFDEC6546787B55CF2737A /* TasanCore in Frameworks */ = {isa = PBXBuildFile; productRef = CD6689E65DC917EA7C8AADC9 /* TasanCore */; };
 		060591899C95D0032D3ED75D /* CalendarSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5AA11B7DC6A3779DFF642D6 /* CalendarSync.swift */; };
 		0F1B749ACE5CD6BD95C56AA3 /* CapturedItemsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76545494BDD0CAB4E15EAB91 /* CapturedItemsList.swift */; };
+		1016380159ABD37712B35387 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E86584E714A25F6B6AAFA1D9 /* InfoPlist.xcstrings */; };
 		11C2EAB9F8F069D1786C5CC0 /* YearClockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB2D27F91A3AB718E274C017 /* YearClockView.swift */; };
 		1317245FE370FB831A841E0B /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = DA88E510BD257CB3511A0DCA /* InfoPlist.xcstrings */; };
 		17B3C96019D98AF61ED1794C /* TimetableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3A676BCCCC53B4240284D3 /* TimetableView.swift */; };
@@ -167,6 +168,7 @@
 		DF7C7188A01AE7CFBD89F81F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E09FF8F696FCC258C14C19B9 /* NoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteView.swift; sourceTree = "<group>"; };
 		E32BC15D46A52E9D5B7A7418 /* ActionCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionCard.swift; sourceTree = "<group>"; };
+		E86584E714A25F6B6AAFA1D9 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		EB2D27F91A3AB718E274C017 /* YearClockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearClockView.swift; sourceTree = "<group>"; };
 		EC414813CB1535AE746F7DE7 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
 		EEB80F6E48B74AEA97C27487 /* PrimaryButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrimaryButton.swift; sourceTree = "<group>"; };
@@ -213,6 +215,7 @@
 			isa = PBXGroup;
 			children = (
 				A414298837B8A05CD7D3C5E7 /* Info.plist */,
+				E86584E714A25F6B6AAFA1D9 /* InfoPlist.xcstrings */,
 				C77DA86E104CD024E93A0393 /* Localizable.xcstrings */,
 				FF8D3C8C722D9D98E656496F /* ShareViewController.swift */,
 				5C2D7EC80F8631F487D5F85F /* TasanShare.entitlements */,
@@ -544,6 +547,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1016380159ABD37712B35387 /* InfoPlist.xcstrings in Resources */,
 				E77E5A3840949E9811DE1121 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
