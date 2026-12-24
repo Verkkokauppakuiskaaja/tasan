@@ -40,14 +40,24 @@ struct ImportedTask: Identifiable, Equatable {
   var fromPhoto: Bool
 }
 
+/// Something lasting a spoken note asked Tasan! to remember ("Eetu on allerginen pähkinöille").
+struct ImportedFact: Identifiable, Equatable {
+  let id = UUID()
+  var kind: MemoryKind
+  var text: String
+  /// Who it is about, as the note names them.
+  var person: String?
+}
+
 /// Everything found in one photo or spoken note.
 struct CapturedItems: Equatable {
   var events: [ImportedEvent] = []
   var tasks: [ImportedTask] = []
   var shopping: [String] = []
+  var facts: [ImportedFact] = []
 
-  var isEmpty: Bool { events.isEmpty && tasks.isEmpty && shopping.isEmpty }
-  var count: Int { events.count + tasks.count + shopping.count }
+  var isEmpty: Bool { events.isEmpty && tasks.isEmpty && shopping.isEmpty && facts.isEmpty }
+  var count: Int { events.count + tasks.count + shopping.count + facts.count }
 }
 
 /// Where a spoken or photographed note comes from, as the service is told.
@@ -206,16 +216,22 @@ final class EventExtractionService {
   func items(
     inText text: String,
     source: CaptureSource,
-    kinds: [String] = ["events", "tasks", "shopping"],
+    kinds: [String] = ["events", "tasks", "shopping", "facts"],
     context: DeviceContext = .current
   ) async throws -> CapturedItems {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty else { throw ExtractionError.noText }
     guard trimmed.count <= 10_000 else { throw ExtractionError.tooLong }
-    let data = try await send(
-      "extract-items",
-      body: ItemsRequest(ocrText: trimmed, deviceContext: context, source: source.rawValue, kinds: kinds)
-    )
+    let data: Data
+    do {
+      data = try await send(
+        "extract-items",
+        body: ItemsRequest(ocrText: trimmed, deviceContext: context, source: source.rawValue, kinds: kinds)
+      )
+    } catch ExtractionError.serviceUnavailable where kinds.contains("facts") {
+      // A service from before "Perheen muisti" refuses facts; ask it for the rest.
+      return try await items(inText: text, source: source, kinds: kinds.filter { $0 != "facts" }, context: context)
+    }
     let decoded = try JSONDecoder().decode(ItemsResponse.self, from: data)
     let fromPhoto = source == .photo
     let timeZone = TimeZone(identifier: context.timeZoneIdentifier) ?? .current
@@ -251,7 +267,12 @@ final class EventExtractionService {
         fromPhoto: fromPhoto
       )
     }
-    return CapturedItems(events: events, tasks: tasks, shopping: decoded.shopping ?? [])
+    let facts = (decoded.facts ?? []).compactMap { fact -> ImportedFact? in
+      let text = fact.text.trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !text.isEmpty else { return nil }
+      return ImportedFact(kind: MemoryKind(rawValue: fact.kind) ?? .other, text: text, person: fact.person)
+    }
+    return CapturedItems(events: events, tasks: tasks, shopping: decoded.shopping ?? [], facts: facts)
   }
 
   // MARK: Timetable
@@ -334,9 +355,16 @@ final class EventExtractionService {
       let person: String?
     }
 
+    struct Fact: Decodable {
+      let kind: String
+      let text: String
+      let person: String?
+    }
+
     let events: [Event]?
     let tasks: [TaskItem]?
     let shopping: [String]?
+    let facts: [Fact]?
   }
 
   private struct TimetableResponse: Decodable {

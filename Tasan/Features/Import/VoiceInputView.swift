@@ -27,7 +27,7 @@ struct VoiceInputView: View {
         VStack(alignment: .leading, spacing: AppSpacing.lg) {
           TitleSection(
             title: String(localized: "Sano se"),
-            subtitle: String(localized: "Kerro, mitä pitää muistaa: menot, tehtävät ja ostokset. Tasan! lajittelee ne puolestasi.")
+            subtitle: String(localized: "Kerro, mitä pitää muistaa: menot, tehtävät, ostokset ja pysyvät asiat kuten allergiat. Tasan! lajittelee ne puolestasi.")
           )
 
           if found == nil {

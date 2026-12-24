@@ -49,6 +49,8 @@ struct TodayView: View {
             FollowUpSection(items: followUps)
           }
 
+          SuggestionsSection()
+
           if !model.state.children.isEmpty {
             HomeworkCard { model.isShowingHomework = true }
           }

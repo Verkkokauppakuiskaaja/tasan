@@ -61,6 +61,8 @@ final class AppModel {
       }
     }
   }
+  /// The preparation-idea request is running.
+  var isAskingPrep = false
   /// Occurrences of the family's subscribed calendars, by subscription, for the coming months.
   private(set) var subscribedEvents: [UUID: [CalendarOccurrence]] = [:]
 
@@ -69,6 +71,7 @@ final class AppModel {
   @ObservationIgnored let calendars = CalendarSync()
   @ObservationIgnored let notifications = NotificationService()
   @ObservationIgnored let feeds = SubscriptionService()
+  @ObservationIgnored let prepService = ProactiveService()
   @ObservationIgnored private var calendarObserver: NSObjectProtocol?
   @ObservationIgnored private var followUp: Task<Void, Never>?
   @ObservationIgnored private var reminderRefresh: Task<Void, Never>?
@@ -143,7 +146,10 @@ final class AppModel {
     sync.startIfConfigured()
     runDailyMaintenanceIfNeeded()
     scheduleFollowUp(refreshBusy: true)
-    Task { await refreshSubscriptions() }
+    Task {
+      await refreshSubscriptions()
+      learnMemoryIfNeeded()
+    }
   }
 
   func becameActive() {
@@ -156,6 +162,8 @@ final class AppModel {
       await sync.syncNow()
       await refreshMyEvents()
       await refreshSubscriptions()
+      learnMemoryIfNeeded()
+      await refreshPrepSuggestions()
     }
   }
 
@@ -168,6 +176,7 @@ final class AppModel {
       state.addMissingBuiltInTemplates()
       state.runDailyMaintenance(today: today, actorID: nil)
       for item in HomeworkRules.expired(in: state, today: today) { state.delete(Homework.self, id: item.id) }
+      state.removeOldSuggestions(today: today)
     }
   }
 
@@ -179,6 +188,8 @@ final class AppModel {
     var draft = state
     do {
       try change(&draft)
+      // An event that moved offers to move what goes with it ("siirrä myös nouto").
+      draft.noteMoves(since: state, actorID: meID)
     } catch {
       errorMessage = error.localizedDescription
       return false

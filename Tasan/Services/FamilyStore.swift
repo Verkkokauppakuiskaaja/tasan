@@ -90,6 +90,28 @@ enum DeviceSettings {
     set { defaults.set(newValue, forKey: "tasan.stepsConsentAccepted") }
   }
 
+  /// "Ennakoiva Tasan!": nil = not asked yet, then the adult's answer. Sends coming events to the AI service.
+  static var proactiveConsent: Bool? {
+    get { defaults.object(forKey: "tasan.proactiveConsent") as? Bool }
+    set { defaults.set(newValue, forKey: "tasan.proactiveConsent") }
+  }
+
+  static var lastPrepCheck: Date? {
+    get { defaults.object(forKey: "tasan.lastPrepCheck") as? Date }
+    set { defaults.set(newValue, forKey: "tasan.lastPrepCheck") }
+  }
+
+  /// "<task id>|<event day>" of events already sent for preparation ideas from this phone.
+  static var askedPrepKeys: Set<String> {
+    get { Set(defaults.stringArray(forKey: "tasan.askedPrepKeys") ?? []) }
+    set { defaults.set(Array(newValue.sorted().suffix(500)), forKey: "tasan.askedPrepKeys") }
+  }
+
+  static var lastLearningDay: String? {
+    get { defaults.string(forKey: "tasan.lastLearningDay") }
+    set { defaults.set(newValue, forKey: "tasan.lastLearningDay") }
+  }
+
   /// Which reminders this phone shows and when.
   static var reminders: ReminderSettings {
     get { defaults.data(forKey: "tasan.reminders").flatMap { try? JSONDecoder().decode(ReminderSettings.self, from: $0) } ?? ReminderSettings() }

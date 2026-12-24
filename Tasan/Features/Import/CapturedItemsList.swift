@@ -17,6 +17,8 @@ struct CapturedItemsList: View {
   @State private var openTask: ImportedTask?
   @State private var excludedShopping: Set<String> = []
   @State private var shoppingAdded = false
+  @State private var excludedFacts: Set<UUID> = []
+  @State private var factsSaved = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: AppSpacing.md) {
@@ -72,6 +74,10 @@ struct CapturedItemsList: View {
       if !items.shopping.isEmpty {
         shopping
       }
+
+      if !items.facts.isEmpty {
+        facts
+      }
     }
     .sheet(item: $openEvent) { event in
       let area = ImageImportView.guessArea(kind: event.areaKind, text: [event.title, event.notes ?? "", event.location ?? ""], in: model.state)
@@ -125,6 +131,48 @@ struct CapturedItemsList: View {
         guard let listID = model.shoppingListID() else { return }
         model.addItems(chosen.joined(separator: "\n"), to: listID)
         shoppingAdded = true
+      }
+      .disabled(chosen.isEmpty)
+    }
+  }
+
+  // MARK: Memory
+
+  @ViewBuilder
+  private var facts: some View {
+    let chosen = items.facts.filter { !excludedFacts.contains($0.id) }
+    SectionHeader(title: String(localized: "Perheen muistiin"), subtitle: String(localized: "Tasan! muistaa nämä jatkossa"), count: items.facts.count)
+    Card {
+      ForEach(items.facts) { fact in
+        Toggle(
+          isOn: Binding(
+            get: { !excludedFacts.contains(fact.id) },
+            set: { include in
+              if include { excludedFacts.remove(fact.id) } else { excludedFacts.insert(fact.id) }
+            }
+          )
+        ) {
+          VStack(alignment: .leading, spacing: 2) {
+            Label(fact.text, systemImage: fact.kind.symbolName)
+              .font(AppTypography.body)
+              .foregroundColor(AppColor.textPrimary)
+            if let member = model.state.member(matchingName: fact.person) {
+              Text(member.name).font(AppTypography.caption).foregroundColor(AppColor.textSecondary)
+            }
+          }
+        }
+        .disabled(factsSaved)
+        if fact.id != items.facts.last?.id { Divider() }
+      }
+    }
+    if factsSaved {
+      Label(String(localized: "Tallennettu perheen muistiin"), systemImage: "checkmark.circle.fill")
+        .font(AppTypography.headline)
+        .foregroundColor(AppColor.success)
+    } else {
+      PrimaryButton(title: String(localized: "Muista nämä (\(chosen.count))"), systemImage: "brain.head.profile") {
+        model.rememberSpoken(chosen)
+        factsSaved = true
       }
       .disabled(chosen.isEmpty)
     }

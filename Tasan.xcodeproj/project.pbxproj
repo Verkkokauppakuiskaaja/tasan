@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		9CE48CF6A70796DB5018AEB5 /* FamilyMemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138E49883399C7A6D9B86F10 /* FamilyMemoryView.swift */; };
+		FFB69EACCCD873752BD4E8C5 /* SuggestionsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B941DDAB431578A00E59C5D /* SuggestionsSection.swift */; };
+		F58A2EED0D30C4185DC5827D /* AppModel+Memory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */; };
+		23AC9DE32700D05E9359B662 /* ProactiveService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7CE6CE6571821762B18A0FC /* ProactiveService.swift */; };
 		007094B6DBF380F0C27783AE /* SecondaryButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8268FBDB828FF0D986CB26A /* SecondaryButton.swift */; };
 		023A7CF9C78E5767192FC180 /* Radius.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D4F227CE5693A03049853C /* Radius.swift */; };
 		024BC15306A22E763E8A242B /* NoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09FF8F696FCC258C14C19B9 /* NoteView.swift */; };
@@ -103,6 +107,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		138E49883399C7A6D9B86F10 /* FamilyMemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMemoryView.swift; sourceTree = "<group>"; };
+		4B941DDAB431578A00E59C5D /* SuggestionsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsSection.swift; sourceTree = "<group>"; };
+		9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Memory.swift"; sourceTree = "<group>"; };
+		B7CE6CE6571821762B18A0FC /* ProactiveService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProactiveService.swift; sourceTree = "<group>"; };
 		08D3962156B86C63E0AFB9E2 /* JoinFamilyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JoinFamilyView.swift; sourceTree = "<group>"; };
 		101BB1F63521B54EC2E8F29A /* EventExtractionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventExtractionService.swift; sourceTree = "<group>"; };
 		127524E0227A77557E47A702 /* StepsViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepsViews.swift; sourceTree = "<group>"; };
@@ -191,6 +199,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3C9F65F43A511ABA4190D8EE /* Memory */ = {
+			isa = PBXGroup;
+			children = (
+				138E49883399C7A6D9B86F10 /* FamilyMemoryView.swift */,
+			);
+			path = Memory;
+			sourceTree = "<group>";
+		};
 		10A5B37979E6624B535BBF1B /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -250,6 +266,7 @@
 				2DE8BF2EFD9389DC51AB0B5D /* SpeechTranscriber.swift */,
 				527CAFC17D0871DE90E17222 /* SubscriptionService.swift */,
 				574B2526EA51CDF4C0830097 /* TaskStepService.swift */,
+				B7CE6CE6571821762B18A0FC /* ProactiveService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -356,6 +373,7 @@
 			children = (
 				85D3AE4684AE5C0C68C6C128 /* AppModel.swift */,
 				640B7F0F5FC553F82CFD1B4B /* AppModel+Lists.swift */,
+				9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */,
 				23AF4EE932DA7A42DEBA7F8A /* Localization.swift */,
 				6C68B1BED4F9B967613D41E6 /* RootView.swift */,
 				9859CF6641C3E116A9FC3222 /* TasanApp.swift */,
@@ -392,6 +410,7 @@
 				96CCA052FE73F63550E71C21 /* Lists */,
 				85CFDD5CD31BE1D167A9F6B3 /* Load */,
 				97D00C8D3DD09FA7D96621FB /* Meeting */,
+				3C9F65F43A511ABA4190D8EE /* Memory */,
 				3C6DE31746239E903443AA2A /* Onboarding */,
 				819826B4F479DE918CA98394 /* Settings */,
 				7837814BAD99E0030B21E0CD /* Tasks */,
@@ -427,6 +446,7 @@
 			isa = PBXGroup;
 			children = (
 				EC414813CB1535AE746F7DE7 /* TodayView.swift */,
+				4B941DDAB431578A00E59C5D /* SuggestionsSection.swift */,
 			);
 			path = Today;
 			sourceTree = "<group>";
@@ -634,6 +654,10 @@
 				17B3C96019D98AF61ED1794C /* TimetableView.swift in Sources */,
 				F7ECA9A5C549753EDE46A4FC /* TitleSection.swift in Sources */,
 				20025BF747078783D79E7F7F /* TodayView.swift in Sources */,
+				9CE48CF6A70796DB5018AEB5 /* FamilyMemoryView.swift in Sources */,
+				FFB69EACCCD873752BD4E8C5 /* SuggestionsSection.swift in Sources */,
+				F58A2EED0D30C4185DC5827D /* AppModel+Memory.swift in Sources */,
+				23AC9DE32700D05E9359B662 /* ProactiveService.swift in Sources */,
 				57991B0C083B9D91FA6859E9 /* TransferSheet.swift in Sources */,
 				A907AA703C1EE67D900FBFC2 /* Typography.swift in Sources */,
 				1C709F4E76C20D636865BDE8 /* VoiceInputView.swift in Sources */,

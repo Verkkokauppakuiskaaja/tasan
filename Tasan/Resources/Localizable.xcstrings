@@ -161,6 +161,22 @@
         }
       }
     },
+    "%@ lisäsi Tasanin ehdotuksesta, vastuu: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ added it from a Tasan! suggestion, responsible: %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lade till den från ett Tasan!-förslag, ansvarig: %2$@"
+          }
+        }
+      }
+    },
     "%@ lk" : {
       "localizations" : {
         "en" : {
@@ -381,6 +397,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ ber: %2$@"
+          }
+        }
+      }
+    },
+    "%@ siirtyi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ moved"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ flyttades"
           }
         }
       }
@@ -1623,6 +1655,38 @@
         }
       }
     },
+    "Ei pidä paikkaansa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not right"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stämmer inte"
+          }
+        }
+      }
+    },
+    "Ei tarvita" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not needed"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behövs inte"
+          }
+        }
+      }
+    },
     "Ei tehtäviä tällä aikavälillä." : {
       "localizations" : {
         "en" : {
@@ -1703,6 +1767,38 @@
         }
       }
     },
+    "Ennakoiva Tasan!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proactive Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förutseende Tasan!"
+          }
+        }
+      }
+    },
+    "Ennakoivat ehdotukset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proactive suggestions"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förutseende förslag"
+          }
+        }
+      }
+    },
     "Ennen kuin aloitat" : {
       "localizations" : {
         "en" : {
@@ -1715,6 +1811,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Innan du börjar"
+          }
+        }
+      }
+    },
+    "Ennen: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Före: %@"
           }
         }
       }
@@ -1747,6 +1859,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "T.ex. Eetus kalas på lördag klockan två, köp en present. Mjölk och bröd från affären."
+          }
+        }
+      }
+    },
+    "Esimerkiksi ”Pähkinäallergia” tai ”Kasvisruoka arkisin”. Tasan! ottaa nämä huomioon ehdotuksissa ja ohjeissa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example “Nut allergy” or “Vegetarian on weekdays”. Tasan! takes these into account in its suggestions and instructions."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till exempel ”Nötallergi” eller ”Vegetariskt på vardagar”. Tasan! tar hänsyn till dessa i förslag och instruktioner."
+          }
+        }
+      }
+    },
+    "Esimerkiksi: Eetulla pähkinäallergia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: Eetu has a nut allergy"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till exempel: Eetu har nötallergi"
           }
         }
       }
@@ -2663,18 +2807,18 @@
         }
       }
     },
-    "Kerro, mitä pitää muistaa: menot, tehtävät ja ostokset. Tasan! lajittelee ne puolestasi." : {
+    "Kerro, mitä pitää muistaa: menot, tehtävät, ostokset ja pysyvät asiat kuten allergiat. Tasan! lajittelee ne puolestasi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Say what needs remembering: plans, tasks and shopping. Tasan! sorts them for you."
+            "value" : "Say what needs remembering: events, to-dos, shopping and lasting things like allergies. Tasan! sorts them for you."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berätta vad som ska kommas ihåg: åtaganden, uppgifter och inköp. Tasan! sorterar dem åt dig."
+            "value" : "Säg vad som ska kommas ihåg: händelser, uppgifter, inköp och bestående saker som allergier. Tasan! sorterar dem åt dig."
           }
         }
       }
@@ -4007,6 +4151,22 @@
         }
       }
     },
+    "Laji" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kind"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ"
+          }
+        }
+      }
+    },
     "Lajitellaan…" : {
       "localizations" : {
         "en" : {
@@ -4083,6 +4243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barn"
+          }
+        }
+      }
+    },
+    "Lapsi %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Child %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barn %lld"
           }
         }
       }
@@ -4595,6 +4771,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till en sak"
+          }
+        }
+      }
+    },
+    "Lisää tehtäväksi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add as task"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till som uppgift"
           }
         }
       }
@@ -5357,6 +5549,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vad som helst som ni båda behöver komma ihåg"
+          }
+        }
+      }
+    },
+    "Muista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kom ihåg"
+          }
+        }
+      }
+    },
+    "Muista nämä (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember these (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kom ihåg dessa (%lld)"
           }
         }
       }
@@ -6481,6 +6705,22 @@
         }
       }
     },
+    "Ota käyttöön" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på"
+          }
+        }
+      }
+    },
     "Otsikko" : {
       "localizations" : {
         "en" : {
@@ -6801,6 +7041,54 @@
         }
       }
     },
+    "Perheen muisti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Family memory"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Familjens minne"
+          }
+        }
+      }
+    },
+    "Perheen muistiin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To the family memory"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till familjens minne"
+          }
+        }
+      }
+    },
+    "Perheen muistista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the family memory"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ur familjens minne"
+          }
+        }
+      }
+    },
     "Perheen nimi" : {
       "localizations" : {
         "en" : {
@@ -7053,6 +7341,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Radera mallen"
+          }
+        }
+      }
+    },
+    "Poista muistista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from memory"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort ur minnet"
           }
         }
       }
@@ -7457,6 +7761,22 @@
         }
       }
     },
+    "Ruokavaliot, allergiat, rutiinit ja mieltymykset. Tasan! oppii rutiinit itse ja käyttää muistia ehdotuksissa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diets, allergies, routines and preferences. Tasan! learns routines by itself and uses the memory in its suggestions."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koster, allergier, rutiner och preferenser. Tasan! lär sig rutiner själv och använder minnet i sina förslag."
+          }
+        }
+      }
+    },
     "Ryhmittely" : {
       "localizations" : {
         "en" : {
@@ -7665,6 +7985,38 @@
         }
       }
     },
+    "Siirretäänkö myös valmistelu?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the preparation too?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta förberedelsen också?"
+          }
+        }
+      }
+    },
+    "Siirretäänkö myös ”%@”?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move “%@” too?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta ”%@” också?"
+          }
+        }
+      }
+    },
     "Siirrä" : {
       "localizations" : {
         "en" : {
@@ -7677,6 +8029,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lämna över"
+          }
+        }
+      }
+    },
+    "Siirrä myös" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move it too"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flytta också"
           }
         }
       }
@@ -8161,6 +8529,22 @@
         }
       }
     },
+    "Tallennettu perheen muistiin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to the family memory"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparat i familjens minne"
+          }
+        }
+      }
+    },
     "Tapahtuma" : {
       "localizations" : {
         "en" : {
@@ -8353,6 +8737,86 @@
         }
       }
     },
+    "Tasan! ehdottaa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! suggests"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! föreslår"
+          }
+        }
+      }
+    },
+    "Tasan! ehdottaa rutiinia, kun sama meno toistuu samana viikonpäivänä ainakin kolmena viikkona, ja ruokavaliota, kun sama sana toistuu ostoksissa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! suggests a routine when the same activity comes back on the same weekday in at least three weeks, and a diet when the same word keeps coming back in the shopping."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! föreslår en rutin när samma aktivitet återkommer samma veckodag minst tre veckor, och en kost när samma ord återkommer i inköpen."
+          }
+        }
+      }
+    },
+    "Tasan! ehdotti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested by Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föreslaget av Tasan!"
+          }
+        }
+      }
+    },
+    "Tasan! huomasi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! noticed"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! märkte"
+          }
+        }
+      }
+    },
+    "Tasan! katsoo tulevia menojasi ja ehdottaa, mitä kannattaa hoitaa etukäteen. Ehdotuksia varten menojen nimet, päivät, lasten iät ja koot sekä perheen muistin tiedot lähetetään Tasan!-palveluun, joka käyttää Claude-tekoälyä. Lasten nimiä ei lähetetä. Kun meno siirtyy, siihen liittyvien tehtävien siirtoa ehdotetaan aina, ilman tekoälyä. Perheen muisti näkyy molemmille aikuisille." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! looks at your coming events and suggests what to take care of in advance. For the suggestions, event names, dates, the children's ages and sizes and the family memory are sent to the Tasan! service, which uses Claude AI. Children's names are not sent. When an event moves, moving the tasks that go with it is always suggested, without AI. The family memory is visible to both adults."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! tittar på dina kommande händelser och föreslår vad som är bra att ordna i förväg. För förslagen skickas händelsernas namn, datum, barnens åldrar och storlekar samt familjens minne till Tasan!-tjänsten, som använder Claude AI. Barnens namn skickas inte. När en händelse flyttas föreslås alltid att uppgifterna som hör till den flyttas, utan AI. Familjens minne syns för båda vuxna."
+          }
+        }
+      }
+    },
     "Tasan! kirjoittaa siirrettävän tehtävän askeleet tällä tyylillä." : {
       "localizations" : {
         "en" : {
@@ -8381,6 +8845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasan! läser texten i bilden på din telefon. För att hitta händelserna skickas texten och några enhetsinställningar (språk, tidszon, tidsformat) till Tasan!-tjänsten, där Anthropics AI Claude behandlar den."
+          }
+        }
+      }
+    },
+    "Tasan! muistaa nämä jatkossa" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! will remember these"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! kommer ihåg dessa framöver"
           }
         }
       }
@@ -8449,6 +8929,22 @@
         }
       }
     },
+    "Tasan! oppi %lld uutta asiaa perheestä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! learned %lld new things about the family"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! lärde sig %lld nya saker om familjen"
+          }
+        }
+      }
+    },
     "Tasan! toimii, kun molemmat näkevät saman listan. Kutsu lähtee iCloudin kautta viestinä, sähköpostina tai linkkinä." : {
       "localizations" : {
         "en" : {
@@ -8461,6 +8957,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tasan! fungerar när ni båda ser samma lista. Inbjudan skickas via iCloud som meddelande, e-post eller länk."
+          }
+        }
+      }
+    },
+    "Tasan! voi katsoa tulevia menojasi ja ehdottaa, mitä kannattaa hoitaa etukäteen, kuten uimapuvun ostoa ennen rantalomaa. Menojen nimet, päivät, lasten iät ja koot sekä perheen muisti lähetetään Tasan!-palveluun (Claude-tekoäly). Lasten nimiä ei lähetetä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! can look at your coming events and suggest what to take care of in advance, like buying a swimsuit before a beach holiday. Event names, dates, the children's ages and sizes and the family memory are sent to the Tasan! service (Claude AI). Children's names are not sent."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasan! kan titta på dina kommande händelser och föreslå vad som är bra att ordna i förväg, som att köpa en baddräkt före en strandsemester. Händelsernas namn, datum, barnens åldrar och storlekar samt familjens minne skickas till Tasan!-tjänsten (Claude AI). Barnens namn skickas inte."
           }
         }
       }
@@ -9169,6 +9681,22 @@
         }
       }
     },
+    "Uusi muistettava" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New thing to remember"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt att komma ihåg"
+          }
+        }
+      }
+    },
     "Uusi muistiinpano" : {
       "localizations" : {
         "en" : {
@@ -9771,6 +10299,22 @@
         }
       }
     },
+    "Vastuussa: %@. Muutos näkyy hänelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responsible: %@. They will see the change."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansvarig: %@. Ändringen syns för hen."
+          }
+        }
+      }
+    },
     "Vielä kesken: %@" : {
       "localizations" : {
         "en" : {
@@ -10315,6 +10859,22 @@
         }
       }
     },
+    "Yleensä hoitaa %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usually handled by %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brukar skötas av %@"
+          }
+        }
+      }
+    },
     "Ylläpitäjä voi siirtää vastuun suoraan" : {
       "localizations" : {
         "en" : {
@@ -10343,6 +10903,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Försök igen"
+          }
+        }
+      }
+    },
+    "aikuinen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adult"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vuxen"
           }
         }
       }
