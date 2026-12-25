@@ -48,7 +48,7 @@ import {
 } from "./lib/timetable.js";
 
 const WORKER_VERSION =
-  "1.4";
+  "1.5";
 
 const MAX_EVENTS =
   10;
