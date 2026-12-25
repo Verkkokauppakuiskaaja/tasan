@@ -10699,6 +10699,22 @@
         }
       }
     },
+    "Vuosikellon muistutus. ”Älä muistuta enää” poistaa sen kokonaan molemmilta, myös tulevina vuosina ja kaikkien lasten osalta. Sen voi ottaa takaisin Vuosikellosta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A year clock reminder. “Don't remind again” removes it completely for both of you, also in coming years and for every child. You can bring it back in Year clock."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En påminnelse från årsklockan. ”Påminn inte igen” tar bort den helt för er båda, även kommande år och för alla barn. Du kan ta tillbaka den i Årsklockan."
+          }
+        }
+      }
+    },
     "Vuosikellosta tulossa" : {
       "localizations" : {
         "en" : {
@@ -11297,6 +11313,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "· förberedelse"
+          }
+        }
+      }
+    },
+    "Älä muistuta enää" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't remind again"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminn inte igen"
           }
         }
       }

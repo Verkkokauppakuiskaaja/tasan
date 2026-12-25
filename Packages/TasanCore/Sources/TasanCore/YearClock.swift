@@ -141,3 +141,38 @@ public struct YearClock {
     return occurrences(in: state, from: from, to: to).sorted { $0.eventDay < $1.eventDay }
   }
 }
+
+public extension FamilyState {
+  /*
+   * "Älä muistuta enää": the template is switched off, so the year
+   * clock creates nothing from it on either phone, and its tasks
+   * still open are skipped. Done and skipped tasks keep their history.
+   * The template can be switched back on in Vuosikello.
+   */
+  mutating func stopTemplate(_ templateID: UUID, actorID: UUID, now: Date = Date()) throws {
+    if var stored = template(templateID), stored.enabled {
+      stored.enabled = false
+      save(stored, now: now)
+    }
+    for task in tasks where task.templateID == templateID && task.status == .open {
+      for sub in subtasks(of: task.id) { delete(FamilyTask.self, id: sub.id) }
+      try skip(task.id, actorID: actorID, now: now)
+    }
+  }
+
+  /*
+   * Switching a template back on brings back its tasks whose event
+   * is still ahead (skipped when it was switched off), and the year
+   * clock then creates the rest as usual.
+   */
+  mutating func resumeTemplate(_ templateID: UUID, actorID: UUID, today: Day, now: Date = Date()) throws {
+    if var stored = template(templateID), !stored.enabled {
+      stored.enabled = true
+      save(stored, now: now)
+    }
+    for task in tasks where task.templateID == templateID && task.status == .skipped {
+      guard let day = task.eventDay, day >= today else { continue }
+      try reopen(task.id, actorID: actorID, now: now)
+    }
+  }
+}
