@@ -4551,6 +4551,22 @@
         }
       }
     },
+    "Lisää kalenteriin (%lld)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to calendar (%lld)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till i kalendern (%lld)"
+          }
+        }
+      }
+    },
     "Lisää kohta" : {
       "localizations" : {
         "en" : {
@@ -9921,6 +9937,22 @@
         }
       }
     },
+    "Valitse lisättävät tai napauta tarkistaaksesi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the ones to add, or tap to check"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj de som ska läggas till eller tryck för att kontrollera"
+          }
+        }
+      }
+    },
     "Valitse, mistä vuosikello muistuttaa. Mallit voi muokata myöhemmin." : {
       "localizations" : {
         "en" : {
@@ -9933,6 +9965,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Välj vad årsklockan påminner om. Mallarna kan du ändra senare."
+          }
+        }
+      }
+    },
+    "Valittu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vald"
           }
         }
       }

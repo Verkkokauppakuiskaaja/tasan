@@ -636,6 +636,29 @@ function normalizeInferredYearValue(
       timeZoneIdentifier
     );
 
+  /*
+   * A start date that passed only days ago, such as the first day
+   * of a holiday that is under way, stays in its own year instead
+   * of jumping to next year. Today itself keeps the rules below.
+   */
+  if (
+    !Number.isFinite(
+      minimumInstantMilliseconds
+    )
+  ) {
+    const recent =
+      recentPastCandidate(
+        parsed,
+        timeZoneIdentifier,
+        anchorLocal,
+        anchorMilliseconds
+      );
+
+    if (recent) {
+      return recent;
+    }
+  }
+
   for (
     let yearOffset = 0;
     yearOffset <= 8;
@@ -687,6 +710,56 @@ function normalizeInferredYearValue(
         === anchorLocal.day
     ) {
       return null;
+    }
+  }
+
+  return null;
+}
+
+/// How far back a date without a year may lie before it is read as next year's.
+export const RECENT_PAST_DAYS = 45;
+
+function recentPastCandidate(
+  parsed,
+  timeZoneIdentifier,
+  anchorLocal,
+  anchorMilliseconds
+) {
+  const earliest =
+    anchorMilliseconds
+    - RECENT_PAST_DAYS
+      * 24 * 60 * 60 * 1000;
+
+  for (const year of [
+    anchorLocal.year,
+    anchorLocal.year - 1,
+  ]) {
+    const components = {
+      ...parsed.components,
+      year,
+    };
+
+    if (
+      compareLocalDates(
+        components,
+        anchorLocal
+      ) >= 0
+    ) {
+      continue;
+    }
+
+    const normalized =
+      localComponentsToNormalizedValue(
+        components,
+        timeZoneIdentifier
+      );
+
+    if (
+      normalized
+      && normalized.instantMilliseconds
+        >= earliest
+    ) {
+      return normalized;
     }
   }
 

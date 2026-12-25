@@ -19,6 +19,8 @@ Versiosta 1.4 alkaen `kinds` voi sisältää myös `facts`, jolloin vastauksessa
 
 `POST /split-task` ottaa 1.4:stä alkaen myös `memory[]` (merkkijonoja), joka kertoo perheen muistista tehtävään liittyvät asiat, kuten allergiat.
 
+Versiosta 1.5 alkaen vuodettoman päivämäärän alku, joka on mennyt alle 45 päivää sitten (esim. jo alkanut joululoma), pysyy kuluvassa vuodessa eikä siirry ensi vuoteen.
+
 `POST /extract-timetable` lukee lukujärjestyksen: `ocrText` on kuvan tekstirivit sijainteineen (`x=… y=… w=… h=… | teksti`), ja vastaus on `lessons[]` (`weekday` 1–7, `startTime`, `endTime`, `subject`, `room`). Molemmat uudet reitit tulevat käyttöön, kun palvelu julkaistaan uudelleen (`npx wrangler deploy`).
 
 `POST /homework-help` ottaa `homework` (`kind`, `subject`, `text`, `daysLeft`, `grade`) ja `deviceContext`, ja palauttaa `help`: `summary`, `parentTips[]`, `studyPlan[]` (`dayOffset`, `task`, vain kokeelle) ja `practiceQuestions[]`. Vastaus on sovelluksen kielellä (`deviceContext.appLanguage`).

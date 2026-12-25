@@ -219,6 +219,7 @@ DATES AND TIMES
 - Otherwise set endYearIsExplicit to false.
 - When an event year is absent, infer the nearest non-past occurrence using deviceContext.referenceDate in the event timezone.
 - Use the current year when that month/day is still upcoming.
+- A start date that passed less than 45 days ago, such as a holiday already under way, keeps that recent year.
 - Otherwise use the next valid year.
 - Resolve each event candidate independently.
 - For an end date whose year is absent, infer it relative to that candidate's resolved start date so overnight and year-crossing events remain chronological.
