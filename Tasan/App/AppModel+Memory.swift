@@ -64,7 +64,7 @@ extension AppModel {
 
   /// Learns routines and diets from what the family has done, at most once a day.
   func learnMemoryIfNeeded() {
-    guard hasFamily else { return }
+    guard hasFamily, !isChild else { return }
     let today = Day.today()
     guard DeviceSettings.lastLearningDay != today.description else { return }
     DeviceSettings.lastLearningDay = today.description
@@ -102,7 +102,7 @@ extension AppModel {
    * day. Quietly does nothing when it is off or offline.
    */
   func refreshPrepSuggestions(force: Bool = false) async {
-    guard hasFamily, let meID, DeviceSettings.proactiveConsent == true, ProactiveService.isAvailable, !isAskingPrep else { return }
+    guard hasFamily, !isChild, let meID, DeviceSettings.proactiveConsent == true, ProactiveService.isAvailable, !isAskingPrep else { return }
     if !force, let last = DeviceSettings.lastPrepCheck, Date().timeIntervalSince(last) < 6 * 3600 { return }
     let today = Day.today()
     let candidates = ProactiveRules.prepareCandidates(in: state, memberID: meID, today: today, asked: DeviceSettings.askedPrepKeys)

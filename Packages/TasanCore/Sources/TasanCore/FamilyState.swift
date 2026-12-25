@@ -43,6 +43,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
   public var timetables: [Timetable] = []
   public var memoryFacts: [MemoryFact] = []
   public var suggestions: [Suggestion] = []
+  public var chores: [Chore] = []
+  public var choreChecks: [ChoreCheck] = []
 
   /// Records changed locally and not yet confirmed by the server.
   public var pendingSaves: Set<RecordRef> = []
@@ -56,6 +58,7 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case lists, listItems, shoppingHabits
     case timetables
     case memoryFacts, suggestions
+    case chores, choreChecks
     case pendingSaves, pendingDeletes
   }
 
@@ -79,6 +82,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     timetables = try container.decodeIfPresent([Timetable].self, forKey: .timetables) ?? []
     memoryFacts = try container.decodeIfPresent([MemoryFact].self, forKey: .memoryFacts) ?? []
     suggestions = try container.decodeIfPresent([Suggestion].self, forKey: .suggestions) ?? []
+    chores = try container.decodeIfPresent([Chore].self, forKey: .chores) ?? []
+    choreChecks = try container.decodeIfPresent([ChoreCheck].self, forKey: .choreChecks) ?? []
     pendingSaves = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingSaves) ?? []
     pendingDeletes = try container.decodeIfPresent(Set<RecordRef>.self, forKey: .pendingDeletes) ?? []
   }
@@ -179,6 +184,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case Timetable.recordType: return try timetables.first { $0.id == ref.id }.map(encoder.encode)
     case MemoryFact.recordType: return try memoryFacts.first { $0.id == ref.id }.map(encoder.encode)
     case Suggestion.recordType: return try suggestions.first { $0.id == ref.id }.map(encoder.encode)
+    case Chore.recordType: return try chores.first { $0.id == ref.id }.map(encoder.encode)
+    case ChoreCheck.recordType: return try choreChecks.first { $0.id == ref.id }.map(encoder.encode)
     default: return nil
     }
   }
@@ -206,6 +213,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case Timetable.recordType: return applyRemote(try decoder.decode(Timetable.self, from: data))
     case MemoryFact.recordType: return applyRemote(try decoder.decode(MemoryFact.self, from: data))
     case Suggestion.recordType: return applyRemote(try decoder.decode(Suggestion.self, from: data))
+    case Chore.recordType: return applyRemote(try decoder.decode(Chore.self, from: data))
+    case ChoreCheck.recordType: return applyRemote(try decoder.decode(ChoreCheck.self, from: data))
     default: return false
     }
   }
@@ -230,6 +239,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     refs += timetables.map { RecordRef(type: Timetable.recordType, id: $0.id) }
     refs += memoryFacts.map { RecordRef(type: MemoryFact.recordType, id: $0.id) }
     refs += suggestions.map { RecordRef(type: Suggestion.recordType, id: $0.id) }
+    refs += chores.map { RecordRef(type: Chore.recordType, id: $0.id) }
+    refs += choreChecks.map { RecordRef(type: ChoreCheck.recordType, id: $0.id) }
     return refs
   }
 
@@ -254,6 +265,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case Timetable.recordType: return timetables.first { $0.id == id } as? R
     case MemoryFact.recordType: return memoryFacts.first { $0.id == id } as? R
     case Suggestion.recordType: return suggestions.first { $0.id == id } as? R
+    case Chore.recordType: return chores.first { $0.id == id } as? R
+    case ChoreCheck.recordType: return choreChecks.first { $0.id == id } as? R
     default: return nil
     }
   }
@@ -277,6 +290,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case let value as Timetable: Self.upsert(value, in: &timetables)
     case let value as MemoryFact: Self.upsert(value, in: &memoryFacts)
     case let value as Suggestion: Self.upsert(value, in: &suggestions)
+    case let value as Chore: Self.upsert(value, in: &chores)
+    case let value as ChoreCheck: Self.upsert(value, in: &choreChecks)
     default: break
     }
   }
@@ -300,6 +315,8 @@ public struct FamilyState: Codable, Equatable, Sendable {
     case Timetable.recordType: timetables.removeAll { $0.id == id }
     case MemoryFact.recordType: memoryFacts.removeAll { $0.id == id }
     case Suggestion.recordType: suggestions.removeAll { $0.id == id }
+    case Chore.recordType: chores.removeAll { $0.id == id }
+    case ChoreCheck.recordType: choreChecks.removeAll { $0.id == id }
     default: break
     }
   }

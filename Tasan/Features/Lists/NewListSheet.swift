@@ -12,6 +12,7 @@ struct NewListSheet: View {
   @State private var title = ""
   @State private var subjectID: UUID?
   @State private var travellers: Set<UUID> = []
+  @State private var sharedWith: [UUID] = []
 
   private var templates: [ListTemplate] { ListTemplates.templates(for: kind) }
   private var hasPerPersonItems: Bool { template?.items.contains(where: \.perPerson) == true }
@@ -48,6 +49,16 @@ struct NewListSheet: View {
             Text("Ketkä lähtevät?")
           } footer: {
             Text("Jokaiselle tulee omat vaatteet ja tavarat listalle.")
+          }
+        }
+
+        if kind.hasItems, kind != .shopping, !model.state.children.isEmpty {
+          Section {
+            ChildShareToggles(selection: $sharedWith)
+          } header: {
+            Text("Näytä lasten omassa näkymässä")
+          } footer: {
+            Text("Esimerkiksi retken tai pelireissun pakkauslista: lapsi näkee sen omalla puhelimellaan ja merkitsee itse, mitä on pakannut.")
           }
         }
 
@@ -133,6 +144,7 @@ struct NewListSheet: View {
       template: template,
       members: hasPerPersonItems ? people : []
     ) else { return }
+    if !sharedWith.isEmpty { model.setListSharing(id, with: sharedWith) }
     dismiss()
     onCreated(id)
   }

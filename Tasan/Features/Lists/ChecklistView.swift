@@ -26,6 +26,10 @@ struct ChecklistView: View {
       VStack(alignment: .leading, spacing: AppSpacing.md) {
         if let list {
           header(list, progress: progress)
+          let sharedWith = (list.sharedWithIDs ?? []).compactMap { state.member($0)?.name }
+          if !sharedWith.isEmpty {
+            Pill(text: String(localized: "Näkyy lapselle: \(sharedWith.joined(separator: ", "))"), systemImage: "eye.fill", color: AppColor.detail)
+          }
         }
 
         HStack(spacing: AppSpacing.xs) {
@@ -178,6 +182,15 @@ struct ListSettingsSheet: View {
               ForEach(model.state.members) { Text($0.name).tag(Optional($0.id)) }
             }
             Toggle("Kiinnitä ylös", isOn: Binding(get: { draft?.pinned ?? false }, set: { draft?.pinned = $0 }))
+          }
+          if original.kind.hasItems, original.kind != .shopping, !model.state.children.isEmpty {
+            Section {
+              ChildShareToggles(selection: Binding(get: { draft?.sharedWithIDs ?? [] }, set: { draft?.sharedWithIDs = $0.isEmpty ? nil : $0 }))
+            } header: {
+              Text("Näytä lasten omassa näkymässä")
+            } footer: {
+              Text("Lapsi näkee listan omalla puhelimellaan ja voi merkitä tavarat pakatuiksi. Sisaruksen omat tavarat eivät näy hänelle.")
+            }
           }
           if original.kind == .gear {
             Section {

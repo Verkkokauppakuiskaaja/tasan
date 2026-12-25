@@ -32,6 +32,8 @@ public struct Homework: FamilyRecord {
   /// The lesson it was given on, when known.
   public var assignedDay: Day?
   public var doneAt: Date?
+  /// Who ticked it: the child in their own view, or an adult.
+  public var doneByID: UUID?
   public var createdAt: Date
   public var modifiedAt: Date
 
@@ -45,6 +47,7 @@ public struct Homework: FamilyRecord {
     dueDay: Day,
     assignedDay: Day? = nil,
     doneAt: Date? = nil,
+    doneByID: UUID? = nil,
     createdAt: Date = Date(),
     modifiedAt: Date = Date()
   ) {
@@ -57,6 +60,7 @@ public struct Homework: FamilyRecord {
     self.dueDay = dueDay
     self.assignedDay = assignedDay
     self.doneAt = doneAt
+    self.doneByID = doneByID
     self.createdAt = createdAt
     self.modifiedAt = modifiedAt
   }

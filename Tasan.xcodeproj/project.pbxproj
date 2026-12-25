@@ -7,6 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DB91ECC4A4584FD24BEA0B58 /* AppModel+Children.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9A4F0129FE0C0ACAC995B71 /* AppModel+Children.swift */; };
+		CA48C642D885AD86B5952E54 /* ChildNotifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = B024D1FD7BD9F0EC369B3A02 /* ChildNotifications.swift */; };
+		8ED52C123A20344C3236D986 /* ChildHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26136098CCE3E1D9ABB72B60 /* ChildHomeView.swift */; };
+		C04DB3A3184EF998939F7A51 /* ChoresView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA8FE0CC33F11FD57B01E457 /* ChoresView.swift */; };
 		9CE48CF6A70796DB5018AEB5 /* FamilyMemoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 138E49883399C7A6D9B86F10 /* FamilyMemoryView.swift */; };
 		FFB69EACCCD873752BD4E8C5 /* SuggestionsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B941DDAB431578A00E59C5D /* SuggestionsSection.swift */; };
 		F58A2EED0D30C4185DC5827D /* AppModel+Memory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */; };
@@ -107,6 +111,10 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E9A4F0129FE0C0ACAC995B71 /* AppModel+Children.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Children.swift"; sourceTree = "<group>"; };
+		B024D1FD7BD9F0EC369B3A02 /* ChildNotifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChildNotifications.swift; sourceTree = "<group>"; };
+		26136098CCE3E1D9ABB72B60 /* ChildHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChildHomeView.swift; sourceTree = "<group>"; };
+		FA8FE0CC33F11FD57B01E457 /* ChoresView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChoresView.swift; sourceTree = "<group>"; };
 		138E49883399C7A6D9B86F10 /* FamilyMemoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMemoryView.swift; sourceTree = "<group>"; };
 		4B941DDAB431578A00E59C5D /* SuggestionsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuggestionsSection.swift; sourceTree = "<group>"; };
 		9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppModel+Memory.swift"; sourceTree = "<group>"; };
@@ -199,6 +207,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		DD08656739F6034FA730BEA4 /* Children */ = {
+			isa = PBXGroup;
+			children = (
+				26136098CCE3E1D9ABB72B60 /* ChildHomeView.swift */,
+				FA8FE0CC33F11FD57B01E457 /* ChoresView.swift */,
+			);
+			path = Children;
+			sourceTree = "<group>";
+		};
 		3C9F65F43A511ABA4190D8EE /* Memory */ = {
 			isa = PBXGroup;
 			children = (
@@ -267,6 +284,7 @@
 				527CAFC17D0871DE90E17222 /* SubscriptionService.swift */,
 				574B2526EA51CDF4C0830097 /* TaskStepService.swift */,
 				B7CE6CE6571821762B18A0FC /* ProactiveService.swift */,
+				B024D1FD7BD9F0EC369B3A02 /* ChildNotifications.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -374,6 +392,7 @@
 				85D3AE4684AE5C0C68C6C128 /* AppModel.swift */,
 				640B7F0F5FC553F82CFD1B4B /* AppModel+Lists.swift */,
 				9CFFBC117BBB79329A481162 /* AppModel+Memory.swift */,
+				E9A4F0129FE0C0ACAC995B71 /* AppModel+Children.swift */,
 				23AF4EE932DA7A42DEBA7F8A /* Localization.swift */,
 				6C68B1BED4F9B967613D41E6 /* RootView.swift */,
 				9859CF6641C3E116A9FC3222 /* TasanApp.swift */,
@@ -405,6 +424,7 @@
 			isa = PBXGroup;
 			children = (
 				41CBB35A696A93F07FF5C623 /* Calendar */,
+				DD08656739F6034FA730BEA4 /* Children */,
 				22C0EB173B65FDE471221AC8 /* Homework */,
 				56D98E2836DB41A869C07DEB /* Import */,
 				96CCA052FE73F63550E71C21 /* Lists */,
@@ -657,6 +677,10 @@
 				9CE48CF6A70796DB5018AEB5 /* FamilyMemoryView.swift in Sources */,
 				FFB69EACCCD873752BD4E8C5 /* SuggestionsSection.swift in Sources */,
 				F58A2EED0D30C4185DC5827D /* AppModel+Memory.swift in Sources */,
+				DB91ECC4A4584FD24BEA0B58 /* AppModel+Children.swift in Sources */,
+				CA48C642D885AD86B5952E54 /* ChildNotifications.swift in Sources */,
+				8ED52C123A20344C3236D986 /* ChildHomeView.swift in Sources */,
+				C04DB3A3184EF998939F7A51 /* ChoresView.swift in Sources */,
 				23AC9DE32700D05E9359B662 /* ProactiveService.swift in Sources */,
 				57991B0C083B9D91FA6859E9 /* TransferSheet.swift in Sources */,
 				A907AA703C1EE67D900FBFC2 /* Typography.swift in Sources */,
