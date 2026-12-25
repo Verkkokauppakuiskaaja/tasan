@@ -11,6 +11,7 @@ struct TodayView: View {
   @State private var isImporting = false
   @State private var isSpeaking = false
   @State private var isShowingSettings = false
+  @State private var removing: FamilyTask?
 
   enum Scope: CaseIterable {
     case mine
@@ -75,6 +76,28 @@ struct TodayView: View {
         model.openedTaskID = nil
       }
       .refreshable { await model.sync.syncNow() }
+      .confirmationDialog(
+        removing.map { model.state.displayTitle(of: $0) } ?? "",
+        isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+        titleVisibility: .visible,
+        presenting: removing
+      ) { task in
+        if task.occurrenceKey != nil {
+          Button("Ohita tänä vuonna", role: .destructive) { model.delete(task) }
+          if task.templateID != nil {
+            Button("Älä muistuta enää", role: .destructive) { model.stopReminding(task) }
+          }
+        } else {
+          Button("Poista", role: .destructive) { model.delete(task) }
+        }
+        Button("Peru", role: .cancel) {}
+      } message: { task in
+        if task.occurrenceKey != nil {
+          Text("Vuosikellon muistutus. ”Älä muistuta enää” poistaa sen kokonaan molemmilta, myös tulevina vuosina ja kaikkien lasten osalta. Sen voi ottaa takaisin Vuosikellosta.")
+        } else {
+          Text("Tehtävä poistuu molemmilta.")
+        }
+      }
     }
   }
 
@@ -156,6 +179,9 @@ struct TodayView: View {
           .buttonStyle(.plain)
           .contextMenu {
             Button("Merkitse hoidetuksi", systemImage: "checkmark.circle") { model.complete(task.id) }
+            Button(task.occurrenceKey != nil ? String(localized: "Poista") : String(localized: "Poista tehtävä"), systemImage: "trash", role: .destructive) {
+              removing = task
+            }
           }
           if task.id != tasks.last?.id { Divider() }
         }

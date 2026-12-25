@@ -85,6 +85,29 @@ final class YearClockTests: XCTestCase {
     XCTAssertFalse(again.contains { $0.title == "Halloween-asu" })
   }
 
+  func testStoppedTemplateSkipsOpenTasksAndCreatesNoMore() throws {
+    YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
+    let halloween = try XCTUnwrap(state.tasks.first { $0.title == "Halloween-asu" })
+    let templateID = try XCTUnwrap(halloween.templateID)
+    try state.stopTemplate(templateID, actorID: mom.id)
+    XCTAssertEqual(state.task(halloween.id)?.status, .skipped)
+    XCTAssertEqual(state.template(templateID)?.enabled, false)
+    // Not next year either.
+    let nextYear = YearClock().generateTasks(in: &state, today: Day(2027, 10, 1), actorID: mom.id)
+    XCTAssertFalse(nextYear.contains { $0.templateID == templateID })
+    XCTAssertTrue(state.tasks.filter { $0.templateID == templateID }.allSatisfy { $0.status == .skipped })
+  }
+
+  func testResumedTemplateBringsBackComingTasks() throws {
+    YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
+    let halloween = try XCTUnwrap(state.tasks.first { $0.title == "Halloween-asu" })
+    let templateID = try XCTUnwrap(halloween.templateID)
+    try state.stopTemplate(templateID, actorID: mom.id)
+    try state.resumeTemplate(templateID, actorID: mom.id, today: Day(2026, 10, 2))
+    XCTAssertEqual(state.task(halloween.id)?.status, .open)
+    XCTAssertEqual(state.template(templateID)?.enabled, true)
+  }
+
   func testTaskGoesToAreaOwnerAndChildSpecificArea() throws {
     var hobbies = try XCTUnwrap(state.areas.first { $0.kind == .holidays })
     hobbies.ownerID = dad.id

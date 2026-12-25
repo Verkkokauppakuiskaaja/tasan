@@ -180,7 +180,7 @@ struct YearClockView: View {
               }
               .buttonStyle(.plain)
               Spacer()
-              Toggle(template.displayTitle, isOn: Binding(get: { template.enabled }, set: { var t = template; t.enabled = $0; model.save(t); model.refreshYearClock() }))
+              Toggle(template.displayTitle, isOn: Binding(get: { template.enabled }, set: { model.setEnabled(template, $0) }))
                 .labelsHidden()
             }
           }

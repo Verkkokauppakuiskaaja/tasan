@@ -371,6 +371,24 @@ final class AppModel {
     }
   }
 
+  /// "Älä muistuta enää": switches the task's year clock template off and skips its open tasks.
+  func stopReminding(_ task: FamilyTask) {
+    guard let templateID = task.templateID else { return }
+    commit { try $0.stopTemplate(templateID, actorID: meID ?? UUID()) }
+  }
+
+  /// The year clock switch: off skips the template's open tasks, on brings back the coming ones.
+  func setEnabled(_ template: YearTemplate, _ enabled: Bool) {
+    commit { state in
+      if enabled {
+        try state.resumeTemplate(template.id, actorID: meID ?? UUID(), today: .today())
+        YearClock().generateTasks(in: &state, today: .today(), actorID: meID)
+      } else {
+        try state.stopTemplate(template.id, actorID: meID ?? UUID())
+      }
+    }
+  }
+
   func complete(_ taskID: UUID) {
     guard let meID else { return }
     commit { try $0.complete(taskID, actorID: meID) }
