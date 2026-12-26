@@ -4407,6 +4407,22 @@
         }
       }
     },
+    "Kuvake" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icon"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikon"
+          }
+        }
+      }
+    },
     "Kuvassa on liikaa tekstiä. Rajaa kuva tapahtuman kohtaan." : {
       "localizations" : {
         "en" : {
@@ -10509,6 +10525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nytt område"
+          }
+        }
+      }
+    },
+    "Uusi osa-alue…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New area…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nytt område…"
           }
         }
       }

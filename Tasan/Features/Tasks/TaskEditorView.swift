@@ -15,6 +15,9 @@ struct TaskEditorView: View {
 
   @State private var title: String
   @State private var areaID: UUID?
+  @State private var isAddingArea = false
+  /// The "Uusi osa-alue…" row in the area menu; never stored.
+  private static let newAreaTag = UUID(uuidString: "00000000-0000-0000-0000-00000000A4EA")!
   @State private var responsibleID: UUID?
   @State private var subjectID: UUID?
   @State private var hasEvent: Bool
@@ -118,11 +121,20 @@ struct TaskEditorView: View {
         Section {
           TextField("Otsikko, esim. Osta lahja Eetun synttäreille", text: $title, axis: .vertical)
             .font(AppTypography.headline)
-          Picker("Osa-alue", selection: $areaID) {
+          Picker("Osa-alue", selection: Binding(
+            get: { areaID },
+            set: { picked in
+              if picked == Self.newAreaTag { isAddingArea = true } else { areaID = picked }
+            }
+          )) {
             Text("Ei osa-aluetta").tag(UUID?.none)
             ForEach(state.areas.filter(\.enabled)) { area in
               Label(area.displayName, systemImage: area.kind.symbolName).tag(UUID?.some(area.id))
             }
+            Label("Uusi osa-alue…", systemImage: "plus").tag(UUID?.some(Self.newAreaTag))
+          }
+          .sheet(isPresented: $isAddingArea) {
+            AreaEditorView(onSaved: { areaID = $0 })
           }
           .onChange(of: areaID) { _, newArea in
             // New tasks go to the area owner unless someone was picked by hand.

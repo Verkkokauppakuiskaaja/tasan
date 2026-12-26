@@ -149,6 +149,19 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
   case hobbies
   case parties
   case holidays
+  /// Kinds for the family's own areas; the year clock has no built-in templates for them.
+  case home
+  case health
+  case other
+
+  /// The kinds the year clock's built-in templates use, one default area each.
+  public static let yearClockKinds: [AreaKind] = [.clothing, .school, .hobbies, .parties, .holidays]
+
+  /// An area kind from a newer version of the app reads as `.other` instead of failing the whole record.
+  public init(from decoder: Decoder) throws {
+    let raw = try decoder.singleValueContainer().decode(String.self)
+    self = AreaKind(rawValue: raw) ?? .other
+  }
 
   /// The Finnish name, stored as an area's default name. `title` gives it in the current language.
   public var finnishTitle: String {
@@ -158,6 +171,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return "Harrastukset"
     case .parties: return "Synttärit ja juhlat"
     case .holidays: return "Juhlapyhät"
+    case .home: return "Koti ja talous"
+    case .health: return "Terveys"
+    case .other: return "Muut asiat"
     }
   }
 
@@ -168,6 +184,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return "figure.soccer"
     case .parties: return "gift.fill"
     case .holidays: return "star.fill"
+    case .home: return "house.fill"
+    case .health: return "heart.fill"
+    case .other: return "square.grid.2x2.fill"
     }
   }
 
@@ -179,6 +198,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return 7
     case .parties: return 7
     case .holidays: return 14
+    case .home: return 3
+    case .health: return 3
+    case .other: return 3
     }
   }
 }

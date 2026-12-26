@@ -1191,6 +1191,22 @@
         }
       }
     },
+    "Koti ja talous" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Home and household"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hem och hushåll"
+          }
+        }
+      }
+    },
     "Koulu ja päiväkoti" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1929,6 +1945,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Other"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Övrigt"
+          }
+        }
+      }
+    },
+    "Muut asiat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other things"
           }
         },
         "sv" : {
@@ -3277,6 +3309,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hälsovårdare"
+          }
+        }
+      }
+    },
+    "Terveys" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hälsa"
           }
         }
       }

@@ -741,3 +741,18 @@ final class HomeworkTests: XCTestCase {
     XCTAssertTrue(state.homework.isEmpty)
   }
 }
+
+final class AreaKindTests: XCTestCase {
+  func testOwnAreaKindsRoundTripAndUnknownReadsAsOther() throws {
+    let area = Area(kind: .home, name: "Auto")
+    let decoded = try JSONDecoder().decode(Area.self, from: JSONEncoder().encode(area))
+    XCTAssertEqual(decoded.kind, .home)
+    XCTAssertEqual(try JSONDecoder().decode([AreaKind].self, from: Data(#"["pets"]"#.utf8)), [.other])
+  }
+
+  func testNewFamilyGetsOnlyYearClockAreas() {
+    let admin = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    let state = FamilyState.newFamily(name: "Testi", admin: admin)
+    XCTAssertEqual(Set(state.areas.map(\.kind)), Set(AreaKind.yearClockKinds))
+  }
+}

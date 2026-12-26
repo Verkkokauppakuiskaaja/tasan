@@ -18,7 +18,7 @@ struct OnboardingView: View {
   @State private var myName = ""
   @State private var myColor = Member.palette[0]
   @State private var children: [AppModel.NewChild] = [AppModel.NewChild(name: "", birthday: nil)]
-  @State private var areas = Set(AreaKind.allCases)
+  @State private var areas = Set(AreaKind.yearClockKinds)
   @State private var isCreating = false
 
   var body: some View {
@@ -114,7 +114,7 @@ struct OnboardingView: View {
   private var areasStep: some View {
     VStack(alignment: .leading, spacing: AppSpacing.lg) {
       TitleSection(title: String(localized: "Osa-alueet"), subtitle: String(localized: "Valitse, mistä vuosikello muistuttaa. Mallit voi muokata myöhemmin."))
-      ForEach(AreaKind.allCases, id: \.self) { kind in
+      ForEach(AreaKind.yearClockKinds, id: \.self) { kind in
         Button {
           if areas.contains(kind) { areas.remove(kind) } else { areas.insert(kind) }
         } label: {

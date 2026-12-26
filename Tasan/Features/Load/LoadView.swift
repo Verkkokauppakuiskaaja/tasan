@@ -189,12 +189,18 @@ struct AreaEditorView: View {
   @State private var name = ""
   @State private var subjectID: UUID?
   @State private var ownerID: UUID?
+  /// Called with the new area's id after it is saved.
+  private var onSaved: (UUID) -> Void
+
+  init(onSaved: @escaping (UUID) -> Void = { _ in }) {
+    self.onSaved = onSaved
+  }
 
   var body: some View {
     let state = model.state
     NavigationStack {
       Form {
-        Picker("Tyyppi", selection: $kind) {
+        Picker("Kuvake", selection: $kind) {
           ForEach(AreaKind.allCases, id: \.self) { Label($0.title, systemImage: $0.symbolName).tag($0) }
         }
         Picker("Lapsi", selection: $subjectID) {
@@ -221,7 +227,9 @@ struct AreaEditorView: View {
           Button("Tallenna") {
             // The suggested default name is stored in Finnish, so every phone shows it in its own language.
             let stored = name == kind.title ? kind.finnishTitle : name
-            model.save(Area(kind: kind, name: stored, ownerID: ownerID, subjectMemberID: subjectID))
+            let area = Area(kind: kind, name: stored, ownerID: ownerID, subjectMemberID: subjectID)
+            model.save(area)
+            onSaved(area.id)
             dismiss()
           }
           .disabled(name.isEmpty)

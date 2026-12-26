@@ -197,6 +197,9 @@ extension AreaKind {
     case .hobbies: return AppColor.success
     case .parties: return Color(hexString: "9B51E0")
     case .holidays: return Color(hexString: "C99A1C")
+    case .home: return Color(hexString: "2F80ED")
+    case .health: return Color(hexString: "EB5757")
+    case .other: return Color(hexString: "828282")
     }
   }
 }
