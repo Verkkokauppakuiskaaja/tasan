@@ -91,6 +91,17 @@ struct TaskRow: View {
       }
     }
     .padding(.vertical, AppSpacing.xs)
+    .padding(.horizontal, tint == nil ? 0 : AppSpacing.xs)
+    .background {
+      // The responsible person's own color, so whose task it is shows at a glance.
+      if let tint {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tint.opacity(task.status == .open ? 0.14 : 0.06))
+      }
+    }
     .contentShape(Rectangle())
+  }
+
+  private var tint: Color? {
+    model.state.member(task.responsibleID).map { Color(hexString: $0.colorHex) }
   }
 }

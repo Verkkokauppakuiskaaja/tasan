@@ -188,7 +188,6 @@ struct TodayView: View {
               removing = task
             }
           }
-          if task.id != tasks.last?.id { Divider() }
         }
       }
     }
