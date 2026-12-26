@@ -68,6 +68,9 @@ struct TaskRow: View {
           if let area {
             Pill(text: area.displayName, systemImage: area.kind.symbolName, color: area.kind.color)
           }
+          if let repeatText = task.repeatText {
+            Pill(text: repeatText, systemImage: "repeat", color: AppColor.detail)
+          }
           if let back = task.temporaryReturn {
             Pill(text: String(localized: "Palaa \(state.member(back.memberID)?.name ?? "") \(DateText.dayMonth(back.day))"), systemImage: "arrow.uturn.backward", color: AppColor.detail)
           }

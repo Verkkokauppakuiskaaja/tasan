@@ -49,6 +49,9 @@ struct TaskDetailView: View {
           if let prep = task.prepDay, prep != task.eventDay {
             detailRow("hammer", "Valmistelu", prep.relativeText())
           }
+          if let repeatText = task.repeatText {
+            detailRow("repeat", "Toistuu", repeatText)
+          }
           if let reminder = task.reminderDate() {
             detailRow("bell", "Muistutus", reminder.formatted(.dateTime.day().month().hour().minute()))
           }

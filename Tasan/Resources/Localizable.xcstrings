@@ -1895,6 +1895,22 @@
         }
       }
     },
+    "Ei toistu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does not repeat"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepas inte"
+          }
+        }
+      }
+    },
     "Ei tunteja" : {
       "localizations" : {
         "en" : {
@@ -4019,6 +4035,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "När %@ får en uppgift"
+          }
+        }
+      }
+    },
+    "Kun merkitset tehtävän tehdyksi, seuraava kerta ilmestyy listalle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you mark the task done, the next one appears on the list."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När du markerar uppgiften som klar dyker nästa gång upp på listan."
           }
         }
       }
@@ -10141,6 +10173,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prenumererade kalendrar"
+          }
+        }
+      }
+    },
+    "Toisto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepning"
           }
         }
       }

@@ -338,6 +338,12 @@ public struct FamilyTask: FamilyRecord {
   public var subjectMemberID: UUID?
   /// Further members the same task is about ("Anton ja Saga"), after `subjectMemberID`. nil = none.
   public var otherSubjectIDs: [UUID]? = nil
+  /// Daily or weekly repeat: completing the task makes the next one. nil or `.once` = no repeat.
+  public var repeatRule: ChoreRepeat? = nil
+  /// ISO weekdays (1 = Monday) for a weekly repeat.
+  public var repeatWeekdays: [Int]? = nil
+  /// The copy completing this task made, so reopening can take it back.
+  public var repeatNextID: UUID? = nil
   public var eventDay: Day?
   /// Minutes after midnight; nil = all-day.
   public var eventMinutes: Int?

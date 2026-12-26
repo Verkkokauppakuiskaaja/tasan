@@ -31,6 +31,8 @@ struct TaskEditorView: View {
   @State private var location: String
   @State private var notes: String
   @State private var didSetResponsible = false
+  @State private var repeatRule: ChoreRepeat = .once
+  @State private var repeatWeekdays: [Int] = []
 
   /// `displayTitle`/`displayNotes`: a year clock task opens in the current language; saving unchanged text keeps the stored Finnish.
   init(task: FamilyTask?, displayTitle: String? = nil, displayNotes: String? = nil) {
@@ -54,6 +56,8 @@ struct TaskEditorView: View {
     _location = State(initialValue: task?.location ?? "")
     _notes = State(initialValue: displayNotes ?? task?.notes ?? "")
     _didSetResponsible = State(initialValue: task != nil)
+    _repeatRule = State(initialValue: task?.repeatRule ?? .once)
+    _repeatWeekdays = State(initialValue: task?.repeatWeekdays ?? [])
   }
 
   /// A new task prefilled from a subscribed calendar ("Tee tehtäväksi"); it keeps its link to the feed.
@@ -171,6 +175,33 @@ struct TaskEditorView: View {
           }
         }
 
+        if original?.parentTaskID == nil {
+          Section {
+            Picker("Toistuu", selection: $repeatRule) {
+              ForEach(ChoreRepeat.allCases, id: \.self) { rule in
+                Text(rule == .once ? String(localized: "Ei toistu") : rule.title).tag(rule)
+              }
+            }
+            if repeatRule == .weekly {
+              WeekdayPicker(selection: $repeatWeekdays)
+              Label(ChoreRepeat.weekdaysText(repeatWeekdays), systemImage: "repeat")
+                .font(AppTypography.headline)
+                .foregroundColor(repeatWeekdays.isEmpty ? AppColor.textSecondary : AppColor.primary)
+            }
+          } header: {
+            Text("Toisto")
+          } footer: {
+            if repeatRule != .once {
+              Text("Kun merkitset tehtävän tehdyksi, seuraava kerta ilmestyy listalle.")
+            }
+          }
+          .onChange(of: repeatRule) { _, rule in
+            if rule == .weekly, repeatWeekdays.isEmpty {
+              repeatWeekdays = [Day(date: hasEvent ? eventDate : Date()).isoWeekday()]
+            }
+          }
+        }
+
         Section {
           Toggle("Erillinen valmistelupäivä", isOn: $hasPrep)
           if hasPrep {
@@ -199,7 +230,7 @@ struct TaskEditorView: View {
         ToolbarItem(placement: .cancellationAction) { Button("Peru") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Tallenna") { save() }
-            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (repeatRule == .weekly && repeatWeekdays.isEmpty))
         }
       }
       .onAppear {
@@ -244,6 +275,16 @@ struct TaskEditorView: View {
     }
     task.prepDay = hasPrep ? Day(date: prepDate, calendar: calendar) : nil
     task.reminder = hasCustomReminder ? reminder : nil
+    task.repeatRule = repeatRule == .once ? nil : repeatRule
+    task.repeatWeekdays = repeatRule == .weekly ? repeatWeekdays.sorted() : nil
+    // A weekly task starts on its first chosen weekday: the days move forward to it.
+    if repeatRule == .weekly, !repeatWeekdays.isEmpty, let start = task.eventDay ?? task.prepDay,
+      let shift = (0..<7).first(where: { repeatWeekdays.contains(start.adding(days: $0).isoWeekday()) }), shift > 0
+    {
+      task.eventDay = task.eventDay?.adding(days: shift)
+      task.prepDay = task.prepDay?.adding(days: shift)
+      task.reminder = task.reminder.flatMap { calendar.date(byAdding: .day, value: shift, to: $0) }
+    }
     if let original, notes == (model.state.displayNotes(of: original) ?? "") {
       task.notes = original.notes
     } else {

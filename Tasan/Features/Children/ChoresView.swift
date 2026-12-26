@@ -42,6 +42,17 @@ extension Chore {
   }
 }
 
+extension FamilyTask {
+  /// "Joka päivä", "Joka sunnuntai"; nil when the task does not repeat.
+  var repeatText: String? {
+    switch repeatRule ?? .once {
+    case .once: return nil
+    case .daily: return ChoreRepeat.daily.title
+    case .weekly: return ChoreRepeat.weekdaysText(repeatWeekdays ?? [])
+    }
+  }
+}
+
 /// On the Lists tab: the children's chores and how this week has gone.
 struct ChoresCard: View {
   @Environment(AppModel.self) private var model

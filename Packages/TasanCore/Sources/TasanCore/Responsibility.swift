@@ -227,6 +227,7 @@ public extension FamilyState {
     task.completedAt = now
     task.completedByID = actorID
     task.temporaryReturn = nil
+    makeNextRepeat(of: &task, now: now)
     save(task, now: now)
     save(HistoryEntry(subject: .task(taskID), kind: .completed, actorID: actorID, date: now), now: now)
     if let pending = pendingTransfer(for: .task(taskID)) {
@@ -239,6 +240,7 @@ public extension FamilyState {
     task.status = .open
     task.completedAt = nil
     task.completedByID = nil
+    takeBackNextRepeat(of: &task)
     save(task, now: now)
     save(HistoryEntry(subject: .task(taskID), kind: .reopened, actorID: actorID, date: now), now: now)
   }
@@ -246,6 +248,7 @@ public extension FamilyState {
   mutating func skip(_ taskID: UUID, actorID: UUID, now: Date = Date()) throws {
     guard var task = task(taskID) else { throw ResponsibilityError.notFound }
     task.status = .skipped
+    makeNextRepeat(of: &task, now: now)
     save(task, now: now)
     save(HistoryEntry(subject: .task(taskID), kind: .completed, actorID: actorID, note: HistoryEntry.skippedNote, date: now), now: now)
   }

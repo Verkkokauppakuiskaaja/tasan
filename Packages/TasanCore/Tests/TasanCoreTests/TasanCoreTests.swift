@@ -771,3 +771,36 @@ final class SeveralSubjectsTests: XCTestCase {
     XCTAssertNil(task.otherSubjectIDs)
   }
 }
+
+final class TaskRepeatTests: XCTestCase {
+  func testCompletingAWeeklyTaskMakesTheNextOneAndReopeningTakesItBack() throws {
+    let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    var state = FamilyState.newFamily(name: "Testi", admin: mom)
+    // Sunday 3.1.2027, prepared on Friday; done late on Tuesday 5.1.
+    var task = FamilyTask(title: "Vie roskat", responsibleID: mom.id, eventDay: Day(2027, 1, 3), prepDay: Day(2027, 1, 1))
+    task.repeatRule = .weekly
+    task.repeatWeekdays = [7]
+    state.save(task)
+    let tuesday = Day(2027, 1, 5).date(minutes: 12 * 60)
+    try state.complete(task.id, actorID: mom.id, now: tuesday)
+    let next = try XCTUnwrap(state.task(state.task(task.id)?.repeatNextID))
+    XCTAssertEqual(next.eventDay, Day(2027, 1, 10))
+    XCTAssertEqual(next.prepDay, Day(2027, 1, 8))
+    XCTAssertEqual(next.status, .open)
+    XCTAssertEqual(next.repeatWeekdays, [7])
+    try state.reopen(task.id, actorID: mom.id, now: tuesday)
+    XCTAssertNil(state.task(next.id))
+    XCTAssertEqual(state.tasks.filter { $0.title == "Vie roskat" }.count, 1)
+  }
+
+  func testDailyTaskWithoutDayGetsTomorrow() throws {
+    let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    var state = FamilyState.newFamily(name: "Testi", admin: mom)
+    var task = FamilyTask(title: "Rautatabletti", responsibleID: mom.id)
+    task.repeatRule = .daily
+    state.save(task)
+    let now = Day(2027, 1, 5).date(minutes: 8 * 60)
+    try state.complete(task.id, actorID: mom.id, now: now)
+    XCTAssertEqual(state.task(state.task(task.id)?.repeatNextID)?.prepDay, Day(2027, 1, 6))
+  }
+}
