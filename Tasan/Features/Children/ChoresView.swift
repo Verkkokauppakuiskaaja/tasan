@@ -353,3 +353,43 @@ struct ChildShareToggles: View {
     }
   }
 }
+
+
+/// On the parents' Today view: chores a child has left undone past their time. The child saw them first.
+struct ChoreAlertSection: View {
+  @Environment(AppModel.self) private var model
+  let items: [ChoreEscalation]
+
+  var body: some View {
+    let state = model.state
+    SectionHeader(title: String(localized: "Lapsilta jäi tekemättä"), subtitle: String(localized: "Lapsi näki nämä ensin omalla puhelimellaan"))
+    Card {
+      ForEach(items) { item in
+        HStack(alignment: .top, spacing: AppSpacing.sm) {
+          MemberAvatar(member: state.member(item.occurrence.memberID), size: 34)
+          VStack(alignment: .leading, spacing: AppSpacing.xxs) {
+            Text(item.occurrence.chore.title)
+              .font(AppTypography.bodyMedium)
+              .foregroundColor(AppColor.textPrimary)
+              .multilineTextAlignment(.leading)
+            Text(verbatim: "\(state.member(item.occurrence.memberID)?.name ?? "") · \(item.occurrence.day.relativeText())")
+              .font(AppTypography.caption)
+              .foregroundColor(AppColor.detail)
+          }
+          Spacer(minLength: 0)
+          Button {
+            model.toggle(item.occurrence)
+          } label: {
+            Image(systemName: "checkmark.circle")
+              .font(.system(size: 26))
+              .foregroundColor(AppColor.success)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(Text("Merkitse tehdyksi"))
+        }
+        .padding(.vertical, AppSpacing.xxs)
+        if item.id != items.last?.id { Divider() }
+      }
+    }
+  }
+}

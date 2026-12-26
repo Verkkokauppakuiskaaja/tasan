@@ -130,7 +130,7 @@ public struct ChoreOccurrence: Equatable, Identifiable, Sendable {
   public var memberID: UUID
   public var day: Day
   public var isDone: Bool
-  /// A one-off chore whose day has passed and that is still not done.
+  /// A day that has passed and the chore is still not done (a one-off, or a weekly chore's last day).
   public var isLate: Bool
 
   public var id: String { "\(chore.id)|\(memberID)|\(day)" }
@@ -157,7 +157,9 @@ public extension FamilyState {
   /*
    * A child's chores for `day`: what occurs that day, and one-off
    * chores from the past week that are still not done, so a missed
-   * one does not just vanish. Not done first, then by title.
+   * one does not just vanish. A weekly chore missed on its last day
+   * stays on the list too, until it is done or its next day comes.
+   * Not done first, late before today's, then by title.
    */
   func choreOccurrences(for memberID: UUID, on day: Day, lateDays: Int = 7) -> [ChoreOccurrence] {
     var result: [ChoreOccurrence] = []
@@ -170,6 +172,11 @@ public extension FamilyState {
         !isChoreDone(chore.id, by: memberID, on: chore.day)
       {
         result.append(ChoreOccurrence(chore: chore, memberID: memberID, day: chore.day, isDone: false, isLate: true))
+      } else if chore.repeatRule == .weekly,
+        let last = (1..<7).lazy.map({ day.adding(days: -$0) }).first(where: { chore.occurs(on: $0) }),
+        !isChoreDone(chore.id, by: memberID, on: last)
+      {
+        result.append(ChoreOccurrence(chore: chore, memberID: memberID, day: last, isDone: false, isLate: true))
       }
     }
     return result.sorted {
@@ -387,5 +394,65 @@ public struct ChildReminder: Equatable, Sendable {
       }
     }
     return Array(result.sorted { $0.fireAt < $1.fireAt }.prefix(limit))
+  }
+}
+
+// MARK: - Telling the parents
+
+/*
+ * An undone chore is the child's first: it sits at the top of the
+ * child's own list and the child's phone reminds about it. Only
+ * when it is still undone two hours after the reminder time (18:00
+ * for a chore without one) do the parents hear of it, on their
+ * Today view and with one notification. Late ones stay there for a
+ * week or until someone ticks them.
+ */
+public struct ChoreEscalation: Equatable, Identifiable, Sendable {
+  public var occurrence: ChoreOccurrence
+  /// When the parents are told.
+  public var at: Date
+
+  public var id: String { occurrence.id }
+
+  public static let delayMinutes = 120
+  public static let defaultDueMinutes = 18 * 60
+
+  public static func time(for chore: Chore, on day: Day, calendar: Calendar = .finnish) -> Date {
+    day.date(minutes: min((chore.remindMinutes ?? defaultDueMinutes) + delayMinutes, 23 * 60 + 59), calendar: calendar)
+  }
+
+  /// Every undone chore occurrence from `from` to `to`, children in family order, oldest first.
+  static func undone(in state: FamilyState, from: Day, to: Day, calendar: Calendar) -> [ChoreEscalation] {
+    var result: [ChoreEscalation] = []
+    for child in state.children {
+      var day = from
+      while day <= to {
+        for chore in state.chores where chore.isAssigned(to: child.id) && chore.occurs(on: day, calendar: calendar)
+          && !state.isChoreDone(chore.id, by: child.id, on: day)
+        {
+          let occurrence = ChoreOccurrence(chore: chore, memberID: child.id, day: day, isDone: false, isLate: true)
+          result.append(ChoreEscalation(occurrence: occurrence, at: time(for: chore, on: day, calendar: calendar)))
+        }
+        day = day.adding(days: 1)
+      }
+    }
+    return result
+  }
+
+  /// What the parents see now: undone chores whose time has passed, from the past week.
+  public static func overdue(in state: FamilyState, now: Date = Date(), days: Int = 7, calendar: Calendar = .finnish) -> [ChoreEscalation] {
+    let today = Day(date: now, calendar: calendar)
+    return undone(in: state, from: today.adding(days: -days), to: today, calendar: calendar).filter { $0.at <= now }
+  }
+
+  /// The parents' coming notifications. Replanning after each tick drops the ones done in time.
+  public static func upcoming(in state: FamilyState, now: Date = Date(), days: Int = 2, limit: Int = 6, calendar: Calendar = .finnish) -> [ChoreEscalation] {
+    let today = Day(date: now, calendar: calendar)
+    return Array(
+      undone(in: state, from: today, to: today.adding(days: days), calendar: calendar)
+        .filter { $0.at > now }
+        .sorted { $0.at < $1.at }
+        .prefix(limit)
+    )
   }
 }

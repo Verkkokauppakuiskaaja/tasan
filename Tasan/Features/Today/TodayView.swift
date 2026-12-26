@@ -50,6 +50,11 @@ struct TodayView: View {
             FollowUpSection(items: followUps)
           }
 
+          let lateChores = ChoreEscalation.overdue(in: model.state)
+          if !lateChores.isEmpty {
+            ChoreAlertSection(items: lateChores)
+          }
+
           SuggestionsSection()
 
           if !model.state.children.isEmpty {

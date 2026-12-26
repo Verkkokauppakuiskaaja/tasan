@@ -545,6 +545,22 @@
         }
       }
     },
+    "%@: jäi tekemättä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: not done"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: inte gjort"
+          }
+        }
+      }
+    },
     "%lld avointa tehtävää odottaa ottajaa" : {
       "localizations" : {
         "en" : {
@@ -4707,6 +4723,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barnet ser listan på sin egen telefon och kan bocka av packade saker. Syskonens egna saker syns inte för hen."
+          }
+        }
+      }
+    },
+    "Lapsi näki nämä ensin omalla puhelimellaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child saw these first on their own phone"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnet såg dessa först i sin egen telefon"
+          }
+        }
+      }
+    },
+    "Lapsilta jäi tekemättä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left undone by the children"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnen har inte gjort"
           }
         }
       }
