@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftUI
 import TasanCore
 
@@ -315,6 +316,8 @@ struct MemberEditorView: View {
   @State private var birthday: Date
   @State private var hobbies: String
   @State private var isConfirmingDelete = false
+  @State private var share: CKShare?
+  @State private var isPreparingInvite = false
   let isNew: Bool
 
   init(member: Member, isNew: Bool) {
@@ -364,6 +367,9 @@ struct MemberEditorView: View {
             TextField("Luokka tai ryhmä", text: optional(\.schoolClass))
             TextField("Harrastukset pilkulla erotettuna", text: $hobbies)
           }
+          if !isNew {
+            childInviteSection
+          }
         }
         if !isNew && member.id != model.meID && member.role != .adminAdult {
           Section {
@@ -392,6 +398,43 @@ struct MemberEditorView: View {
           dismiss()
         }
       }
+    }
+  }
+
+  /// The child's own phone: invite them to the family share, where they pick this profile.
+  @ViewBuilder
+  private var childInviteSection: some View {
+    Section {
+      if member.cloudUserID != nil {
+        Label("\(member.name) on liittynyt omalla puhelimellaan", systemImage: "checkmark.circle.fill")
+          .foregroundColor(AppColor.success)
+      } else if model.isOwner {
+        Button {
+          isPreparingInvite = true
+          Task {
+            do {
+              share = try await model.invitationShare()
+            } catch {
+              model.errorMessage = String(localized: "Kutsua ei voitu luoda: \(error.localizedDescription). Tarkista, että olet kirjautunut iCloudiin.")
+            }
+            isPreparingInvite = false
+          }
+        } label: {
+          Label(isPreparingInvite ? String(localized: "Valmistellaan…") : String(localized: "Kutsu \(member.name) Tasaniin"), systemImage: "person.badge.plus")
+        }
+        .disabled(isPreparingInvite)
+      } else {
+        Text("Perheen perustaja voi kutsua lapsen omasta puhelimestaan.")
+          .foregroundColor(AppColor.textSecondary)
+      }
+    } header: {
+      Text("Lasten oma näkymä")
+    } footer: {
+      Text("Lähetä kutsu lapsen Apple ID:hen. Kun lapsi avaa linkin omassa puhelimessaan, hän valitsee Olen \(member.name). Lapsi näkee omat kotityönsä, läksynsä ja hänelle jaetut pakkauslistat.")
+    }
+    .sheet(item: Binding(get: { share.map(IdentifiedShare.init) }, set: { share = $0?.share })) { item in
+      CloudSharingView(share: item.share, container: model.sync.container)
+        .ignoresSafeArea()
     }
   }
 

@@ -10,6 +10,8 @@ struct RootView: View {
     Group {
       if model.isJoiningFamily {
         JoinFamilyView()
+      } else if model.hasFamily && model.isChild {
+        ChildHomeView()
       } else if model.hasFamily {
         MainTabView()
       } else {

@@ -95,6 +95,8 @@ public struct FamilyList: FamilyRecord {
   /// The built-in template the list came from, so its texts can be shown translated.
   public var templateKey: String?
   public var pinned: Bool
+  /// The children who see the list in their own view, e.g. a trip packing list. nil = adults only.
+  public var sharedWithIDs: [UUID]?
   public var createdByID: UUID?
   public var createdAt: Date
   public var modifiedAt: Date
@@ -109,6 +111,7 @@ public struct FamilyList: FamilyRecord {
     keywords: [String] = [],
     templateKey: String? = nil,
     pinned: Bool = false,
+    sharedWithIDs: [UUID]? = nil,
     createdByID: UUID? = nil,
     createdAt: Date = Date(),
     modifiedAt: Date = Date()
@@ -122,6 +125,7 @@ public struct FamilyList: FamilyRecord {
     self.keywords = keywords
     self.templateKey = templateKey
     self.pinned = pinned
+    self.sharedWithIDs = sharedWithIDs
     self.createdByID = createdByID
     self.createdAt = createdAt
     self.modifiedAt = modifiedAt

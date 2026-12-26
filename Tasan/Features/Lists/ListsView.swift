@@ -58,6 +58,9 @@ struct ListsView: View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
           header
           shoppingCard
+          if !model.state.children.isEmpty {
+            ChoresCard()
+          }
 
           ForEach(sectionKinds, id: \.self) { kind in
             let lists = model.state.lists(of: kind)

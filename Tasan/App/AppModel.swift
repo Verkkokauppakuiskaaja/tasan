@@ -154,7 +154,7 @@ final class AppModel {
 
   func becameActive() {
     runDailyMaintenanceIfNeeded()
-    if hasFamily && !HomeworkInbox.isEmpty { openHomework(importing: true) }
+    if hasFamily && !isChild && !HomeworkInbox.isEmpty { openHomework(importing: true) }
     finishStaleShoppingTrips()
     Task {
       // Summaries are planned two weeks ahead; opening the app keeps the window moving.
@@ -168,7 +168,8 @@ final class AppModel {
   }
 
   private func runDailyMaintenanceIfNeeded() {
-    guard hasFamily else { return }
+    // The adults' phones look after the family's data; a child's phone only shows it.
+    guard hasFamily, !isChild else { return }
     let today = Day.today()
     guard DeviceSettings.lastMaintenanceDay != today.description else { return }
     DeviceSettings.lastMaintenanceDay = today.description
@@ -177,6 +178,8 @@ final class AppModel {
       state.runDailyMaintenance(today: today, actorID: nil)
       for item in HomeworkRules.expired(in: state, today: today) { state.delete(Homework.self, id: item.id) }
       state.removeOldSuggestions(today: today)
+      for check in state.expiredChoreChecks(today: today) { state.delete(ChoreCheck.self, id: check.id) }
+      for chore in state.expiredChores(today: today) { state.deleteChore(chore.id) }
     }
   }
 
@@ -218,6 +221,16 @@ final class AppModel {
 
   /// Reminders, summaries and the badge from the current data and this phone's settings.
   func refreshNotifications() async {
+    if isChild {
+      // A child's phone reminds only about the child's own chores and homework.
+      await notifications.rescheduleHomeworkChecks(state: state, me: nil, settings: homeworkCheck)
+      await notifications.rescheduleReminders(state: state, me: nil, settings: reminderSettings)
+      await notifications.scheduleMeetingReminders(family: nil)
+      await notifications.rescheduleChildReminders(state: state, childID: meID, homework: homeworkCheck)
+      notifications.updateBadge(count: childAgenda.openChores)
+      return
+    }
+    await notifications.rescheduleChildReminders(state: state, childID: nil, homework: homeworkCheck)
     // The homework checks go first, so the reminders can leave room for them under iOS's limit.
     let homework = await notifications.rescheduleHomeworkChecks(state: state, me: meID, settings: homeworkCheck)
     await notifications.rescheduleReminders(state: state, me: meID, settings: reminderSettings, reserved: homework)
@@ -330,7 +343,8 @@ final class AppModel {
       commit { state in
         var member = state.member(memberID) ?? Member(name: newName ?? String(localized: "Aikuinen"), colorHex: color, role: .adult)
         member.cloudUserID = cloudID
-        if !member.role.isAdult { member.role = .adult }
+        // A child who picks their own profile stays a child and gets the children's view.
+        if !member.role.isAdult && member.role != .child && member.role != .teen { member.role = .adult }
         state.save(member)
       }
       let id = memberID ?? state.members.last { $0.cloudUserID == cloudID }?.id

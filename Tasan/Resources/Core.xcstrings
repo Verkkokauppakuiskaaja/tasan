@@ -3671,6 +3671,40 @@
         }
       }
     },
+    "Valitse ainakin yksi lapsi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one child."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj minst ett barn."
+          }
+        }
+      }
+    },
+    "Valitse ainakin yksi viikonpäivä." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one weekday."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj minst en veckodag."
+          }
+        }
+      }
+    },
     "Valmentaja tai ohjaaja" : {
       "extractionState" : "manual",
       "localizations" : {

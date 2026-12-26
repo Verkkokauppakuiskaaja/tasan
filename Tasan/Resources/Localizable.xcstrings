@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "fi",
   "strings" : {
+    "%@ KOE · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ EXAM · %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ PROV · %@"
+          }
+        }
+      }
+    },
     "%@ KOE · %@%@" : {
       "localizations" : {
         "en" : {
@@ -61,6 +77,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ öppnade den igen"
+          }
+        }
+      }
+    },
+    "%@ ei ole vielä liittynyt omalla puhelimellaan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasn't joined on their own phone yet."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har inte gått med på sin egen telefon ännu."
           }
         }
       }
@@ -205,6 +237,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ skapade den, ansvarig: %2$@"
+          }
+        }
+      }
+    },
+    "%@ on liittynyt omalla puhelimellaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has joined on their own phone"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har gått med på sin egen telefon"
           }
         }
       }
@@ -661,6 +709,22 @@
         }
       }
     },
+    "%lld kotityötä tekemättä tänään." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld chores left to do today."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sysslor kvar att göra i dag."
+          }
+        }
+      }
+    },
     "%lld kpl" : {
       "localizations" : {
         "en" : {
@@ -1047,6 +1111,22 @@
         }
       }
     },
+    "%lld/%lld valmiina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld ready"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/%lld klara"
+          }
+        }
+      }
+    },
     "+ %lld muuta" : {
       "localizations" : {
         "en" : {
@@ -1175,6 +1255,22 @@
         }
       }
     },
+    "Alkaen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starting"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från och med"
+          }
+        }
+      }
+    },
     "Aloita palaveri" : {
       "localizations" : {
         "en" : {
@@ -1219,6 +1315,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Börja från en mall"
+          }
+        }
+      }
+    },
+    "Anna lapsille kotitöitä. Ne näkyvät lapsen omassa näkymässä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Give the children chores. They show up in the child's own view."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ge barnen sysslor. De syns i barnets egen vy."
           }
         }
       }
@@ -1495,6 +1607,38 @@
         }
       }
     },
+    "Ei kotitöitä tänään." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No chores today."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga sysslor i dag."
+          }
+        }
+      }
+    },
+    "Ei kotitöitä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No chores."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga sysslor."
+          }
+        }
+      }
+    },
     "Ei kukaan vielä" : {
       "localizations" : {
         "en" : {
@@ -1507,6 +1651,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen än"
+          }
+        }
+      }
+    },
+    "Ei lapsia" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No children"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga barn"
           }
         }
       }
@@ -1863,6 +2023,22 @@
         }
       }
     },
+    "Esimerkiksi retken tai pelireissun pakkauslista: lapsi näkee sen omalla puhelimellaan ja merkitsee itse, mitä on pakannut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example a packing list for a trip or an away game: the child sees it on their own phone and ticks what they have packed."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Till exempel en packlista för en utflykt eller en bortamatch: barnet ser den på sin egen telefon och bockar själv av det hen har packat."
+          }
+        }
+      }
+    },
     "Esimerkiksi ”Pähkinäallergia” tai ”Kasvisruoka arkisin”. Tasan! ottaa nämä huomioon ehdotuksissa ja ohjeissa." : {
       "localizations" : {
         "en" : {
@@ -2067,6 +2243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hobbyer, åtskilda med kommatecken"
+          }
+        }
+      }
+    },
+    "Hei %@!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi %@!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hej %@!"
           }
         }
       }
@@ -2471,6 +2663,38 @@
         }
       }
     },
+    "Joka päivä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje dag"
+          }
+        }
+      }
+    },
+    "Jokainen valittu lapsi tekee ja merkitsee tämän omanaan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each chosen child does this and marks it done for themselves."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje valt barn gör detta och markerar det som sitt eget."
+          }
+        }
+      }
+    },
     "Jokaiselle tulee omat vaatteet ja tavarat listalle." : {
       "localizations" : {
         "en" : {
@@ -2535,6 +2759,22 @@
         }
       }
     },
+    "Jäi tekemättä %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done on %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blev ogjord %@"
+          }
+        }
+      }
+    },
     "Kaikki" : {
       "localizations" : {
         "en" : {
@@ -2579,6 +2819,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allt packat!"
+          }
+        }
+      }
+    },
+    "Kaikki tämän päivän kotityöt tehty. Hienoa!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All of today's chores are done. Great job!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla dagens sysslor är klara. Bra jobbat!"
+          }
+        }
+      }
+    },
+    "Kaikki valmiina!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All ready!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allt klart!"
           }
         }
       }
@@ -2803,6 +3075,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skostorlek, t.ex. 31"
+          }
+        }
+      }
+    },
+    "Kerran" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gång"
           }
         }
       }
@@ -3351,6 +3639,54 @@
         }
       }
     },
+    "Kotityöt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chores"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sysslor"
+          }
+        }
+      }
+    },
+    "Kotityöt näkyvät lapsen omassa Tasan!-näkymässä, ja lapsi merkitsee ne itse tehdyiksi. Kutsu lapsi asetuksista lapsen kohdalta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chores show up in the child's own Tasan! view, and the child marks them done. Invite a child in Settings, under the child's name."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sysslorna syns i barnets egen Tasan!-vy och barnet markerar dem själv som klara. Bjud in barnet i Inställningar, under barnets namn."
+          }
+        }
+      }
+    },
+    "Kotitöistä tulee muistutus siihen aikaan, jonka vanhempi valitsi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chore reminders come at the time a parent chose."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminnelser om sysslor kommer vid den tid som en förälder valde."
+          }
+        }
+      }
+    },
     "Koulu ja harrastukset" : {
       "localizations" : {
         "en" : {
@@ -3655,6 +3991,22 @@
         }
       }
     },
+    "Kun vanhempi antaa sinulle kotityön, se näkyy tässä." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a parent gives you a chore, it shows up here."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en förälder ger dig en syssla syns den här."
+          }
+        }
+      }
+    },
     "Kuorma näkyväksi" : {
       "localizations" : {
         "en" : {
@@ -3699,6 +4051,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bjud in"
+          }
+        }
+      }
+    },
+    "Kutsu %@ Tasaniin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite %@ to Tasan!"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bjud in %@ till Tasan!"
           }
         }
       }
@@ -4263,6 +4631,22 @@
         }
       }
     },
+    "Lapsi näkee listan omalla puhelimellaan ja voi merkitä tavarat pakatuiksi. Sisaruksen omat tavarat eivät näy hänelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child sees the list on their own phone and can tick things as packed. A sibling's own items are not shown to them."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnet ser listan på sin egen telefon och kan bocka av packade saker. Syskonens egna saker syns inte för hen."
+          }
+        }
+      }
+    },
     "Lapsittain" : {
       "localizations" : {
         "en" : {
@@ -4275,6 +4659,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Per barn"
+          }
+        }
+      }
+    },
+    "Lasten kotityöt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Children's chores"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnens sysslor"
+          }
+        }
+      }
+    },
+    "Lasten oma näkymä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The children's own view"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnens egen vy"
+          }
+        }
+      }
+    },
+    "Lasten oma näkymä: kotityöt, läksyt ja pakkauslistat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The children's own view: chores, homework and packing lists"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnens egen vy: sysslor, läxor och packlistor"
           }
         }
       }
@@ -4595,6 +5027,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till ett barn"
+          }
+        }
+      }
+    },
+    "Lisää lapsi asetuksista." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a child in Settings."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till ett barn i Inställningar."
           }
         }
       }
@@ -5111,6 +5559,22 @@
         }
       }
     },
+    "Lähetä kutsu lapsen Apple ID:hen. Kun lapsi avaa linkin omassa puhelimessaan, hän valitsee Olen %@. Lapsi näkee omat kotityönsä, läksynsä ja hänelle jaetut pakkauslistat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send the invitation to the child's Apple ID. When the child opens the link on their own phone, they choose I'm %@. The child sees their own chores, homework and the packing lists shared with them."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skicka inbjudan till barnets Apple-ID. När barnet öppnar länken på sin egen telefon väljer hen Jag är %@. Barnet ser sina egna sysslor, läxor och packlistor som delats med hen."
+          }
+        }
+      }
+    },
     "Lähetä pyyntö" : {
       "localizations" : {
         "en" : {
@@ -5203,6 +5667,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läxhjälpen är ett förslag från AI. Den ser inte läroboken eller lärarens instruktioner, så kontrollera detaljerna i boken."
+          }
+        }
+      }
+    },
+    "Läksymuistutus iltapäivällä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homework reminder in the afternoon"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läxpåminnelse på eftermiddagen"
           }
         }
       }
@@ -5601,6 +6081,22 @@
         }
       }
     },
+    "Muista tämä tänään. Merkitse tehdyksi Tasanissa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember to do this today. Mark it done in Tasan!."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kom ihåg det här i dag. Markera det som klart i Tasan!."
+          }
+        }
+      }
+    },
     "Muistettavaa lapsittain" : {
       "localizations" : {
         "en" : {
@@ -5741,6 +6237,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Påminnelse före händelser"
+          }
+        }
+      }
+    },
+    "Muistutus lapsen puhelimeen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder on the child's phone"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Påminnelse på barnets telefon"
           }
         }
       }
@@ -6097,6 +6609,22 @@
         }
       }
     },
+    "Näkyy lapselle: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible to: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syns för: %@"
+          }
+        }
+      }
+    },
     "Näytä" : {
       "localizations" : {
         "en" : {
@@ -6109,6 +6637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Visa"
+          }
+        }
+      }
+    },
+    "Näytä lasten omassa näkymässä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in the children's own view"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa i barnens egen vy"
           }
         }
       }
@@ -6333,6 +6877,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoppades över. Återställ"
+          }
+        }
+      }
+    },
+    "Ohje lapselle (valinnainen)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note for the child (optional)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anvisning till barnet (valfritt)"
           }
         }
       }
@@ -6833,6 +7393,22 @@
         }
       }
     },
+    "Pakkauslistat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packing lists"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packlistor"
+          }
+        }
+      }
+    },
     "Palaa %@ %@" : {
       "localizations" : {
         "en" : {
@@ -7121,6 +7697,22 @@
         }
       }
     },
+    "Perheen perustaja voi kutsua lapsen omasta puhelimestaan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person who created the family can invite the child from their phone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den som skapade familjen kan bjuda in barnet från sin telefon."
+          }
+        }
+      }
+    },
     "Perheen tiedot poistetaan iCloudista molemmilta aikuisilta." : {
       "localizations" : {
         "en" : {
@@ -7309,6 +7901,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort medlemmen"
+          }
+        }
+      }
+    },
+    "Poista kotityö" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete chore"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort syssla"
           }
         }
       }
@@ -7821,6 +8429,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tillåt mikrofonen och taligenkänning i Inställningar för att kunna diktera."
+          }
+        }
+      }
+    },
+    "Salli muistutukset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow reminders"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt påminnelser"
           }
         }
       }
@@ -9025,6 +9649,54 @@
         }
       }
     },
+    "Tauko" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paus"
+          }
+        }
+      }
+    },
+    "Tauolla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausad"
+          }
+        }
+      }
+    },
+    "Tauolla oleva kotityö ei näy lapselle, mutta pysyy tallessa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A paused chore is hidden from the child but kept."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausad syssla syns inte för barnet men sparas."
+          }
+        }
+      }
+    },
     "Tee avoimeksi" : {
       "localizations" : {
         "en" : {
@@ -9313,6 +9985,22 @@
         }
       }
     },
+    "Tiettyinä päivinä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On certain days"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vissa dagar"
+          }
+        }
+      }
+    },
     "Tilaa kalenteri" : {
       "localizations" : {
         "en" : {
@@ -9357,6 +10045,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prenumererade kalendrar"
+          }
+        }
+      }
+    },
+    "Toistuu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeats"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepas"
           }
         }
       }
@@ -9521,6 +10225,22 @@
         }
       }
     },
+    "Tällä viikolla %lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week %lld/%lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här veckan %lld/%lld"
+          }
+        }
+      }
+    },
     "Tämä puhelin kuuluu jo perheeseen. Poistu ensin nykyisestä perheestä asetuksissa." : {
       "localizations" : {
         "en" : {
@@ -9617,6 +10337,22 @@
         }
       }
     },
+    "Usealle lapselle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For several children"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För flera barn"
+          }
+        }
+      }
+    },
     "Uudet tehtävät menevät omistajalle" : {
       "localizations" : {
         "en" : {
@@ -9645,6 +10381,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ny vuxen"
+          }
+        }
+      }
+    },
+    "Uusi kotityö" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New chore"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ny syssla"
           }
         }
       }
@@ -10171,6 +10923,22 @@
         }
       }
     },
+    "Vanhempi lisää listalle tavarat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A parent adds the things to the list."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En förälder lägger till sakerna på listan."
+          }
+        }
+      }
+    },
     "Vapaaehtoinen" : {
       "localizations" : {
         "en" : {
@@ -10183,6 +10951,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Frivilligt"
+          }
+        }
+      }
+    },
+    "Vapaapäivä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day off"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ledig dag"
           }
         }
       }
@@ -11047,6 +11831,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "t.ex. Lisa"
+          }
+        }
+      }
+    },
+    "esim. Vie roskat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. Take out the trash"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "t.ex. Gå ut med soporna"
           }
         }
       }
