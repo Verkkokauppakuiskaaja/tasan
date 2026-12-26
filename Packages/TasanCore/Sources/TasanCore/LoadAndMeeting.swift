@@ -225,8 +225,10 @@ public struct MeetingAgenda: Equatable, Sendable {
     var byChild: [UUID: [FamilyTask]] = [:]
     var family: [FamilyTask] = []
     for task in upcoming where task.parentTaskID == nil {
-      if let child = Self.child(of: task, in: state), childIDs.contains(child) {
-        byChild[child, default: []].append(task)
+      // A task about several children ("Anton ja Saga") is listed under each of them.
+      let ids = Self.children(of: task, in: state).filter(childIDs.contains)
+      if !ids.isEmpty {
+        for child in ids { byChild[child, default: []].append(task) }
       } else {
         family.append(task)
       }
@@ -247,6 +249,12 @@ public struct MeetingAgenda: Equatable, Sendable {
   /// The member a task is about: its own subject, otherwise its area's.
   public static func child(of task: FamilyTask, in state: FamilyState) -> UUID? {
     task.subjectMemberID ?? state.area(task.areaID)?.subjectMemberID
+  }
+
+  /// Everyone a task is about: its own subjects, otherwise its area's.
+  public static func children(of task: FamilyTask, in state: FamilyState) -> [UUID] {
+    let own = task.subjectIDs
+    return own.isEmpty ? [state.area(task.areaID)?.subjectMemberID].compactMap { $0 } : own
   }
 
   /// The day a child cares about: when the thing happens, not when an adult prepares it.

@@ -484,9 +484,9 @@ final class AppModel {
 
   func delete(_ member: Member) {
     commit { state in
-      for var task in state.tasks where task.responsibleID == member.id || task.subjectMemberID == member.id {
+      for var task in state.tasks where task.responsibleID == member.id || task.subjectIDs.contains(member.id) {
         if task.responsibleID == member.id { task.responsibleID = nil }
-        if task.subjectMemberID == member.id { task.subjectMemberID = nil }
+        task.subjectIDs.removeAll { $0 == member.id }
         state.save(task)
       }
       if state.timetable(for: member.id) != nil { state.delete(Timetable.self, id: member.id) }

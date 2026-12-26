@@ -106,3 +106,10 @@ public extension FamilyState {
     return template.displayNotes
   }
 }
+
+public extension FamilyState {
+  /// The names of everyone a task is about, in order. Empty = the whole family.
+  func subjectNames(of task: FamilyTask) -> [String] {
+    task.subjectIDs.compactMap { member($0)?.name }
+  }
+}

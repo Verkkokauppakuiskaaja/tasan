@@ -336,6 +336,8 @@ public struct FamilyTask: FamilyRecord {
   public var responsibleID: UUID?
   /// The child or member the task is about, if any.
   public var subjectMemberID: UUID?
+  /// Further members the same task is about ("Anton ja Saga"), after `subjectMemberID`. nil = none.
+  public var otherSubjectIDs: [UUID]? = nil
   public var eventDay: Day?
   /// Minutes after midnight; nil = all-day.
   public var eventMinutes: Int?
@@ -622,5 +624,17 @@ public struct SharedBusy: FamilyRecord {
 
   public var busyIntervals: [BusyInterval] {
     blocks.filter { !$0.isAllDay }.map { BusyInterval(memberID: id, start: $0.start, end: $0.end, title: $0.title) }
+  }
+}
+
+public extension FamilyTask {
+  /// Everyone the task is about, first `subjectMemberID`; empty = the whole family.
+  var subjectIDs: [UUID] {
+    get { [subjectMemberID].compactMap { $0 } + (otherSubjectIDs ?? []) }
+    set {
+      let ids = newValue.reduce(into: [UUID]()) { if !$0.contains($1) { $0.append($1) } }
+      subjectMemberID = ids.first
+      otherSubjectIDs = ids.count > 1 ? Array(ids.dropFirst()) : nil
+    }
   }
 }

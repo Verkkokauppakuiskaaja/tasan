@@ -756,3 +756,18 @@ final class AreaKindTests: XCTestCase {
     XCTAssertEqual(Set(state.areas.map(\.kind)), Set(AreaKind.yearClockKinds))
   }
 }
+
+final class SeveralSubjectsTests: XCTestCase {
+  func testSubjectIDsKeepOrderDropDuplicatesAndSurviveCoding() throws {
+    let anton = UUID(), saga = UUID()
+    var task = FamilyTask(title: "Pikkus bur")
+    task.subjectIDs = [anton, saga, anton]
+    XCTAssertEqual(task.subjectMemberID, anton)
+    XCTAssertEqual(task.otherSubjectIDs, [saga])
+    let decoded = try JSONDecoder().decode(FamilyTask.self, from: JSONEncoder().encode(task))
+    XCTAssertEqual(decoded.subjectIDs, [anton, saga])
+    task.subjectIDs = []
+    XCTAssertNil(task.subjectMemberID)
+    XCTAssertNil(task.otherSubjectIDs)
+  }
+}

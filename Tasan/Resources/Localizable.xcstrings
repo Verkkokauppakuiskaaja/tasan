@@ -10769,6 +10769,22 @@
         }
       }
     },
+    "Valitse yksi tai useampi lapsi. Tehtävä on yksi yhteinen, ja vastuuhenkilö merkitsee sen tehdyksi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one or more children. It is one shared task, and the responsible person marks it done."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj ett eller flera barn. Uppgiften är gemensam, och den ansvariga markerar den som klar."
+          }
+        }
+      }
+    },
     "Valitse, mistä vuosikello muistuttaa. Mallit voi muokata myöhemmin." : {
       "localizations" : {
         "en" : {

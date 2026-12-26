@@ -19,7 +19,7 @@ struct TaskEditorView: View {
   /// The "Uusi osa-alue…" row in the area menu; never stored.
   private static let newAreaTag = UUID(uuidString: "00000000-0000-0000-0000-00000000A4EA")!
   @State private var responsibleID: UUID?
-  @State private var subjectID: UUID?
+  @State private var subjectIDs: [UUID] = []
   @State private var hasEvent: Bool
   @State private var eventDate: Date
   @State private var hasTime: Bool
@@ -42,7 +42,7 @@ struct TaskEditorView: View {
     _title = State(initialValue: displayTitle ?? task?.title ?? "")
     _areaID = State(initialValue: task?.areaID)
     _responsibleID = State(initialValue: task?.responsibleID)
-    _subjectID = State(initialValue: task?.subjectMemberID)
+    _subjectIDs = State(initialValue: task?.subjectIDs ?? [])
     _hasEvent = State(initialValue: task == nil || task?.eventDay != nil)
     _eventDate = State(initialValue: event)
     _hasTime = State(initialValue: task?.eventMinutes != nil)
@@ -104,7 +104,7 @@ struct TaskEditorView: View {
       _didSetResponsible = State(initialValue: true)
     }
     if let subject = people.subjectID {
-      _subjectID = State(initialValue: subject)
+      _subjectIDs = State(initialValue: [subject])
     }
   }
 
@@ -147,10 +147,12 @@ struct TaskEditorView: View {
             }
           }
           if !state.children.isEmpty {
-            Picker("Koskee", selection: $subjectID) {
-              Text("Koko perhettä").tag(UUID?.none)
-              ForEach(state.children) { child in
-                Text(child.name).tag(UUID?.some(child.id))
+            NavigationLink {
+              SubjectPicker(selection: $subjectIDs)
+            } label: {
+              LabeledContent("Koskee") {
+                let names = subjectIDs.compactMap { state.member($0)?.name }
+                Text(names.isEmpty ? String(localized: "Koko perhettä") : DateText.list(names))
               }
             }
           }
@@ -227,7 +229,7 @@ struct TaskEditorView: View {
     }
     task.areaID = areaID
     task.responsibleID = responsibleID
-    task.subjectMemberID = subjectID
+    task.subjectIDs = subjectIDs
     if hasEvent {
       task.eventDay = Day(date: eventDate, calendar: calendar)
       let parts = calendar.dateComponents([.hour, .minute], from: eventDate)
@@ -260,3 +262,39 @@ struct TaskEditorView: View {
     dismiss()
   }
 }
+
+/// "Koskee": the whole family, or one or more children ticked one by one.
+struct SubjectPicker: View {
+  @Environment(AppModel.self) private var model
+  @Binding var selection: [UUID]
+
+  var body: some View {
+    Form {
+      Section {
+        row(String(localized: "Koko perhettä"), on: selection.isEmpty) { selection = [] }
+        ForEach(model.state.children) { child in
+          row(child.name, member: child, on: selection.contains(child.id)) {
+            if selection.contains(child.id) { selection.removeAll { $0 == child.id } } else { selection.append(child.id) }
+          }
+        }
+      } footer: {
+        Text("Valitse yksi tai useampi lapsi. Tehtävä on yksi yhteinen, ja vastuuhenkilö merkitsee sen tehdyksi.")
+      }
+    }
+    .navigationTitle("Koskee")
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private func row(_ title: String, member: Member? = nil, on: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      HStack(spacing: AppSpacing.xs) {
+        if let member { MemberAvatar(member: member, size: 24) }
+        Text(title).foregroundColor(AppColor.textPrimary)
+        Spacer()
+        if on { Image(systemName: "checkmark").foregroundColor(AppColor.primary) }
+      }
+    }
+    .accessibilityAddTraits(on ? .isSelected : [])
+  }
+}
+
