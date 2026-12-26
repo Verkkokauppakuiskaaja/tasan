@@ -10289,22 +10289,6 @@
         }
       }
     },
-    "Tämä viikko" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This week"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här veckan"
-          }
-        }
-      }
-    },
     "Tänään" : {
       "localizations" : {
         "en" : {

@@ -37,19 +37,20 @@ struct FamilyCalendarView: View {
 
   var body: some View {
     let state = model.state
-    let start = Day.today().adding(days: -(Day.today().isoWeekday() - 1) + weekOffset * 7)
+    // Opens from today; the arrows move one week at a time, earlier days stay reachable.
+    let start = Day.today().adding(days: weekOffset * 7)
     let days = (0..<14).map { start.adding(days: $0) }
 
     NavigationStack {
       Screen {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
           HStack {
-            TitleSection(title: String(localized: "Perheen kalenteri"), subtitle: String(localized: "Viikot \(start.isoWeek())–\(start.adding(days: 7).isoWeek())"))
+            TitleSection(title: String(localized: "Perheen kalenteri"), subtitle: String(localized: "Viikot \(start.isoWeek())–\(start.adding(days: 13).isoWeek())"))
           }
           HStack {
             Button { weekOffset -= 1 } label: { Image(systemName: "chevron.left") }
             Spacer()
-            Button("Tämä viikko") { weekOffset = 0 }.disabled(weekOffset == 0)
+            Button("Tänään") { weekOffset = 0 }.disabled(weekOffset == 0)
             Spacer()
             Button { weekOffset += 1 } label: { Image(systemName: "chevron.right") }
           }
