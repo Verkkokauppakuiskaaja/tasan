@@ -85,6 +85,18 @@ final class YearClockTests: XCTestCase {
     XCTAssertFalse(again.contains { $0.title == "Halloween-asu" })
   }
 
+  func testTemplateSwitchedOffEarlierHasItsOpenTasksSkippedOnTheNextRun() throws {
+    let created = YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
+    let task = try XCTUnwrap(created.first { $0.title == "Halloween-asu" })
+    // Switched off the old way: only the template, its task left open.
+    var template = try XCTUnwrap(state.template(task.templateID))
+    template.enabled = false
+    state.save(template)
+    XCTAssertEqual(state.task(task.id)?.status, .open)
+    YearClock().generateTasks(in: &state, today: Day(2026, 10, 2), actorID: mom.id)
+    XCTAssertEqual(state.task(task.id)?.status, .skipped)
+  }
+
   func testStoppedTemplateSkipsOpenTasksAndCreatesNoMore() throws {
     YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
     let halloween = try XCTUnwrap(state.tasks.first { $0.title == "Halloween-asu" })
