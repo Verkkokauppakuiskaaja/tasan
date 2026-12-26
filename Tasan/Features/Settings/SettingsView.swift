@@ -99,7 +99,7 @@ struct SettingsView: View {
               model.calendarSettingsChanged()
               model.calendars.google.signOut()
             }
-          } else {
+          } else if model.calendars.google.isConfigured {
             Button("Yhdistä Google-kalenteri") {
               Task {
                 do {
@@ -149,7 +149,7 @@ struct SettingsView: View {
         } header: {
           Text("Oma kalenteri")
         } footer: {
-          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi.")
+          Text("Lupa on henkilökohtainen: jokainen aikuinen yhdistää oman kalenterinsa omalla puhelimellaan. Tasan! kirjoittaa vain omaan Tasan!-kalenteriinsa ja lukee muita kalentereita päällekkäisyyksien ja perheen kalenterin vuoksi. Omiin tapahtumiisi se ei koske. Ilman nimiä toinen aikuinen näkee menosi vain merkinnällä Varattu.\n\nKun muutokset tuodaan, Tasan!-kalenterissa siirretty tai muokattu merkintä päivittää tehtävän, ja sinne lisäämäsi tapahtuma tulee omaksi tehtäväksesi. Merkinnän poistaminen kalenterista ei poista tehtävää perheeltä. Googlen tai Outlookin saat käyttöön lisäämällä tilin iPhonen asetuksiin (Kalenteri → Tilit) ja valitsemalla sen Tasan!-kalenterin tiliksi. Esimerkiksi Gmail-tilillä Tasan!-kalenteri näkyy myös Google-kalenterissa.")
         }
 
         if state.family != nil {
