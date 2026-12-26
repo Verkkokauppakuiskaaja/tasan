@@ -1383,6 +1383,22 @@
         }
       }
     },
+    "Arkipäivisin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every weekday"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje vardag"
+          }
+        }
+      }
+    },
     "Asetukset" : {
       "localizations" : {
         "en" : {
@@ -2663,6 +2679,22 @@
         }
       }
     },
+    "Joka %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje %@"
+          }
+        }
+      }
+    },
     "Joka päivä" : {
       "localizations" : {
         "en" : {
@@ -2675,6 +2707,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Varje dag"
+          }
+        }
+      }
+    },
+    "Joka viikko" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every week"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje vecka"
           }
         }
       }
@@ -9985,22 +10033,6 @@
         }
       }
     },
-    "Tiettyinä päivinä" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On certain days"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vissa dagar"
-          }
-        }
-      }
-    },
     "Tilaa kalenteri" : {
       "localizations" : {
         "en" : {
@@ -10705,6 +10737,22 @@
         }
       }
     },
+    "Valitse vähintään yksi päivä" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose at least one day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj minst en dag"
+          }
+        }
+      }
+    },
     "Valitse, mistä vuosikello muistuttaa. Mallit voi muokata myöhemmin." : {
       "localizations" : {
         "en" : {
@@ -11287,6 +11335,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Påminnelse om veckomöte"
+          }
+        }
+      }
+    },
+    "Viikonloppuisin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every weekend"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje helg"
           }
         }
       }

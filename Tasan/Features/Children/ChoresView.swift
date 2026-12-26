@@ -6,7 +6,24 @@ extension ChoreRepeat {
     switch self {
     case .once: return String(localized: "Kerran")
     case .daily: return String(localized: "Joka päivä")
-    case .weekly: return String(localized: "Tiettyinä päivinä")
+    case .weekly: return String(localized: "Joka viikko")
+    }
+  }
+
+  /// The chosen weekdays in plain words: "Joka sunnuntai", "Joka maanantai ja torstai", "Arkipäivisin".
+  static func weekdaysText(_ weekdays: [Int]) -> String {
+    let days = Array(Set(weekdays.filter { (1...7).contains($0) })).sorted()
+    switch days {
+    case []: return String(localized: "Valitse vähintään yksi päivä")
+    case Array(1...7): return ChoreRepeat.daily.title
+    case Array(1...5): return String(localized: "Arkipäivisin")
+    case [6, 7]: return String(localized: "Viikonloppuisin")
+    default:
+      let formatter = ListFormatter()
+      formatter.locale = Locale(identifier: AppLanguage.current)
+      let names = days.map { DateText.weekdayName($0) }
+      let list = formatter.string(from: names) ?? names.joined(separator: ", ")
+      return String(localized: "Joka \(list)")
     }
   }
 }
@@ -18,7 +35,7 @@ extension Chore {
     switch repeatRule {
     case .once: when = DateText.weekdayDayMonth(day)
     case .daily: when = ChoreRepeat.daily.title
-    case .weekly: when = weekdays.map { DateText.weekdayShortName($0) }.joined(separator: ", ")
+    case .weekly: when = ChoreRepeat.weekdaysText(weekdays)
     }
     guard let remindMinutes else { return when }
     return "\(when) · \(DateText.time(minutes: remindMinutes))"
@@ -229,6 +246,9 @@ struct ChoreEditorView: View {
           }
           if chore.repeatRule == .weekly {
             WeekdayPicker(selection: $chore.weekdays)
+            Label(ChoreRepeat.weekdaysText(chore.weekdays), systemImage: "repeat")
+              .font(AppTypography.headline)
+              .foregroundColor(chore.weekdays.isEmpty ? AppColor.textSecondary : AppColor.primary)
           }
           DatePicker(
             chore.repeatRule == .once ? String(localized: "Päivä") : String(localized: "Alkaen"),
