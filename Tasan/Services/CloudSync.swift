@@ -123,17 +123,30 @@ final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
     }
     let database = container.privateCloudDatabase
     let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: configuration.zoneID)
-    if let existing = try? await database.record(for: shareID) as? CKShare {
-      return existing
+    do {
+      if let existing = try await database.record(for: shareID) as? CKShare {
+        return existing
+      }
+    } catch let error as CKError where error.code == .unknownItem {
+      // No share yet: make one below.
+    } catch let error as CKError where error.code == .zoneNotFound {
+      _ = try await database.modifyRecordZones(saving: [CKRecordZone(zoneID: configuration.zoneID)], deleting: [])
     }
     let share = CKShare(recordZoneID: configuration.zoneID)
     share[CKShare.SystemFieldKey.title] = title
     share.publicPermission = .none
+    // The sharing sheet can only make a link for a share CloudKit has saved,
+    // so a failed save must not hand the unsaved share to the sheet.
     let result = try await database.modifyRecords(saving: [share], deleting: [])
-    if case let .success(saved)? = result.saveResults[shareID], let savedShare = saved as? CKShare {
+    switch result.saveResults[shareID] {
+    case let .success(saved)?:
+      guard let savedShare = saved as? CKShare else { throw CKError(.internalError) }
       return savedShare
+    case let .failure(error)?:
+      throw error
+    case nil:
+      throw CKError(.internalError)
     }
-    return share
   }
 
   /// Leaves the family on this phone. The owner deletes the zone, which ends sharing for everyone.
