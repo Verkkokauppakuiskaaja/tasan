@@ -50,7 +50,7 @@ struct TodayView: View {
             FollowUpSection(items: followUps)
           }
 
-          let lateChores = ChoreEscalation.overdue(in: model.state)
+          let lateChores = ChoreEscalation.overdue(in: model.state, delayMinutes: model.reminderSettings.childChoreDelayMinutes)
           if !lateChores.isEmpty {
             ChoreAlertSection(items: lateChores)
           }

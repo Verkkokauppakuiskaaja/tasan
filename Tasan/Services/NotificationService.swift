@@ -86,8 +86,8 @@ final class NotificationService: NSObject {
     )
     guard let me else { return }
 
-    // A child's chore still undone two hours after its time: one notice to the parents.
-    let lateChores = ChoreEscalation.upcoming(in: state)
+    // A child's chore still undone a while after its time (this phone's setting): one notice to the parent.
+    let lateChores = ChoreEscalation.upcoming(in: state, delayMinutes: settings.childChoreDelayMinutes)
     for item in lateChores {
       let content = UNMutableNotificationContent()
       let child = state.member(item.occurrence.memberID)?.name ?? ""

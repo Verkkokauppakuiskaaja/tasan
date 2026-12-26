@@ -155,6 +155,9 @@ final class ChildrenTests: XCTestCase {
     XCTAssertEqual(ChoreEscalation.upcoming(in: state, now: before).map(\.occurrence.memberID), [liisa.id])
     XCTAssertEqual(ChoreEscalation.overdue(in: state, now: after).map(\.occurrence.memberID), [liisa.id])
     XCTAssertTrue(ChoreEscalation.upcoming(in: state, now: after).isEmpty)
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: after, delayMinutes: -1).isEmpty, "never")
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: today.date(minutes: 18 * 60 + 30), delayMinutes: 60).isEmpty)
+    XCTAssertEqual(ChoreEscalation.overdue(in: state, now: today.date(minutes: 19 * 60), delayMinutes: 60).count, 1)
     state.setChoreDone(chore.id, by: liisa.id, on: today, true)
     XCTAssertTrue(ChoreEscalation.overdue(in: state, now: after).isEmpty)
   }

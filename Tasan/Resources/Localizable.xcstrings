@@ -241,6 +241,22 @@
         }
       }
     },
+    "%@ muistutusajan jälkeen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ after the reminder time"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ efter påminnelsetiden"
+          }
+        }
+      }
+    },
     "%@ on liittynyt omalla puhelimellaan" : {
       "localizations" : {
         "en" : {
@@ -1639,6 +1655,22 @@
         }
       }
     },
+    "Ei koskaan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aldrig"
+          }
+        }
+      }
+    },
     "Ei kotitöitä tänään." : {
       "localizations" : {
         "en" : {
@@ -2327,6 +2359,22 @@
         }
       }
     },
+    "Heti muistutusajan jälkeen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right after the reminder time"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt efter påminnelsetiden"
+          }
+        }
+      }
+    },
     "Hiihtoloma" : {
       "localizations" : {
         "en" : {
@@ -2563,6 +2611,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Morgondagens uppgifter på kvällen"
+          }
+        }
+      }
+    },
+    "Ilmoita minulle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell me"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meddela mig"
           }
         }
       }
@@ -4743,6 +4807,22 @@
         }
       }
     },
+    "Lapsi näkee kotityön ensin omalla puhelimellaan. Jos se on yhä tekemättä, se nousee sinun Tänään-näkymääsi ja saat ilmoituksen. Ilman muistutusaikaa lähtökohta on klo 18." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The child sees the chore first on their own phone. If it is still undone, it moves to your Today view and you get a notification. Without a reminder time, 18:00 is used."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnet ser sysslan först i sin egen telefon. Om den fortfarande är ogjord flyttas den till din Idag-vy och du får en notis. Utan påminnelsetid räknas från kl. 18."
+          }
+        }
+      }
+    },
     "Lapsi näkee listan omalla puhelimellaan ja voi merkitä tavarat pakatuiksi. Sisaruksen omat tavarat eivät näy hänelle." : {
       "localizations" : {
         "en" : {
@@ -4851,6 +4931,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barnens egen vy: sysslor, läxor och packlistor"
+          }
+        }
+      }
+    },
+    "Lasten tekemättömät kotityöt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Children's undone chores"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barnens ogjorda sysslor"
           }
         }
       }
