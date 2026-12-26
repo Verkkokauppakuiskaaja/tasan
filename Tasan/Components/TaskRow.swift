@@ -64,6 +64,14 @@ struct TaskRow: View {
             .font(AppTypography.caption)
             .foregroundColor(task.isLate() ? AppColor.error : AppColor.textSecondary)
         }
+        if let notes = state.displayNotes(of: task)?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
+          // The first two lines of the description, as on the opened card.
+          Text(notes)
+            .font(AppTypography.caption)
+            .foregroundColor(AppColor.textPrimary)
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
+        }
         HStack(spacing: AppSpacing.xxs) {
           if let area {
             Pill(text: area.displayName, systemImage: area.kind.symbolName, color: area.kind.color)
