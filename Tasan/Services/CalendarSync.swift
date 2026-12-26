@@ -271,7 +271,8 @@ final class CalendarSync {
     var result: [String: CalendarEntry] = [:]
     let calendar = Calendar.finnish
     for task in state.tasks where task.status == .open && task.responsibleID == me {
-      let subject = state.member(task.subjectMemberID)?.name
+      let names = state.subjectNames(of: task)
+      let subject = names.isEmpty ? nil : DateText.list(names)
       let title = state.displayTitle(of: task)
       let notes = [state.displayNotes(of: task), subject.map { String(localized: "Koskee: \($0)") }].compactMap { $0 }.joined(separator: "\n")
 

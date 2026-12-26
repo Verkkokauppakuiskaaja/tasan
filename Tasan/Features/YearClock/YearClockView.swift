@@ -155,7 +155,11 @@ struct YearClockView: View {
   private var templates: some View {
     let state = model.state
     return VStack(alignment: .leading, spacing: AppSpacing.md) {
-      ForEach(AreaKind.allCases, id: \.self) { kind in
+      // The family's own kinds get a section only once they have a template.
+      let kinds = AreaKind.yearClockKinds + AreaKind.allCases.filter { kind in
+        !AreaKind.yearClockKinds.contains(kind) && state.templates.contains { $0.areaKind == kind }
+      }
+      ForEach(kinds, id: \.self) { kind in
         let area = state.areas.first { $0.kind == kind && $0.subjectMemberID == nil }
         let items = state.templates.filter { $0.areaKind == kind }
           .sorted { $0.displayTitle.localizedStandardCompare($1.displayTitle) == .orderedAscending }

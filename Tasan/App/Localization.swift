@@ -84,6 +84,13 @@ enum DateText {
     return symbols.isEmpty ? "\(isoWeekday)" : symbols[isoWeekday % 7]
   }
 
+  /// "Anton ja Saga", "Anton and Saga", "Anton och Saga".
+  static func list(_ items: [String]) -> String {
+    let formatter = ListFormatter()
+    formatter.locale = Locale(identifier: AppLanguage.current)
+    return formatter.string(from: items) ?? items.joined(separator: ", ")
+  }
+
   /// "2.", "2nd", "2:a".
   static func ordinal(_ number: Int) -> String {
     let formatter = NumberFormatter()

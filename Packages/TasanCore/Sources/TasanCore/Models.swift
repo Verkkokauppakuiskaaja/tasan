@@ -149,6 +149,19 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
   case hobbies
   case parties
   case holidays
+  /// Kinds for the family's own areas; the year clock has no built-in templates for them.
+  case home
+  case health
+  case other
+
+  /// The kinds the year clock's built-in templates use, one default area each.
+  public static let yearClockKinds: [AreaKind] = [.clothing, .school, .hobbies, .parties, .holidays]
+
+  /// An area kind from a newer version of the app reads as `.other` instead of failing the whole record.
+  public init(from decoder: Decoder) throws {
+    let raw = try decoder.singleValueContainer().decode(String.self)
+    self = AreaKind(rawValue: raw) ?? .other
+  }
 
   /// The Finnish name, stored as an area's default name. `title` gives it in the current language.
   public var finnishTitle: String {
@@ -158,6 +171,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return "Harrastukset"
     case .parties: return "Synttärit ja juhlat"
     case .holidays: return "Juhlapyhät"
+    case .home: return "Koti ja talous"
+    case .health: return "Terveys"
+    case .other: return "Muut asiat"
     }
   }
 
@@ -168,6 +184,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return "figure.soccer"
     case .parties: return "gift.fill"
     case .holidays: return "star.fill"
+    case .home: return "house.fill"
+    case .health: return "heart.fill"
+    case .other: return "square.grid.2x2.fill"
     }
   }
 
@@ -179,6 +198,9 @@ public enum AreaKind: String, Codable, CaseIterable, Sendable {
     case .hobbies: return 7
     case .parties: return 7
     case .holidays: return 14
+    case .home: return 3
+    case .health: return 3
+    case .other: return 3
     }
   }
 }
@@ -314,6 +336,14 @@ public struct FamilyTask: FamilyRecord {
   public var responsibleID: UUID?
   /// The child or member the task is about, if any.
   public var subjectMemberID: UUID?
+  /// Further members the same task is about ("Anton ja Saga"), after `subjectMemberID`. nil = none.
+  public var otherSubjectIDs: [UUID]? = nil
+  /// Daily or weekly repeat: completing the task makes the next one. nil or `.once` = no repeat.
+  public var repeatRule: ChoreRepeat? = nil
+  /// ISO weekdays (1 = Monday) for a weekly repeat.
+  public var repeatWeekdays: [Int]? = nil
+  /// The copy completing this task made, so reopening can take it back.
+  public var repeatNextID: UUID? = nil
   public var eventDay: Day?
   /// Minutes after midnight; nil = all-day.
   public var eventMinutes: Int?
@@ -600,5 +630,17 @@ public struct SharedBusy: FamilyRecord {
 
   public var busyIntervals: [BusyInterval] {
     blocks.filter { !$0.isAllDay }.map { BusyInterval(memberID: id, start: $0.start, end: $0.end, title: $0.title) }
+  }
+}
+
+public extension FamilyTask {
+  /// Everyone the task is about, first `subjectMemberID`; empty = the whole family.
+  var subjectIDs: [UUID] {
+    get { [subjectMemberID].compactMap { $0 } + (otherSubjectIDs ?? []) }
+    set {
+      let ids = newValue.reduce(into: [UUID]()) { if !$0.contains($1) { $0.append($1) } }
+      subjectMemberID = ids.first
+      otherSubjectIDs = ids.count > 1 ? Array(ids.dropFirst()) : nil
+    }
   }
 }

@@ -50,6 +50,11 @@ struct TodayView: View {
             FollowUpSection(items: followUps)
           }
 
+          let lateChores = ChoreEscalation.overdue(in: model.state, delayMinutes: model.reminderSettings.childChoreDelayMinutes)
+          if !lateChores.isEmpty {
+            ChoreAlertSection(items: lateChores)
+          }
+
           SuggestionsSection()
 
           if !model.state.children.isEmpty {
@@ -183,7 +188,6 @@ struct TodayView: View {
               removing = task
             }
           }
-          if task.id != tasks.last?.id { Divider() }
         }
       }
     }

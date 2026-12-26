@@ -33,6 +33,8 @@ public struct ReminderSettings: Equatable, Codable, Sendable {
   public var followUpEnabled: Bool
   /// When follow-up reminders come, minutes after midnight.
   public var followUpMinutes: Int
+  /// How long after a child's chore time an undone chore reaches this parent. -1 = never.
+  public var childChoreDelayMinutes: Int
 
   public init(
     dailyDigestEnabled: Bool = true,
@@ -41,7 +43,8 @@ public struct ReminderSettings: Equatable, Codable, Sendable {
     eveningPreviewMinutes: Int = 20 * 60,
     eventLeadMinutes: Int = 60,
     followUpEnabled: Bool = true,
-    followUpMinutes: Int = 18 * 60
+    followUpMinutes: Int = 18 * 60,
+    childChoreDelayMinutes: Int = ChoreEscalation.defaultDelayMinutes
   ) {
     self.dailyDigestEnabled = dailyDigestEnabled
     self.dailyDigestMinutes = dailyDigestMinutes
@@ -50,6 +53,7 @@ public struct ReminderSettings: Equatable, Codable, Sendable {
     self.eventLeadMinutes = eventLeadMinutes
     self.followUpEnabled = followUpEnabled
     self.followUpMinutes = followUpMinutes
+    self.childChoreDelayMinutes = childChoreDelayMinutes
   }
 
   /// Settings saved by an older version lack the newer keys; those take their defaults.
@@ -63,9 +67,12 @@ public struct ReminderSettings: Equatable, Codable, Sendable {
     eventLeadMinutes = try values.decodeIfPresent(Int.self, forKey: .eventLeadMinutes) ?? defaults.eventLeadMinutes
     followUpEnabled = try values.decodeIfPresent(Bool.self, forKey: .followUpEnabled) ?? defaults.followUpEnabled
     followUpMinutes = try values.decodeIfPresent(Int.self, forKey: .followUpMinutes) ?? defaults.followUpMinutes
+    childChoreDelayMinutes = try values.decodeIfPresent(Int.self, forKey: .childChoreDelayMinutes) ?? defaults.childChoreDelayMinutes
   }
 
   public static let eventLeadChoices = [0, 15, 30, 60, 120]
+  /// Choices for `childChoreDelayMinutes`; -1 = never.
+  public static let childChoreDelayChoices = [0, 30, 60, 120, 180, 240, -1]
   /// Evenings the receiver hears "vielä kesken" after the day has passed, before Tasan! tells the delegator instead.
   public static let followUpLateDays = 3
   /// A request left unanswered this long gets one reminder at the next follow-up time.

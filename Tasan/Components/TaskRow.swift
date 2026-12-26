@@ -68,6 +68,9 @@ struct TaskRow: View {
           if let area {
             Pill(text: area.displayName, systemImage: area.kind.symbolName, color: area.kind.color)
           }
+          if let repeatText = task.repeatText {
+            Pill(text: repeatText, systemImage: "repeat", color: AppColor.detail)
+          }
           if let back = task.temporaryReturn {
             Pill(text: String(localized: "Palaa \(state.member(back.memberID)?.name ?? "") \(DateText.dayMonth(back.day))"), systemImage: "arrow.uturn.backward", color: AppColor.detail)
           }
@@ -88,6 +91,17 @@ struct TaskRow: View {
       }
     }
     .padding(.vertical, AppSpacing.xs)
+    .padding(.horizontal, tint == nil ? 0 : AppSpacing.xs)
+    .background {
+      // The responsible person's own color, so whose task it is shows at a glance.
+      if let tint {
+        RoundedRectangle(cornerRadius: 12, style: .continuous).fill(tint.opacity(task.status == .open ? 0.14 : 0.06))
+      }
+    }
     .contentShape(Rectangle())
+  }
+
+  private var tint: Color? {
+    model.state.member(task.responsibleID).map { Color(hexString: $0.colorHex) }
   }
 }

@@ -37,8 +37,9 @@ struct TaskDetailView: View {
           Text(state.displayTitle(of: task))
             .font(AppTypography.title)
             .foregroundColor(AppColor.textPrimary)
-          if let subject = state.member(task.subjectMemberID) {
-            Label("Koskee: \(subject.name)", systemImage: "person.crop.circle")
+          let subjects = state.subjectNames(of: task)
+          if !subjects.isEmpty {
+            Label("Koskee: \(DateText.list(subjects))", systemImage: subjects.count > 1 ? "person.2.crop.square.stack" : "person.crop.circle")
               .font(AppTypography.body)
               .foregroundColor(AppColor.textSecondary)
           }
@@ -47,6 +48,9 @@ struct TaskDetailView: View {
           }
           if let prep = task.prepDay, prep != task.eventDay {
             detailRow("hammer", "Valmistelu", prep.relativeText())
+          }
+          if let repeatText = task.repeatText {
+            detailRow("repeat", "Toistuu", repeatText)
           }
           if let reminder = task.reminderDate() {
             detailRow("bell", "Muistutus", reminder.formatted(.dateTime.day().month().hour().minute()))

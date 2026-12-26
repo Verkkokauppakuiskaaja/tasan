@@ -10,7 +10,7 @@ public extension FamilyState {
   static func newFamily(
     name: String,
     admin: Member,
-    enabledAreas: Set<AreaKind> = Set(AreaKind.allCases),
+    enabledAreas: Set<AreaKind> = Set(AreaKind.yearClockKinds),
     now: Date = Date()
   ) -> FamilyState {
     var state = FamilyState()
@@ -18,7 +18,7 @@ public extension FamilyState {
     admin.role = .adminAdult
     state.save(Family(name: name, createdAt: now), now: now)
     state.save(admin, now: now)
-    for kind in AreaKind.allCases {
+    for kind in AreaKind.yearClockKinds {
       state.save(Area(kind: kind, ownerID: admin.id, enabled: enabledAreas.contains(kind)), now: now)
     }
     for template in BuiltInTemplates.all() {

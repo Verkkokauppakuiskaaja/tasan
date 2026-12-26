@@ -133,4 +133,32 @@ final class ChildrenTests: XCTestCase {
     let decoded = try JSONDecoder().decode(FamilyState.self, from: JSONSerialization.data(withJSONObject: object))
     XCTAssertTrue(decoded.chores.isEmpty)
   }
+
+  func testMissedWeeklyChoreStaysOnTheChildsListUntilItsNextDay() throws {
+    // Sundays; today is Wednesday, the last Sunday was 10.1.
+    let chore = Chore(title: "Siivoa", assigneeIDs: [liisa.id], repeatRule: .weekly, weekdays: [7], day: today.adding(days: -14))
+    try state.saveChore(chore)
+    let list = state.choreOccurrences(for: liisa.id, on: today)
+    XCTAssertEqual(list.map(\.day), [Day(2027, 1, 10)])
+    XCTAssertTrue(list[0].isLate)
+    state.setChoreDone(chore.id, by: liisa.id, on: Day(2027, 1, 10), true)
+    XCTAssertTrue(state.choreOccurrences(for: liisa.id, on: today).isEmpty)
+  }
+
+  func testParentsHearTwoHoursAfterTheChildsReminder() throws {
+    let chore = Chore(title: "Vie roskat", assigneeIDs: [liisa.id, eetu.id], repeatRule: .once, day: today, remindMinutes: 18 * 60)
+    try state.saveChore(chore)
+    state.setChoreDone(chore.id, by: eetu.id, on: today, true)
+    let before = today.date(minutes: 19 * 60 + 59)
+    let after = today.date(minutes: 20 * 60)
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: before).isEmpty)
+    XCTAssertEqual(ChoreEscalation.upcoming(in: state, now: before).map(\.occurrence.memberID), [liisa.id])
+    XCTAssertEqual(ChoreEscalation.overdue(in: state, now: after).map(\.occurrence.memberID), [liisa.id])
+    XCTAssertTrue(ChoreEscalation.upcoming(in: state, now: after).isEmpty)
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: after, delayMinutes: -1).isEmpty, "never")
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: today.date(minutes: 18 * 60 + 30), delayMinutes: 60).isEmpty)
+    XCTAssertEqual(ChoreEscalation.overdue(in: state, now: today.date(minutes: 19 * 60), delayMinutes: 60).count, 1)
+    state.setChoreDone(chore.id, by: liisa.id, on: today, true)
+    XCTAssertTrue(ChoreEscalation.overdue(in: state, now: after).isEmpty)
+  }
 }

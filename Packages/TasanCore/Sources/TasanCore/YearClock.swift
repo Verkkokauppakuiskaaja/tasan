@@ -71,6 +71,7 @@ public struct YearClock {
   /// Creates the tasks that are due by now. Returns the created tasks.
   @discardableResult
   public func generateTasks(in state: inout FamilyState, today: Day, actorID: UUID?, now: Date = Date()) -> [FamilyTask] {
+    if let actorID { Self.skipTasksOfStoppedTemplates(in: &state, actorID: actorID, now: now) }
     let existingKeys = Set(state.tasks.compactMap(\.occurrenceKey))
     let horizonEnd = today.adding(days: horizonDays)
     // The event may be far away even when its preparation is near (summer care, 60 days).
@@ -82,6 +83,27 @@ public struct YearClock {
       created.append(Self.createTask(for: occurrence, in: &state, today: today, actorID: actorID, now: now))
     }
     return created
+  }
+
+  /*
+   * A template switched off before switching off skipped its tasks
+   * (or on a phone with an older version) leaves open tasks behind.
+   * They are skipped here, like "Älä muistuta enää" would. The task is
+   * matched to its template by id, or by the template key in its
+   * occurrence key.
+   */
+  static func skipTasksOfStoppedTemplates(in state: inout FamilyState, actorID: UUID, now: Date) {
+    let stopped = state.templates.filter { !$0.enabled }
+    guard !stopped.isEmpty else { return }
+    let stoppedIDs = Set(stopped.map(\.id))
+    let stoppedKeys = Set(stopped.map { $0.builtInKey ?? $0.id.uuidString })
+    for task in state.tasks where task.status == .open && task.source == .yearClock {
+      let byID = task.templateID.map(stoppedIDs.contains) ?? false
+      let byKey = task.occurrenceKey.flatMap { $0.split(separator: "|").first.map(String.init) }.map(stoppedKeys.contains) ?? false
+      guard byID || byKey else { continue }
+      for sub in state.subtasks(of: task.id) { state.delete(FamilyTask.self, id: sub.id) }
+      try? state.skip(task.id, actorID: actorID, now: now)
+    }
   }
 
   /*

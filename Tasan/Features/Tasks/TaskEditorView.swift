@@ -15,8 +15,11 @@ struct TaskEditorView: View {
 
   @State private var title: String
   @State private var areaID: UUID?
+  @State private var isAddingArea = false
+  /// The "Uusi osa-alue…" row in the area menu; never stored.
+  private static let newAreaTag = UUID(uuidString: "00000000-0000-0000-0000-00000000A4EA")!
   @State private var responsibleID: UUID?
-  @State private var subjectID: UUID?
+  @State private var subjectIDs: [UUID] = []
   @State private var hasEvent: Bool
   @State private var eventDate: Date
   @State private var hasTime: Bool
@@ -28,6 +31,8 @@ struct TaskEditorView: View {
   @State private var location: String
   @State private var notes: String
   @State private var didSetResponsible = false
+  @State private var repeatRule: ChoreRepeat = .once
+  @State private var repeatWeekdays: [Int] = []
 
   /// `displayTitle`/`displayNotes`: a year clock task opens in the current language; saving unchanged text keeps the stored Finnish.
   init(task: FamilyTask?, displayTitle: String? = nil, displayNotes: String? = nil) {
@@ -39,7 +44,7 @@ struct TaskEditorView: View {
     _title = State(initialValue: displayTitle ?? task?.title ?? "")
     _areaID = State(initialValue: task?.areaID)
     _responsibleID = State(initialValue: task?.responsibleID)
-    _subjectID = State(initialValue: task?.subjectMemberID)
+    _subjectIDs = State(initialValue: task?.subjectIDs ?? [])
     _hasEvent = State(initialValue: task == nil || task?.eventDay != nil)
     _eventDate = State(initialValue: event)
     _hasTime = State(initialValue: task?.eventMinutes != nil)
@@ -51,6 +56,8 @@ struct TaskEditorView: View {
     _location = State(initialValue: task?.location ?? "")
     _notes = State(initialValue: displayNotes ?? task?.notes ?? "")
     _didSetResponsible = State(initialValue: task != nil)
+    _repeatRule = State(initialValue: task?.repeatRule ?? .once)
+    _repeatWeekdays = State(initialValue: task?.repeatWeekdays ?? [])
   }
 
   /// A new task prefilled from a subscribed calendar ("Tee tehtäväksi"); it keeps its link to the feed.
@@ -101,7 +108,7 @@ struct TaskEditorView: View {
       _didSetResponsible = State(initialValue: true)
     }
     if let subject = people.subjectID {
-      _subjectID = State(initialValue: subject)
+      _subjectIDs = State(initialValue: [subject])
     }
   }
 
@@ -118,11 +125,20 @@ struct TaskEditorView: View {
         Section {
           TextField("Otsikko, esim. Osta lahja Eetun synttäreille", text: $title, axis: .vertical)
             .font(AppTypography.headline)
-          Picker("Osa-alue", selection: $areaID) {
+          Picker("Osa-alue", selection: Binding(
+            get: { areaID },
+            set: { picked in
+              if picked == Self.newAreaTag { isAddingArea = true } else { areaID = picked }
+            }
+          )) {
             Text("Ei osa-aluetta").tag(UUID?.none)
             ForEach(state.areas.filter(\.enabled)) { area in
               Label(area.displayName, systemImage: area.kind.symbolName).tag(UUID?.some(area.id))
             }
+            Label("Uusi osa-alue…", systemImage: "plus").tag(UUID?.some(Self.newAreaTag))
+          }
+          .sheet(isPresented: $isAddingArea) {
+            AreaEditorView(onSaved: { areaID = $0 })
           }
           .onChange(of: areaID) { _, newArea in
             // New tasks go to the area owner unless someone was picked by hand.
@@ -135,10 +151,12 @@ struct TaskEditorView: View {
             }
           }
           if !state.children.isEmpty {
-            Picker("Koskee", selection: $subjectID) {
-              Text("Koko perhettä").tag(UUID?.none)
-              ForEach(state.children) { child in
-                Text(child.name).tag(UUID?.some(child.id))
+            NavigationLink {
+              SubjectPicker(selection: $subjectIDs)
+            } label: {
+              LabeledContent("Koskee") {
+                let names = subjectIDs.compactMap { state.member($0)?.name }
+                Text(names.isEmpty ? String(localized: "Koko perhettä") : DateText.list(names))
               }
             }
           }
@@ -154,6 +172,33 @@ struct TaskEditorView: View {
               Stepper("Kesto \(durationText)", value: $durationMinutes, in: 15...600, step: 15)
             }
             TextField("Paikka", text: $location)
+          }
+        }
+
+        if original?.parentTaskID == nil {
+          Section {
+            Picker("Toistuu", selection: $repeatRule) {
+              ForEach(ChoreRepeat.allCases, id: \.self) { rule in
+                Text(rule == .once ? String(localized: "Ei toistu") : rule.title).tag(rule)
+              }
+            }
+            if repeatRule == .weekly {
+              WeekdayPicker(selection: $repeatWeekdays)
+              Label(ChoreRepeat.weekdaysText(repeatWeekdays), systemImage: "repeat")
+                .font(AppTypography.headline)
+                .foregroundColor(repeatWeekdays.isEmpty ? AppColor.textSecondary : AppColor.primary)
+            }
+          } header: {
+            Text("Toisto")
+          } footer: {
+            if repeatRule != .once {
+              Text("Kun merkitset tehtävän tehdyksi, seuraava kerta ilmestyy listalle.")
+            }
+          }
+          .onChange(of: repeatRule) { _, rule in
+            if rule == .weekly, repeatWeekdays.isEmpty {
+              repeatWeekdays = [Day(date: hasEvent ? eventDate : Date()).isoWeekday()]
+            }
           }
         }
 
@@ -185,7 +230,7 @@ struct TaskEditorView: View {
         ToolbarItem(placement: .cancellationAction) { Button("Peru") { dismiss() } }
         ToolbarItem(placement: .confirmationAction) {
           Button("Tallenna") { save() }
-            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || (repeatRule == .weekly && repeatWeekdays.isEmpty))
         }
       }
       .onAppear {
@@ -215,7 +260,7 @@ struct TaskEditorView: View {
     }
     task.areaID = areaID
     task.responsibleID = responsibleID
-    task.subjectMemberID = subjectID
+    task.subjectIDs = subjectIDs
     if hasEvent {
       task.eventDay = Day(date: eventDate, calendar: calendar)
       let parts = calendar.dateComponents([.hour, .minute], from: eventDate)
@@ -230,6 +275,16 @@ struct TaskEditorView: View {
     }
     task.prepDay = hasPrep ? Day(date: prepDate, calendar: calendar) : nil
     task.reminder = hasCustomReminder ? reminder : nil
+    task.repeatRule = repeatRule == .once ? nil : repeatRule
+    task.repeatWeekdays = repeatRule == .weekly ? repeatWeekdays.sorted() : nil
+    // A weekly task starts on its first chosen weekday: the days move forward to it.
+    if repeatRule == .weekly, !repeatWeekdays.isEmpty, let start = task.eventDay ?? task.prepDay,
+      let shift = (0..<7).first(where: { repeatWeekdays.contains(start.adding(days: $0).isoWeekday()) }), shift > 0
+    {
+      task.eventDay = task.eventDay?.adding(days: shift)
+      task.prepDay = task.prepDay?.adding(days: shift)
+      task.reminder = task.reminder.flatMap { calendar.date(byAdding: .day, value: shift, to: $0) }
+    }
     if let original, notes == (model.state.displayNotes(of: original) ?? "") {
       task.notes = original.notes
     } else {
@@ -248,3 +303,39 @@ struct TaskEditorView: View {
     dismiss()
   }
 }
+
+/// "Koskee": the whole family, or one or more children ticked one by one.
+struct SubjectPicker: View {
+  @Environment(AppModel.self) private var model
+  @Binding var selection: [UUID]
+
+  var body: some View {
+    Form {
+      Section {
+        row(String(localized: "Koko perhettä"), on: selection.isEmpty) { selection = [] }
+        ForEach(model.state.children) { child in
+          row(child.name, member: child, on: selection.contains(child.id)) {
+            if selection.contains(child.id) { selection.removeAll { $0 == child.id } } else { selection.append(child.id) }
+          }
+        }
+      } footer: {
+        Text("Valitse yksi tai useampi lapsi. Tehtävä on yksi yhteinen, ja vastuuhenkilö merkitsee sen tehdyksi.")
+      }
+    }
+    .navigationTitle("Koskee")
+    .navigationBarTitleDisplayMode(.inline)
+  }
+
+  private func row(_ title: String, member: Member? = nil, on: Bool, action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      HStack(spacing: AppSpacing.xs) {
+        if let member { MemberAvatar(member: member, size: 24) }
+        Text(title).foregroundColor(AppColor.textPrimary)
+        Spacer()
+        if on { Image(systemName: "checkmark").foregroundColor(AppColor.primary) }
+      }
+    }
+    .accessibilityAddTraits(on ? .isSelected : [])
+  }
+}
+

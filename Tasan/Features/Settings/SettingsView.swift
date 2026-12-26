@@ -286,6 +286,24 @@ struct ReminderSettingsSection: View {
     } footer: {
       Text("Kun saat tehtävän toiselta, muistutus tulee edellisenä iltana ja muutamana iltana, jos tehtävä jää kesken. Kun annat tehtävän toiselle, kuulet kun se on hoidettu, ja kerran, jos muistutukset eivät auttaneet.")
     }
+
+    if !model.state.children.isEmpty {
+      Section {
+        Picker("Ilmoita minulle", selection: $model.reminderSettings.childChoreDelayMinutes) {
+          ForEach(ReminderSettings.childChoreDelayChoices, id: \.self) { minutes in
+            switch minutes {
+            case -1: Text("Ei koskaan").tag(minutes)
+            case 0: Text("Heti muistutusajan jälkeen").tag(minutes)
+            default: Text("\(Self.duration(minutes)) muistutusajan jälkeen").tag(minutes)
+            }
+          }
+        }
+      } header: {
+        Text("Lasten tekemättömät kotityöt")
+      } footer: {
+        Text("Lapsi näkee kotityön ensin omalla puhelimellaan. Jos se on yhä tekemättä, se nousee sinun Tänään-näkymääsi ja saat ilmoituksen. Ilman muistutusaikaa lähtökohta on klo 18.")
+      }
+    }
   }
 
   /// A minutes-after-midnight setting as a time for the DatePicker.

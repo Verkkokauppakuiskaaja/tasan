@@ -36,7 +36,8 @@ final class NotificationService: NSObject {
   private static let digestPrefix = "digest."
   private static let snoozePrefix = "snooze."
   private static let followUpPrefix = "followup."
-  private static let plannedPrefixes = [reminderPrefix, eventPrefix, digestPrefix, followUpPrefix]
+  private static let choreLatePrefix = "chorelate."
+  private static let plannedPrefixes = [reminderPrefix, eventPrefix, digestPrefix, followUpPrefix, choreLatePrefix]
 
   private let center = UNUserNotificationCenter.current()
 
@@ -85,7 +86,18 @@ final class NotificationService: NSObject {
     )
     guard let me else { return }
 
-    let plan = ReminderPlan.make(state: state, memberID: me, settings: settings, now: Date(), limit: max(0, ReminderPlan.defaultLimit - reserved))
+    // A child's chore still undone a while after its time (this phone's setting): one notice to the parent.
+    let lateChores = ChoreEscalation.upcoming(in: state, delayMinutes: settings.childChoreDelayMinutes)
+    for item in lateChores {
+      let content = UNMutableNotificationContent()
+      let child = state.member(item.occurrence.memberID)?.name ?? ""
+      content.title = String(localized: "\(child): jäi tekemättä")
+      content.body = item.occurrence.chore.title
+      content.sound = .default
+      try? await center.add(UNNotificationRequest(identifier: Self.choreLatePrefix + item.id, content: content, trigger: Self.trigger(at: item.at)))
+    }
+
+    let plan = ReminderPlan.make(state: state, memberID: me, settings: settings, now: Date(), limit: max(0, ReminderPlan.defaultLimit - reserved - lateChores.count))
     for item in plan.digests {
       let content = Self.digestContent(item, state: state)
       let id = Self.digestPrefix + item.digest.day.description + (item.isEveningPreview ? ".evening" : "")

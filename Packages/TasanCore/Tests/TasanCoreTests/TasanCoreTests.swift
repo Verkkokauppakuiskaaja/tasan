@@ -85,6 +85,18 @@ final class YearClockTests: XCTestCase {
     XCTAssertFalse(again.contains { $0.title == "Halloween-asu" })
   }
 
+  func testTemplateSwitchedOffEarlierHasItsOpenTasksSkippedOnTheNextRun() throws {
+    let created = YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
+    let task = try XCTUnwrap(created.first { $0.title == "Halloween-asu" })
+    // Switched off the old way: only the template, its task left open.
+    var template = try XCTUnwrap(state.template(task.templateID))
+    template.enabled = false
+    state.save(template)
+    XCTAssertEqual(state.task(task.id)?.status, .open)
+    YearClock().generateTasks(in: &state, today: Day(2026, 10, 2), actorID: mom.id)
+    XCTAssertEqual(state.task(task.id)?.status, .skipped)
+  }
+
   func testStoppedTemplateSkipsOpenTasksAndCreatesNoMore() throws {
     YearClock().generateTasks(in: &state, today: Day(2026, 10, 1), actorID: mom.id)
     let halloween = try XCTUnwrap(state.tasks.first { $0.title == "Halloween-asu" })
@@ -739,5 +751,68 @@ final class HomeworkTests: XCTestCase {
     let old = #"{"members":[],"areas":[],"templates":[],"tasks":[],"transfers":[],"history":[],"meetings":[],"busy":[],"pendingSaves":[],"pendingDeletes":[]}"#
     let state = try JSONDecoder().decode(FamilyState.self, from: Data(old.utf8))
     XCTAssertTrue(state.homework.isEmpty)
+  }
+}
+
+final class AreaKindTests: XCTestCase {
+  func testOwnAreaKindsRoundTripAndUnknownReadsAsOther() throws {
+    let area = Area(kind: .home, name: "Auto")
+    let decoded = try JSONDecoder().decode(Area.self, from: JSONEncoder().encode(area))
+    XCTAssertEqual(decoded.kind, .home)
+    XCTAssertEqual(try JSONDecoder().decode([AreaKind].self, from: Data(#"["pets"]"#.utf8)), [.other])
+  }
+
+  func testNewFamilyGetsOnlyYearClockAreas() {
+    let admin = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    let state = FamilyState.newFamily(name: "Testi", admin: admin)
+    XCTAssertEqual(Set(state.areas.map(\.kind)), Set(AreaKind.yearClockKinds))
+  }
+}
+
+final class SeveralSubjectsTests: XCTestCase {
+  func testSubjectIDsKeepOrderDropDuplicatesAndSurviveCoding() throws {
+    let anton = UUID(), saga = UUID()
+    var task = FamilyTask(title: "Pikkus bur")
+    task.subjectIDs = [anton, saga, anton]
+    XCTAssertEqual(task.subjectMemberID, anton)
+    XCTAssertEqual(task.otherSubjectIDs, [saga])
+    let decoded = try JSONDecoder().decode(FamilyTask.self, from: JSONEncoder().encode(task))
+    XCTAssertEqual(decoded.subjectIDs, [anton, saga])
+    task.subjectIDs = []
+    XCTAssertNil(task.subjectMemberID)
+    XCTAssertNil(task.otherSubjectIDs)
+  }
+}
+
+final class TaskRepeatTests: XCTestCase {
+  func testCompletingAWeeklyTaskMakesTheNextOneAndReopeningTakesItBack() throws {
+    let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    var state = FamilyState.newFamily(name: "Testi", admin: mom)
+    // Sunday 3.1.2027, prepared on Friday; done late on Tuesday 5.1.
+    var task = FamilyTask(title: "Vie roskat", responsibleID: mom.id, eventDay: Day(2027, 1, 3), prepDay: Day(2027, 1, 1))
+    task.repeatRule = .weekly
+    task.repeatWeekdays = [7]
+    state.save(task)
+    let tuesday = Day(2027, 1, 5).date(minutes: 12 * 60)
+    try state.complete(task.id, actorID: mom.id, now: tuesday)
+    let next = try XCTUnwrap(state.task(state.task(task.id)?.repeatNextID))
+    XCTAssertEqual(next.eventDay, Day(2027, 1, 10))
+    XCTAssertEqual(next.prepDay, Day(2027, 1, 8))
+    XCTAssertEqual(next.status, .open)
+    XCTAssertEqual(next.repeatWeekdays, [7])
+    try state.reopen(task.id, actorID: mom.id, now: tuesday)
+    XCTAssertNil(state.task(next.id))
+    XCTAssertEqual(state.tasks.filter { $0.title == "Vie roskat" }.count, 1)
+  }
+
+  func testDailyTaskWithoutDayGetsTomorrow() throws {
+    let mom = Member(name: "Äiti", colorHex: "2560F5", role: .adminAdult)
+    var state = FamilyState.newFamily(name: "Testi", admin: mom)
+    var task = FamilyTask(title: "Rautatabletti", responsibleID: mom.id)
+    task.repeatRule = .daily
+    state.save(task)
+    let now = Day(2027, 1, 5).date(minutes: 8 * 60)
+    try state.complete(task.id, actorID: mom.id, now: now)
+    XCTAssertEqual(state.task(state.task(task.id)?.repeatNextID)?.prepDay, Day(2027, 1, 6))
   }
 }
