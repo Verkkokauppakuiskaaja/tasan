@@ -53,11 +53,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
   func application(
     _ application: UIApplication,
-    didReceiveRemoteNotification userInfo: [AnyHashable: Any]
-  ) async -> UIBackgroundFetchResult {
+    didReceiveRemoteNotification userInfo: [AnyHashable: Any],
+    fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void
+  ) {
     // A change in the family zone: fetch it so requests and reminders are current.
-    await model.sync.syncNow()
-    return .newData
+    // UIKit wants the completion on the main thread, which the async form did not promise.
+    let sync = model.sync!
+    Task { @MainActor in
+      await sync.syncNow()
+      completionHandler(.newData)
+    }
   }
 }
 

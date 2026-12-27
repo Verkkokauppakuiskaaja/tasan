@@ -383,47 +383,86 @@ final class NotificationService: NSObject {
   }
 }
 
+/*
+ * The completion-handler forms on purpose. The async forms are not
+ * main-actor methods, so UIKit got their completion back on a
+ * background thread, and when the tap had just launched the app
+ * that ended in "Call must be made on main thread". UIKit calls
+ * these on the main thread; the work and the completion stay there.
+ */
 extension NotificationService: UNUserNotificationCenterDelegate {
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter,
-    willPresent notification: UNNotification
-  ) async -> UNNotificationPresentationOptions {
-    [.banner, .sound, .list]
+    willPresent notification: UNNotification,
+    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+  ) {
+    completionHandler([.banner, .sound, .list])
   }
 
   nonisolated func userNotificationCenter(
     _ center: UNUserNotificationCenter,
-    didReceive response: UNNotificationResponse
-  ) async {
+    didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
     let info = response.notification.request.content.userInfo
-    let action = response.actionIdentifier
-    let transferID = (info["transferID"] as? String).flatMap(UUID.init(uuidString:))
-    let taskID = (info["taskID"] as? String).flatMap(UUID.init(uuidString:))
-    let isMeeting = info["meeting"] != nil
-    let isDigest = info["digest"] != nil
-    let title = response.notification.request.content.title
-    let body = response.notification.request.content.body
-    let isHomework = info[Self.homeworkKey] != nil
-    let isHomeworkInbox = info[HomeworkInbox.notificationKey] != nil
-    let helpID = (info[Self.homeworkHelpKey] as? String).flatMap(UUID.init(uuidString:))
-    await MainActor.run {
-      if let transferID, action == Self.acceptAction || action == Self.declineAction {
-        onTransferAction?(transferID, action == Self.acceptAction)
-      } else if let taskID, action == Self.doneAction {
-        onCompleteTask?(taskID)
-      } else if let taskID, action == Self.snoozeAction {
-        Task { await snooze(title: title, body: body, taskID: taskID) }
-      } else if let taskID {
-        onOpenTask?(taskID)
-      } else if isMeeting {
-        onOpenMeeting?()
-      } else if let helpID {
-        onOpenHomeworkHelp?(helpID)
-      } else if isDigest {
-        onOpenToday?()
-      } else if isHomework || isHomeworkInbox {
-        onOpenHomework?(isHomeworkInbox)
+    let tap = NotificationTap(
+      action: response.actionIdentifier,
+      transferID: (info["transferID"] as? String).flatMap(UUID.init(uuidString:)),
+      taskID: (info["taskID"] as? String).flatMap(UUID.init(uuidString:)),
+      isMeeting: info["meeting"] != nil,
+      isDigest: info["digest"] != nil,
+      title: response.notification.request.content.title,
+      body: response.notification.request.content.body,
+      isHomework: info[Self.homeworkKey] != nil,
+      isHomeworkInbox: info[HomeworkInbox.notificationKey] != nil,
+      helpID: (info[Self.homeworkHelpKey] as? String).flatMap(UUID.init(uuidString:))
+    )
+    if Thread.isMainThread {
+      MainActor.assumeIsolated {
+        handle(tap)
+        completionHandler()
+      }
+    } else {
+      DispatchQueue.main.async {
+        MainActor.assumeIsolated {
+          self.handle(tap)
+          completionHandler()
+        }
       }
     }
   }
+
+  private func handle(_ tap: NotificationTap) {
+    if let transferID = tap.transferID, tap.action == Self.acceptAction || tap.action == Self.declineAction {
+      onTransferAction?(transferID, tap.action == Self.acceptAction)
+    } else if let taskID = tap.taskID, tap.action == Self.doneAction {
+      onCompleteTask?(taskID)
+    } else if let taskID = tap.taskID, tap.action == Self.snoozeAction {
+      Task { await snooze(title: tap.title, body: tap.body, taskID: taskID) }
+    } else if let taskID = tap.taskID {
+      onOpenTask?(taskID)
+    } else if tap.isMeeting {
+      onOpenMeeting?()
+    } else if let helpID = tap.helpID {
+      onOpenHomeworkHelp?(helpID)
+    } else if tap.isDigest {
+      onOpenToday?()
+    } else if tap.isHomework || tap.isHomeworkInbox {
+      onOpenHomework?(tap.isHomeworkInbox)
+    }
+  }
+}
+
+/// What a tapped notification asks for, read out of the response.
+private struct NotificationTap {
+  var action: String
+  var transferID: UUID?
+  var taskID: UUID?
+  var isMeeting: Bool
+  var isDigest: Bool
+  var title: String
+  var body: String
+  var isHomework: Bool
+  var isHomeworkInbox: Bool
+  var helpID: UUID?
 }
