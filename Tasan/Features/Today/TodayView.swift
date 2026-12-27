@@ -75,11 +75,9 @@ struct TodayView: View {
       .sheet(isPresented: $isSpeaking) { VoiceInputView() }
       .sheet(isPresented: $isShowingSettings) { SettingsView() }
       .sheet(isPresented: $model.isShowingHomework) { HomeworkView() }
-      .onChange(of: model.openedTaskID) { _, id in
-        guard let id else { return }
-        path = [id]
-        model.openedTaskID = nil
-      }
+      .onChange(of: model.openedTaskID) { _, id in openRequestedTask(id) }
+      // A notification tap that launched the app asks for the task before this view exists.
+      .onAppear { openRequestedTask(model.openedTaskID) }
       .refreshable { await model.sync.syncNow() }
       .confirmationDialog(
         removing.map { model.state.displayTitle(of: $0) } ?? "",
@@ -104,6 +102,12 @@ struct TodayView: View {
         }
       }
     }
+  }
+
+  private func openRequestedTask(_ id: UUID?) {
+    guard let id else { return }
+    path = [id]
+    model.openedTaskID = nil
   }
 
   private var header: some View {

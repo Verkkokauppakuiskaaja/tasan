@@ -52,7 +52,20 @@ final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
   private let handlers: Handlers
   private let lock = NSLock()
   private var configuration: Configuration?
-  private var engine: CKSyncEngine?
+  private var engineStorage: CKSyncEngine?
+  /// Read from the main thread and from CKSyncEngine's own queue, so it goes through the lock.
+  private var engine: CKSyncEngine? {
+    get {
+      lock.lock()
+      defer { lock.unlock() }
+      return engineStorage
+    }
+    set {
+      lock.lock()
+      engineStorage = newValue
+      lock.unlock()
+    }
+  }
 
   init(handlers: Handlers) {
     self.handlers = handlers
