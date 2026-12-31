@@ -148,7 +148,7 @@ struct TodayView: View {
   /// Everything in the family calendar today: tasks, own and the other adult's events, subscribed calendars.
   @ViewBuilder
   private var todayCalendar: some View {
-    let entries = CalendarEntry.entries(on: Day.today(), model: model)
+    let entries = CalendarDayEntry.entries(on: Day.today(), model: model)
     SectionHeader(title: String(localized: "Kalenterissa tänään"), count: entries.isEmpty ? nil : entries.count)
     Card {
       if entries.isEmpty {
@@ -157,7 +157,7 @@ struct TodayView: View {
           .foregroundColor(AppColor.textSecondary)
       }
       ForEach(entries) { entry in
-        CalendarEntryRow(item: entry) { subscriptionID, occurrence in
+        CalendarDayRow(item: entry) { subscriptionID, occurrence in
           openedOccurrence = OpenedOccurrence(subscriptionID: subscriptionID, occurrence: occurrence)
         }
       }

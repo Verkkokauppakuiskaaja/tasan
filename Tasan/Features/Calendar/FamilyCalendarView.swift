@@ -88,7 +88,7 @@ struct FamilyCalendarView: View {
           }
 
           ForEach(days, id: \.self) { day in
-            let dayItems = CalendarEntry.entries(on: day, model: model, hiddenMembers: hiddenMembers, hiddenSubscriptions: hiddenSubscriptions)
+            let dayItems = CalendarDayEntry.entries(on: day, model: model, hiddenMembers: hiddenMembers, hiddenSubscriptions: hiddenSubscriptions)
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
               HStack {
                 Text(verbatim: "\(DateText.weekdayName(day.isoWeekday()).capitalized(with: .current)) \(DateText.dayMonth(day))")
@@ -100,7 +100,7 @@ struct FamilyCalendarView: View {
                 Text(verbatim: "–").foregroundColor(AppColor.textSecondary)
               }
               ForEach(dayItems) { item in
-                CalendarEntryRow(item: item) { subscriptionID, occurrence in
+                CalendarDayRow(item: item) { subscriptionID, occurrence in
                   openedOccurrence = OpenedOccurrence(subscriptionID: subscriptionID, occurrence: occurrence)
                 }
               }
@@ -127,7 +127,7 @@ struct FamilyCalendarView: View {
 /// One row of the family calendar: a task, a preparation day, an own or
 /// the other adult's calendar event, or an event of a subscribed calendar.
 /// Shared by the calendar tab and the Today view.
-struct CalendarEntry: Identifiable {
+struct CalendarDayEntry: Identifiable {
   enum Kind { case event, prep, external, subscribed }
   var id: String
   var kind: Kind
@@ -140,17 +140,17 @@ struct CalendarEntry: Identifiable {
   var order: Int = -1
 
   @MainActor
-  static func entries(on day: Day, model: AppModel, hiddenMembers: Set<UUID> = [], hiddenSubscriptions: Set<UUID> = []) -> [CalendarEntry] {
+  static func entries(on day: Day, model: AppModel, hiddenMembers: Set<UUID> = [], hiddenSubscriptions: Set<UUID> = []) -> [CalendarDayEntry] {
     let state = model.state
-    var result: [CalendarEntry] = []
+    var result: [CalendarDayEntry] = []
     for task in state.tasks where task.status == .open {
       if let member = task.responsibleID, hiddenMembers.contains(member) { continue }
       if task.eventDay == day {
         let time = task.eventMinutes.map { DateText.time(minutes: $0) }
-        result.append(CalendarEntry(id: "\(task.id)|e", kind: .event, title: state.displayTitle(of: task), time: time, memberID: task.responsibleID, taskID: task.id, order: task.eventMinutes ?? -1))
+        result.append(CalendarDayEntry(id: "\(task.id)|e", kind: .event, title: state.displayTitle(of: task), time: time, memberID: task.responsibleID, taskID: task.id, order: task.eventMinutes ?? -1))
       }
       if let prep = task.prepDay, prep == day, prep != task.eventDay {
-        result.append(CalendarEntry(id: "\(task.id)|p", kind: .prep, title: state.displayTitle(of: task), time: nil, memberID: task.responsibleID, taskID: task.id))
+        result.append(CalendarDayEntry(id: "\(task.id)|p", kind: .prep, title: state.displayTitle(of: task), time: nil, memberID: task.responsibleID, taskID: task.id))
       }
     }
 
@@ -164,7 +164,7 @@ struct CalendarEntry: Identifiable {
 
     if let meID = model.meID, !hiddenMembers.contains(meID) {
       for event in model.myEvents where event.start < dayEnd && event.end > dayStart {
-        result.append(CalendarEntry(id: event.id, kind: .external, title: event.title, time: event.isAllDay ? nil : formatter(event.start), memberID: meID, taskID: nil, order: event.isAllDay ? -1 : minutes(event.start)))
+        result.append(CalendarDayEntry(id: event.id, kind: .external, title: event.title, time: event.isAllDay ? nil : formatter(event.start), memberID: meID, taskID: nil, order: event.isAllDay ? -1 : minutes(event.start)))
       }
     }
     for subscription in state.subscriptions where subscription.enabled && !hiddenSubscriptions.contains(subscription.id) {
@@ -172,7 +172,7 @@ struct CalendarEntry: Identifiable {
         // A task made from this event is already on the list.
         if let task = state.task(externalKey: subscription.externalKey(for: occurrence)), task.status == .open, task.eventDay == day { continue }
         result.append(
-          CalendarEntry(
+          CalendarDayEntry(
             id: "\(subscription.id)|\(occurrence.key)",
             kind: .subscribed,
             title: occurrence.title,
@@ -188,7 +188,7 @@ struct CalendarEntry: Identifiable {
     for busy in state.busy where busy.id != model.meID && !hiddenMembers.contains(busy.id) {
       for (index, block) in busy.blocks.enumerated() where block.start < dayEnd && block.end > dayStart {
         result.append(
-          CalendarEntry(
+          CalendarDayEntry(
             id: "\(busy.id)|\(index)",
             kind: .external,
             title: block.title ?? String(localized: "Varattu"),
@@ -204,9 +204,9 @@ struct CalendarEntry: Identifiable {
   }
 }
 
-struct CalendarEntryRow: View {
+struct CalendarDayRow: View {
   @Environment(AppModel.self) private var model
-  let item: CalendarEntry
+  let item: CalendarDayEntry
   var onOpenSubscribed: (UUID, CalendarOccurrence) -> Void
 
   var body: some View {
