@@ -12,6 +12,14 @@ struct TodayView: View {
   @State private var isSpeaking = false
   @State private var isShowingSettings = false
   @State private var removing: FamilyTask?
+  @State private var openedOccurrence: OpenedOccurrence?
+  @AppStorage(DeviceSettings.hideInviteCardKey) private var hideInviteCard = false
+
+  private struct OpenedOccurrence: Identifiable {
+    var subscriptionID: UUID
+    var occurrence: CalendarOccurrence
+    var id: String { "\(subscriptionID)|\(occurrence.key)" }
+  }
 
   enum Scope: CaseIterable {
     case mine
@@ -33,9 +41,11 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: AppSpacing.md) {
           header
 
-          if model.partner?.cloudUserID == nil && model.isOwner {
-            InviteCard()
+          if model.partner?.cloudUserID == nil && model.isOwner && !hideInviteCard {
+            InviteCard { hideInviteCard = true }
           }
+
+          todayCalendar
 
           ForEach(model.requestsToMe) { request in
             TransferRequestCard(request: request)
@@ -78,7 +88,16 @@ struct TodayView: View {
       .onChange(of: model.openedTaskID) { _, id in openRequestedTask(id) }
       // A notification tap that launched the app asks for the task before this view exists.
       .onAppear { openRequestedTask(model.openedTaskID) }
-      .refreshable { await model.sync.syncNow() }
+      .sheet(item: $openedOccurrence) { SubscribedEventSheet(subscriptionID: $0.subscriptionID, occurrence: $0.occurrence) }
+      .refreshable {
+        await model.sync.syncNow()
+        await model.refreshMyEvents()
+        await model.refreshSubscriptions(force: true)
+      }
+      .task {
+        await model.refreshMyEvents()
+        await model.refreshSubscriptions()
+      }
       .confirmationDialog(
         removing.map { model.state.displayTitle(of: $0) } ?? "",
         isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
@@ -123,6 +142,25 @@ struct TodayView: View {
       CircleIconButton(systemName: "camera.viewfinder", accessibilityLabel: String(localized: "Kuvasta tapahtuma tai tehtävä")) { isImporting = true }
       CircleIconButton(systemName: "plus", accessibilityLabel: String(localized: "Uusi tehtävä")) { isAddingTask = true }
       CircleIconButton(systemName: "gearshape", accessibilityLabel: String(localized: "Asetukset")) { isShowingSettings = true }
+    }
+  }
+
+  /// Everything in the family calendar today: tasks, own and the other adult's events, subscribed calendars.
+  @ViewBuilder
+  private var todayCalendar: some View {
+    let entries = CalendarDayEntry.entries(on: Day.today(), model: model)
+    SectionHeader(title: String(localized: "Kalenterissa tänään"), count: entries.isEmpty ? nil : entries.count)
+    Card {
+      if entries.isEmpty {
+        Text("Ei kalenterimerkintöjä tänään.")
+          .font(AppTypography.body)
+          .foregroundColor(AppColor.textSecondary)
+      }
+      ForEach(entries) { entry in
+        CalendarDayRow(item: entry) { subscriptionID, occurrence in
+          openedOccurrence = OpenedOccurrence(subscriptionID: subscriptionID, occurrence: occurrence)
+        }
+      }
     }
   }
 
@@ -282,9 +320,8 @@ struct OverlapCard: View {
 }
 
 struct InviteCard: View {
-  @Environment(AppModel.self) private var model
-  @State private var share: CKShare?
-  @State private var isLoading = false
+  /// Hides the card from the Today view; inviting stays in Settings.
+  var onHide: () -> Void
 
   var body: some View {
     Card {
@@ -294,18 +331,37 @@ struct InviteCard: View {
         .font(AppTypography.body)
         .foregroundColor(AppColor.textSecondary)
         .fixedSize(horizontal: false, vertical: true)
-      PrimaryButton(title: isLoading ? String(localized: "Valmistellaan…") : String(localized: "Kutsu"), systemImage: "person.badge.plus") {
-        isLoading = true
-        Task {
-          do {
-            share = try await model.invitationShare()
-          } catch {
-            model.errorMessage = String(localized: "Kutsua ei voitu luoda: \(error.localizedDescription). Tarkista, että olet kirjautunut iCloudiin.")
-          }
-          isLoading = false
-        }
+      InviteButton { isLoading, action in
+        PrimaryButton(title: isLoading ? String(localized: "Valmistellaan…") : String(localized: "Kutsu"), systemImage: "person.badge.plus", action: action)
+          .disabled(isLoading)
       }
-      .disabled(isLoading)
+      Button("Piilota etusivulta, kutsun löydät asetuksista", action: onHide)
+        .font(AppTypography.caption)
+        .foregroundColor(AppColor.textSecondary)
+        .frame(maxWidth: .infinity)
+    }
+  }
+}
+
+/// Creates the family share and opens iCloud's invite sheet. The label is
+/// left to the caller, so the Today card and Settings can style it their own way.
+struct InviteButton<Content: View>: View {
+  @Environment(AppModel.self) private var model
+  @State private var share: CKShare?
+  @State private var isLoading = false
+  let label: (_ isLoading: Bool, _ action: @escaping () -> Void) -> Content
+
+  var body: some View {
+    label(isLoading) {
+      isLoading = true
+      Task {
+        do {
+          share = try await model.invitationShare()
+        } catch {
+          model.errorMessage = String(localized: "Kutsua ei voitu luoda: \(error.localizedDescription). Tarkista, että olet kirjautunut iCloudiin.")
+        }
+        isLoading = false
+      }
     }
     .sheet(item: Binding(get: { share.map(IdentifiedShare.init) }, set: { share = $0?.share })) { item in
       CloudSharingView(share: item.share, container: model.sync.container)

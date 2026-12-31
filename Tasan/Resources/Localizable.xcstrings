@@ -1655,6 +1655,22 @@
         }
       }
     },
+    "Ei kalenterimerkintöjä tänään." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing in the calendar today."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget i kalendern idag."
+          }
+        }
+      }
+    },
     "Ei koskaan" : {
       "localizations" : {
         "en" : {
@@ -3075,6 +3091,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta in ändringar från kalendern i Tasan!"
+          }
+        }
+      }
+    },
+    "Kalenterissa tänään" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the calendar today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I kalendern idag"
           }
         }
       }
@@ -6881,6 +6913,22 @@
         }
       }
     },
+    "Näytä kutsu etusivulla" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show invite on the Today page"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa inbjudan på Idag-sidan"
+          }
+        }
+      }
+    },
     "Näytä lasten omassa näkymässä" : {
       "localizations" : {
         "en" : {
@@ -8029,6 +8077,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avbryt"
+          }
+        }
+      }
+    },
+    "Piilota etusivulta, kutsun löydät asetuksista" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide from this page, you can invite from Settings"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dölj här, du hittar inbjudan i inställningarna"
           }
         }
       }
@@ -10269,6 +10333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prenumererade kalendrar"
+          }
+        }
+      }
+    },
+    "Toinen aikuinen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The other adult"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den andra vuxna"
           }
         }
       }

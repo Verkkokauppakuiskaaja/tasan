@@ -45,6 +45,9 @@ enum DeviceSettings {
     set { defaults.set(newValue?.uuidString, forKey: "tasan.currentMemberID") }
   }
 
+  /// The user hid the "invite the other adult" card from the Today view (per phone); inviting stays in Settings.
+  static let hideInviteCardKey = "tasan.hideInviteCard"
+
   static var shareBusyTitles: Bool {
     get { defaults.object(forKey: "tasan.shareBusyTitles") as? Bool ?? true }
     set { defaults.set(newValue, forKey: "tasan.shareBusyTitles") }
