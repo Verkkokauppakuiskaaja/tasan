@@ -22,19 +22,6 @@ struct FamilyCalendarView: View {
     var id: String { "\(subscriptionID)|\(occurrence.key)" }
   }
 
-  private struct Item: Identifiable {
-    enum Kind { case event, prep, external, subscribed }
-    var id: String
-    var kind: Kind
-    var title: String
-    var time: String?
-    var memberID: UUID?
-    var taskID: UUID?
-    var subscription: (id: UUID, name: String, occurrence: CalendarOccurrence)?
-    /// Minutes after midnight for ordering; all-day items first.
-    var order: Int = -1
-  }
-
   var body: some View {
     let state = model.state
     // Opens from today; the arrows move one week at a time, earlier days stay reachable.
@@ -101,7 +88,7 @@ struct FamilyCalendarView: View {
           }
 
           ForEach(days, id: \.self) { day in
-            let dayItems = items(on: day, state: state)
+            let dayItems = CalendarEntry.entries(on: day, model: model, hiddenMembers: hiddenMembers, hiddenSubscriptions: hiddenSubscriptions)
             VStack(alignment: .leading, spacing: AppSpacing.xs) {
               HStack {
                 Text(verbatim: "\(DateText.weekdayName(day.isoWeekday()).capitalized(with: .current)) \(DateText.dayMonth(day))")
@@ -113,7 +100,9 @@ struct FamilyCalendarView: View {
                 Text(verbatim: "–").foregroundColor(AppColor.textSecondary)
               }
               ForEach(dayItems) { item in
-                itemRow(item, state: state)
+                CalendarEntryRow(item: item) { subscriptionID, occurrence in
+                  openedOccurrence = OpenedOccurrence(subscriptionID: subscriptionID, occurrence: occurrence)
+                }
               }
             }
             .padding(.vertical, AppSpacing.xxs)
@@ -133,9 +122,95 @@ struct FamilyCalendarView: View {
       .sheet(item: $openedOccurrence) { SubscribedEventSheet(subscriptionID: $0.subscriptionID, occurrence: $0.occurrence) }
     }
   }
+}
 
-  @ViewBuilder
-  private func itemRow(_ item: Item, state: FamilyState) -> some View {
+/// One row of the family calendar: a task, a preparation day, an own or
+/// the other adult's calendar event, or an event of a subscribed calendar.
+/// Shared by the calendar tab and the Today view.
+struct CalendarEntry: Identifiable {
+  enum Kind { case event, prep, external, subscribed }
+  var id: String
+  var kind: Kind
+  var title: String
+  var time: String?
+  var memberID: UUID?
+  var taskID: UUID?
+  var subscription: (id: UUID, name: String, occurrence: CalendarOccurrence)?
+  /// Minutes after midnight for ordering; all-day items first.
+  var order: Int = -1
+
+  @MainActor
+  static func entries(on day: Day, model: AppModel, hiddenMembers: Set<UUID> = [], hiddenSubscriptions: Set<UUID> = []) -> [CalendarEntry] {
+    let state = model.state
+    var result: [CalendarEntry] = []
+    for task in state.tasks where task.status == .open {
+      if let member = task.responsibleID, hiddenMembers.contains(member) { continue }
+      if task.eventDay == day {
+        let time = task.eventMinutes.map { DateText.time(minutes: $0) }
+        result.append(CalendarEntry(id: "\(task.id)|e", kind: .event, title: state.displayTitle(of: task), time: time, memberID: task.responsibleID, taskID: task.id, order: task.eventMinutes ?? -1))
+      }
+      if let prep = task.prepDay, prep == day, prep != task.eventDay {
+        result.append(CalendarEntry(id: "\(task.id)|p", kind: .prep, title: state.displayTitle(of: task), time: nil, memberID: task.responsibleID, taskID: task.id))
+      }
+    }
+
+    let dayStart = day.date()
+    let dayEnd = day.adding(days: 1).date()
+    let minutes: (Date) -> Int = { date in
+      let parts = Calendar.finnish.dateComponents([.hour, .minute], from: date)
+      return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+    let formatter: (Date) -> String = { DateText.time($0) }
+
+    if let meID = model.meID, !hiddenMembers.contains(meID) {
+      for event in model.myEvents where event.start < dayEnd && event.end > dayStart {
+        result.append(CalendarEntry(id: event.id, kind: .external, title: event.title, time: event.isAllDay ? nil : formatter(event.start), memberID: meID, taskID: nil, order: event.isAllDay ? -1 : minutes(event.start)))
+      }
+    }
+    for subscription in state.subscriptions where subscription.enabled && !hiddenSubscriptions.contains(subscription.id) {
+      for occurrence in model.subscribedEvents[subscription.id] ?? [] where occurrence.start < dayEnd && max(occurrence.end, occurrence.start.addingTimeInterval(1)) > dayStart {
+        // A task made from this event is already on the list.
+        if let task = state.task(externalKey: subscription.externalKey(for: occurrence)), task.status == .open, task.eventDay == day { continue }
+        result.append(
+          CalendarEntry(
+            id: "\(subscription.id)|\(occurrence.key)",
+            kind: .subscribed,
+            title: occurrence.title,
+            time: occurrence.isAllDay ? nil : "\(formatter(occurrence.start))–\(formatter(occurrence.end))",
+            memberID: subscription.subjectMemberID,
+            taskID: nil,
+            subscription: (subscription.id, subscription.name, occurrence),
+            order: occurrence.isAllDay ? -1 : minutes(occurrence.start)
+          )
+        )
+      }
+    }
+    for busy in state.busy where busy.id != model.meID && !hiddenMembers.contains(busy.id) {
+      for (index, block) in busy.blocks.enumerated() where block.start < dayEnd && block.end > dayStart {
+        result.append(
+          CalendarEntry(
+            id: "\(busy.id)|\(index)",
+            kind: .external,
+            title: block.title ?? String(localized: "Varattu"),
+            time: block.isAllDay ? nil : "\(formatter(block.start))–\(formatter(block.end))",
+            memberID: busy.id,
+            taskID: nil,
+            order: block.isAllDay ? -1 : minutes(block.start)
+          )
+        )
+      }
+    }
+    return result.sorted { $0.order < $1.order }
+  }
+}
+
+struct CalendarEntryRow: View {
+  @Environment(AppModel.self) private var model
+  let item: CalendarEntry
+  var onOpenSubscribed: (UUID, CalendarOccurrence) -> Void
+
+  var body: some View {
+    let state = model.state
     let member = state.member(item.memberID)
     let color = member.map { Color(hexString: $0.colorHex) } ?? AppColor.success
     let row = HStack(spacing: AppSpacing.sm) {
@@ -168,72 +243,10 @@ struct FamilyCalendarView: View {
     if let taskID = item.taskID {
       NavigationLink(value: taskID) { row }.buttonStyle(.plain)
     } else if let subscription = item.subscription {
-      Button { openedOccurrence = OpenedOccurrence(subscriptionID: subscription.id, occurrence: subscription.occurrence) } label: { row }
+      Button { onOpenSubscribed(subscription.id, subscription.occurrence) } label: { row }
         .buttonStyle(.plain)
     } else {
       row
     }
-  }
-
-  private func items(on day: Day, state: FamilyState) -> [Item] {
-    var result: [Item] = []
-    for task in state.tasks where task.status == .open {
-      if let member = task.responsibleID, hiddenMembers.contains(member) { continue }
-      if task.eventDay == day {
-        let time = task.eventMinutes.map { DateText.time(minutes: $0) }
-        result.append(Item(id: "\(task.id)|e", kind: .event, title: state.displayTitle(of: task), time: time, memberID: task.responsibleID, taskID: task.id, order: task.eventMinutes ?? -1))
-      }
-      if let prep = task.prepDay, prep == day, prep != task.eventDay {
-        result.append(Item(id: "\(task.id)|p", kind: .prep, title: state.displayTitle(of: task), time: nil, memberID: task.responsibleID, taskID: task.id))
-      }
-    }
-
-    let dayStart = day.date()
-    let dayEnd = day.adding(days: 1).date()
-    let minutes: (Date) -> Int = { date in
-      let parts = Calendar.finnish.dateComponents([.hour, .minute], from: date)
-      return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
-    }
-    let formatter: (Date) -> String = { DateText.time($0) }
-
-    if let meID = model.meID, !hiddenMembers.contains(meID) {
-      for event in model.myEvents where event.start < dayEnd && event.end > dayStart {
-        result.append(Item(id: event.id, kind: .external, title: event.title, time: event.isAllDay ? nil : formatter(event.start), memberID: meID, taskID: nil, order: event.isAllDay ? -1 : minutes(event.start)))
-      }
-    }
-    for subscription in state.subscriptions where subscription.enabled && !hiddenSubscriptions.contains(subscription.id) {
-      for occurrence in model.subscribedEvents[subscription.id] ?? [] where occurrence.start < dayEnd && max(occurrence.end, occurrence.start.addingTimeInterval(1)) > dayStart {
-        // A task made from this event is already on the list.
-        if let task = state.task(externalKey: subscription.externalKey(for: occurrence)), task.status == .open, task.eventDay == day { continue }
-        result.append(
-          Item(
-            id: "\(subscription.id)|\(occurrence.key)",
-            kind: .subscribed,
-            title: occurrence.title,
-            time: occurrence.isAllDay ? nil : "\(formatter(occurrence.start))–\(formatter(occurrence.end))",
-            memberID: subscription.subjectMemberID,
-            taskID: nil,
-            subscription: (subscription.id, subscription.name, occurrence),
-            order: occurrence.isAllDay ? -1 : minutes(occurrence.start)
-          )
-        )
-      }
-    }
-    for busy in state.busy where busy.id != model.meID && !hiddenMembers.contains(busy.id) {
-      for (index, block) in busy.blocks.enumerated() where block.start < dayEnd && block.end > dayStart {
-        result.append(
-          Item(
-            id: "\(busy.id)|\(index)",
-            kind: .external,
-            title: block.title ?? String(localized: "Varattu"),
-            time: block.isAllDay ? nil : "\(formatter(block.start))–\(formatter(block.end))",
-            memberID: busy.id,
-            taskID: nil,
-            order: block.isAllDay ? -1 : minutes(block.start)
-          )
-        )
-      }
-    }
-    return result.sorted { $0.order < $1.order }
   }
 }

@@ -16,6 +16,7 @@ struct SettingsView: View {
   @State private var twoWay = true
   @State private var appleAccountID: String?
   @State private var hiddenCount = 0
+  @AppStorage(DeviceSettings.hideInviteCardKey) private var hideInviteCard = false
 
   var body: some View {
     let state = model.state
@@ -38,6 +39,22 @@ struct SettingsView: View {
               }
             }
             Button("Lisää lapsi", systemImage: "plus") { isAddingChild = true }
+          }
+
+          if model.partner?.cloudUserID == nil && model.isOwner {
+            Section {
+              InviteButton { isLoading, action in
+                Button(action: action) {
+                  Label(isLoading ? String(localized: "Valmistellaan…") : String(localized: "Kutsu toinen aikuinen"), systemImage: "person.badge.plus")
+                }
+                .disabled(isLoading)
+              }
+              Toggle("Näytä kutsu etusivulla", isOn: Binding(get: { !hideInviteCard }, set: { hideInviteCard = !$0 }))
+            } header: {
+              Text("Toinen aikuinen")
+            } footer: {
+              Text("Tasan! toimii, kun molemmat näkevät saman listan. Kutsu lähtee iCloudin kautta viestinä, sähköpostina tai linkkinä.")
+            }
           }
 
           Section {
